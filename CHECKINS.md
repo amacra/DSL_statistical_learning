@@ -91,7 +91,7 @@ if (mean(pull(data, Profit)) < 50000) {
 
 **Output (plot):**
 
-TODO
+!(Example plot)["images/checkin1exampleplot.svg"]
 
 ### User-defined functions
 
