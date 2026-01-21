@@ -1,8 +1,5 @@
 package dsl;
-
-/**
- * Main entry point for the DSL to R compiler.
- */
+// we can probably just start with running DSL from main 
 public class Main {
     public static void main(String[] args) {
         // TODO: Implement DSL compiler
