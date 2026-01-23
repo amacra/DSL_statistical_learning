@@ -134,3 +134,61 @@ All the features can interact with one another:
 - Finalize exact scope and syntax of the DSL.
 - Decide on implementation approach in Java (structure of our work and plan contributions).
 - Design user study tasks for evaluating DSL usability.
+
+# Check-in 2
+
+## Implementation Approach and Contributions
+### Modular design components:
+
+- **Front-end**  
+  *assigned to: Grace*
+	- Input 1: DSL (including the CSV file path)
+	- Output 1: String
+	- Input 2: R Output
+	- Output 2: Markdown file with results (including R code, tables, plots etc.) (write new CSV file to disk)
+- **Tokenizer**  
+  *assigned to: Andrea*
+	- Input: String (DSL from front end)
+	- Output: List<Token>
+- **Parser**  
+  *assigned to: Andrea*
+	- Input: List<Token>
+	- Output: ParseTree
+- **AST Convertor**  
+  *assigned to: Rahul*
+	- Input: Parse Tree
+	- Output: AST
+- **Static Checker**  
+  *assigned to: Rahul*
+	- Input: AST
+	- Output: validated AST 
+- **R Code Generator/Executor**  
+  *assigned to: Anna, Wasay*
+	- Input: AST
+	- Output: Output from R runtime environment (including any errors)
+
+**Invariants:** Working with a CSV file
+
+**Can it be built independently?:** Yes, but must define DSL first.   
+**Can it be tested independently?:** Yes, tests of one component will never rely on the implementation of the other
+
+Each person will test the component they’re in charge of (writing tests before implementation)
+
+## Roadmap:
+|Task | Due Date |
+|-----|----------|
+| Define DSL syntax | Monday Jan 26th |
+| Make mockup docs for the first user study | Tuesday Jan 27th |
+| Conduct user study #1 | Thursday Jan 29th |
+| Check-in 3 | Friday Jan 30th |
+| Check-in 4 | Friday Feb 6th |
+| Build + test each component | Sunday Feb 8th |
+| Conduct user study #2 | Thursday Feb 12th |
+| Check-in 5 | Friday Feb 13th |
+| Make code changes + test based on feedback | Thursday Feb 19th |
+| Video | Saturday Feb 21st |
+| Final project submission | Sunday Feb 22nd |
+
+## Summary of completed tasks
+- Finalized exact scope of our DSL.
+- Decided on implementation approach in Java and planned contributions of group members.
