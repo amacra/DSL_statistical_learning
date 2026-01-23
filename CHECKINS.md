@@ -138,14 +138,15 @@ All the features can interact with one another:
 # Check-in 2
 
 ## Implementation Approach and Contributions
-### Modular design components:
+
+### Modular Design Components
 
 - **Front-end**  
   *assigned to: Grace*
 	- Input 1: DSL (including the CSV file path)
 	- Output 1: String
-	- Input 2: R Output
-	- Output 2: Markdown file with results (including R code, tables, plots etc.) (write new CSV file to disk)
+	- Input 2: R output
+	- Output 2: Markdown file with results (including R code, tables, plots etc.), new CSV file written to disk)
 - **Tokenizer**  
   *assigned to: Andrea*
 	- Input: String (DSL from front end)
@@ -167,14 +168,14 @@ All the features can interact with one another:
 	- Input: AST
 	- Output: Output from R runtime environment (including any errors)
 
-**Invariants:** Working with a CSV file
+**Invariants:** Working with a CSV file.
 
-**Can it be built independently?:** Yes, but must define DSL first.   
-**Can it be tested independently?:** Yes, tests of one component will never rely on the implementation of the other
+**Can they be built independently?:** Yes, but must define DSL first.   
+**Can they be tested independently?:** Yes, tests of one component will never rely on the implementation of the others.
 
-Each person will test the component they’re in charge of (writing tests before implementation)
+Each person will test the component they’re in charge of (writing tests before implementation).
 
-## Roadmap:
+## Roadmap
 |Task | Due Date |
 |-----|----------|
 | Define DSL syntax | Monday Jan 26th |
@@ -189,6 +190,13 @@ Each person will test the component they’re in charge of (writing tests before
 | Video | Saturday Feb 21st |
 | Final project submission | Sunday Feb 22nd |
 
-## Summary of completed tasks
+## Current Progress
 - Finalized exact scope of our DSL.
 - Decided on implementation approach in Java and planned contributions of group members.
+
+## Notes from TA Check-in
+
+- We can safely assume that the user will provide a validly formatted CSV file (without major issues with variables, data types, etc.)
+- We need to support multiple conditions; users won't be limited to simple if/else statements.
+- Clarified invariants over the data (CSV file).
+- Confirmed that our planned modular design works.
