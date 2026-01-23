@@ -135,6 +135,7 @@ All the features can interact with one another:
 - Decide on implementation approach in Java (structure of our work and plan contributions).
 - Design user study tasks for evaluating DSL usability.
 
+
 # Check-in 2
 
 ## Implementation Approach and Contributions
@@ -146,7 +147,7 @@ All the features can interact with one another:
 	- Input 1: DSL (including the CSV file path)
 	- Output 1: String
 	- Input 2: R output
-	- Output 2: Markdown file with results (including R code, tables, plots etc.), new CSV file written to disk)
+	- Output 2: Markdown file with results (including R code, tables, plots etc.), new CSV file written to disk
 - **Tokenizer**  
   *assigned to: Andrea*
 	- Input: String (DSL from front end)
@@ -191,12 +192,12 @@ Each person will test the component they’re in charge of (writing tests before
 | Final project submission | Sunday Feb 22nd |
 
 ## Current Progress
-- Finalized exact scope of our DSL.
+- Finalized exact scope of our DSL's features and organized them into 3 clear rich language features.
 - Decided on implementation approach in Java and planned contributions of group members.
 
 ## Notes from TA Check-in
 
-- We can safely assume that the user will provide a validly formatted CSV file (without major issues with variables, data types, etc.)
+- We can safely assume that the user will provide validly formatted CSV files (without major issues with variables, data types, etc.)
 - We need to support multiple conditions; users won't be limited to simple if/else statements.
 - Clarified invariants over the data (CSV file).
-- Confirmed that our planned modular design works.
+- Confirmed that our planned modular design is feasible.
