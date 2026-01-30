@@ -196,8 +196,102 @@ Each person will test the component they’re in charge of (writing tests before
 - Decided on implementation approach in Java and planned contributions of group members.
 
 ## Notes from TA Check-in
-
 - We can safely assume that the user will provide validly formatted CSV files (without major issues with variables, data types, etc.)
 - We need to support multiple conditions; users won't be limited to simple if/else statements.
 - Clarified invariants over the data (CSV file).
-- Confirmed that our planned modular design is feasible.
+- Confirmed that our planned modular design is feasible.  
+
+
+# Check-in 3
+
+## Mockup of Language Design
+Please see the [documentation.pdf](documentation.pdf) file for our full user documentation, including syntax and semantics.
+
+Below are some example code snippets we provided in our user study, as well as their outputs.
+
+### Snippet 1: Creating a visualization
+The below code snippet creates a scatterplot comparing the Revenue and Costs columns, additionally categorized by region. 
+
+```
+create scatter plot of ‘Revenue’ vs ‘Cost’ by ‘Region’
+```
+
+Output: A scatterplot of Revenue vs. Costs, colour-coded by Region.
+![Output Scatterplot](images/checkin1exampleplot.svg)
+
+
+### Snippet 2: 
+The code below provides a count of how many rows in the dataset have “Ontario” as their region. The word ‘is’ functions as a `==` operator, in order to be more easily understood by users with a non-CS background. Additionally, column names are required to be specified in quotation marks, to avoid cases where a column has the same name as a DSL vocabulary word.
+
+```
+count of rows where ‘Region’ = “Ontario”
+```
+Output: `1`
+
+
+### Snippet 3: 
+The below code filters rows based on whether its individual costs are greater than the total average costs. It makes these changes in a copy of the user’s original CSV file, which can be output and displayed to the user.
+
+```
+keep rows where ‘Costs’ > mean of ‘Costs’
+```
+
+Output: updated CSV file with the edit made to the rows:
+| Revenue | Costs | Region  | 
+|---------|-------|---------|
+| 30000   | 40000 | Ontario | 
+| 45000   | 50000 | BC      |
+
+
+### Snippet 4: 
+This code loads in the user’s dataset (a CSV file). The program will create and utilize a copy of the dataset, to avoid modifying the user’s original version. 
+
+`load "sales.csv"`
+
+No output. Loads in the save file. 
+
+
+## Notes About User Study
+
+### What did they find easy/difficult?
+- Overall, users found the syntax easy to grasp, and the semantics conceptually understandable. Users reported that they were easily able to learn to utilize the DSL and complete our simple study tasks, thanks to the code examples and user documentation. As time went on, they became more comfortable with the syntax requirements, such as putting column names in quotations. Overall, for completely new users with no CS background, we thought they performed well on the tasks. 
+- However, users also mentioned a couple points of confusion. One problem we identified is that users were confused about when to output a value, versus when to keep a value for use in another statement. Another user mentioned that they were unsure about which commands modified the dataset, versus which commands provided them some information. Users struggled more with our more difficult tasks, but mentioned they would have been more comfortable if they had more time to get accustomed to the syntax and documentation. 
+
+### What did you learn from your user(s)?
+- We learned of some syntax adjustments that could improve the understandability of the language for users from a non-CS background.
+- We also got feedback about the understandability of our documentation and examples.
+- Most importantly, we gained perspective on the usability of our DSL from students with little to no prior computer science knowledge, which is crucial because this is our target user demographic.
+
+### Is there anything you would have done differently? Can this be done for your final user study?
+Overall, we found our user study to be insightful. For our final study, we would hope to have more participants and include people from a wide range of backgrounds, so that we can accurately assess how the system performs for a variety of people who may require it for EDA. In the future, we also hope to evaluate how the system performs in realistic contexts, where a user is utilizing it for the entirety of their EDA.  
+
+### What changes to your language design have you made so far, or are considering?
+- Replaced `count of` with `count`
+- Replaced `get` and `create` with `output`
+- Added ability to output anything (to differentiate from stuff being used in other statements)
+
+### How does this affect the example snippets you include here?
+- `get summary` changed to `output summary`
+
+
+## Any changes to your project timeline/plan that you need to make?
+We are pushing back our initial implementation and user study #2 deadlines by a couple of days. Overall, we are mostly on track, but feel like the extra days will be useful to have, while still giving us time to complete everything needed for each of the check-ins.
+
+
+
+## Are there new tests you can write now, based on your current project status?
+Currently, we still need to coordinate with each member to ensure our modules are compatible in terms of implementation. Once this is completed, we will independently implement and test each module. 
+
+### How can your snippets be made into unit tests, and for which component(s)?
+We can use the code snippets as example outputs for our DSL. This will be useful for testing all functionalities, but most importantly the frontend (for displaying outputs) and the R code generator/executor. 
+Smaller code snippets (e.g., loading a dataset and counting values) will be more effective as unit tests for particular functionalities. However, we plan to include many more unit tests to cover all functionalities.
+
+### What about planned error handling in your components? Tests for these?
+We will coordinate this to ensure error handling is communicated appropriately between components. Broadly, we plan to assume the user uses our syntax correctly, and in the case they provide an invalid input for the R code generation (such as ‘mean’ on a string attribute), the error will be reflected back to the user so they can correct it. 
+
+
+## Notes from TA Check-In
+- From the proposal alone, it’s hard to understand the idea for our DSL. Recommended creating an example script that uses all of our features, and include it as an example in our proposal. Adding code examples would strengthen the proposal and better communicate our idea.
+
+- Frontend only has to reasonably display what is specified in our proposal. The DSL implementation is the most important aspect of the project. 
+
