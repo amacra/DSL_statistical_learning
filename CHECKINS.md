@@ -217,6 +217,7 @@ create scatter plot of ‘Revenue’ vs ‘Cost’ by ‘Region’
 ```
 
 Output: A scatterplot of Revenue vs. Costs, colour-coded by Region.
+
 ![Output Scatterplot](images/checkin1exampleplot.svg)
 
 
