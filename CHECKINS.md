@@ -1,5 +1,6 @@
 Use this file to commit information clearly documenting your check-ins' content. If you want to store more information/details besides what's required for the check-ins that's fine too. Make sure that your TA has had a chance to sign off on your check-in each week (before the deadline); typically you should discuss your material with them before finalizing it here.
 
+
 # Check-in 1
 
 ## DSL Overview
@@ -205,7 +206,7 @@ Each person will test the component they’re in charge of (writing tests before
 # Check-in 3
 
 ## Mockup of Language Design
-Please see the [documentation.pdf](documentation.pdf) file for our full user documentation, including syntax and semantics.
+Please see the [user documentation file]("User%20Documentation.pdf").
 
 Below are some example code snippets we provided in our user study, as well as their outputs.
 
