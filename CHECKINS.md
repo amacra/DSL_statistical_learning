@@ -185,8 +185,8 @@ Each person will test the component they’re in charge of (writing tests before
 | Conduct user study #1 | Thursday Jan 29th |
 | Check-in 3 | Friday Jan 30th |
 | Check-in 4 | Friday Feb 6th |
-| Build + test each component | Sunday Feb 8th |
-| Conduct user study #2 | Thursday Feb 12th |
+| Build + test each component | Tuesday Feb 10th |
+| Conduct user study #2 | Friday Feb 13th |
 | Check-in 5 | Friday Feb 13th |
 | Make code changes + test based on feedback | Thursday Feb 19th |
 | Video | Saturday Feb 21st |
