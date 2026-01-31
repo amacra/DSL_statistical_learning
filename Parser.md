@@ -1,254 +1,142 @@
-## The Parse will output a ParseTree:
-## i swear i will b done some time tomorrow there's a lot of things to define ;-;
+## Parser Responsibilities
 
-```java
-package dsl;
+1. **Syntax Validation** - Verify the tokens follow the grammar rules of your DSL
+2. **AST Construction** - Build a tree structure that represents the program
 
-import java.util.List;
+## Step-by-Step: Parsing `output summary of 'Revenue'`
 
-public class ParseTree {
-    private final List<StatementNode> statements;
-    
-    public ParseTree(List<StatementNode> statements) {
-        this.statements = statements;
-    }
-    
-    public List<StatementNode> getStatements() {
-        return statements;
-    }
-}
+The parser maintains a **current position** (index) in the token list and moves through it:
+
+```
+Tokens: [OUTPUT, SUMMARY, OF, COLUMN_NAME, NEWLINE, EOF]
+         ^
+         position = 0
 ```
 
+### Step 1: Parse a Statement
 
-Parser catches syntax errors (missing colon, bad keywords), while AST Converter catches semantic errors (undefined function, type mismatch, load not first).
+The parser looks at the current token (`OUTPUT`) and asks: *"What kind of statement starts with OUTPUT?"*
 
-## Statement Nodes
-Everything in the tree is a statement node. Some Statement nodes (leaves) have no children. Other types of statement nodes will have children. Every statement node has a line and a column number for error messaging so we can do something like: 
+Based on your grammar, `OUTPUT` starts an **OutputStatement**.
 
-"Error on line 2 column 16: ...."
-
-```java
-package dsl;
-
-public abstract class StatementNode {
-    protected final int line;
-    protected final int column;
-    
-    public StatementNode(int line, int column) {
-        this.line = line;
-        this.column = column;
-    }
-    
-    public int getLine() {
-        return line;
-    }
-    
-    public int getColumn() {
-        return column;
-    }
-}
 ```
+Tokens: [OUTPUT, SUMMARY, OF, COLUMN_NAME, NEWLINE, EOF]
+         ^
+         "I see OUTPUT, so I'm parsing an OutputStatement"
+```
+
+The parser **consumes** the `OUTPUT` token (advances position):
+
+```
+Tokens: [OUTPUT, SUMMARY, OF, COLUMN_NAME, NEWLINE, EOF]
+                 ^
+                 position = 1
+```
+
+### Step 2: Parse the Expression after OUTPUT
+
+Now the parser expects an expression (what to output). It looks at `SUMMARY` and recognizes this starts a **SummaryExpr**.
+
+```
+Tokens: [OUTPUT, SUMMARY, OF, COLUMN_NAME, NEWLINE, EOF]
+                 ^
+                 "I see SUMMARY, so I'm parsing a SummaryExpr"
+```
+
+Consumes `SUMMARY`:
+
+```
+Tokens: [OUTPUT, SUMMARY, OF, COLUMN_NAME, NEWLINE, EOF]
+                         ^
+                         position = 2
+```
+
+### Step 3: Check for Optional `OF` Clause
+
+The parser peeks at the next token. It sees `OF`, which means there's a column list coming.
+
+```
+Tokens: [OUTPUT, SUMMARY, OF, COLUMN_NAME, NEWLINE, EOF]
+                         ^
+                         "I see OF, so columns are specified"
+```
+
+Consumes `OF`:
+
+```
+Tokens: [OUTPUT, SUMMARY, OF, COLUMN_NAME, NEWLINE, EOF]
+                             ^
+                             position = 3
+```
+
+### Step 4: Parse Column List
+
+The parser now expects one or more `COLUMN_NAME` tokens (possibly separated by `COMMA`).
+
+```
+Tokens: [OUTPUT, SUMMARY, OF, COLUMN_NAME, NEWLINE, EOF]
+                             ^
+                             "I expect COLUMN_NAME here"
+```
+
+It sees `COLUMN_NAME` ✓ — consumes it and adds `"Revenue"` to the columns list:
+
+```
+Tokens: [OUTPUT, SUMMARY, OF, COLUMN_NAME, NEWLINE, EOF]
+                                           ^
+                                           position = 4
+```
+
+### Step 5: Check for More Columns
+
+The parser peeks ahead. Is the next token `COMMA`? 
+
+```
+Tokens: [OUTPUT, SUMMARY, OF, COLUMN_NAME, NEWLINE, EOF]
+                                           ^
+                                           "Is this COMMA? No, it's NEWLINE"
+```
+
+No comma, so the column list is complete.
+
+### Step 6: End of Statement
+
+The parser sees `NEWLINE`, which terminates the statement. Consumes it:
+
+```
+Tokens: [OUTPUT, SUMMARY, OF, COLUMN_NAME, NEWLINE, EOF]
+                                                    ^
+                                                    position = 5
+```
+
+### Step 7: Check for More Statements
+
+The parser sees `EOF`. No more statements to parse. Done!
 
 ---
 
-Then each concrete statement extends `StatementNode`. For example:
-Load statement has no children. 
+## What Errors Would the Parser Catch?
 
-```java
-package dsl;
+Here are examples of **syntax errors** the parser would detect:
 
-public class LoadStatementNode extends StatementNode {
-    private final String path;
-    
-    public LoadStatementNode(String path, int line, int column) {
-        super(line, column);
-        this.path = path;
-    }
-    
-    public String getPath() {
-        return path;
-    }
-}
-```
-
-Use-column needs a list of columns. 
-
-DSL: 
-```bash
-use columns 'Region', 'Revenue'
-```
-
-```java
-package dsl;
-
-import java.util.List;
-
-public class UseColumnsNode extends StatementNode {
-    private final List<String> columnNames;
-    
-    public UseColumnsNode(List<String> columnNames, int line, int column) {
-        super(line, column);
-        this.columnNames = columnNames;
-    }
-    
-    public List<String> getColumnNames() {
-        return columnNames;
-    }
-}
-```
+| Invalid Input | List of Token| Error |
+|---------------|-------------|-------|
+| `output of 'Revenue'` | `[Token(OUTPUT, "output", null, 1, 1), Token(OF, "of", null, 1, 8), Token(COLUMN_NAME, "'Revenue'", "Revenue", 1, 11), Token(NEWLINE, "\n", null, 1, 20), Token(EOF, "", null, 2, 1)]` | "Expected expression after 'output', got 'of'" |
+| `output summary of` | `[Token(OUTPUT, "output", null, 1, 1), Token(SUMMARY, "summary", null, 1, 8), Token(OF, "of", null, 1, 16), Token(NEWLINE, "\n", null, 1, 18), Token(EOF, "", null, 2, 1)]` | "Expected column name after 'of', got EOF" |
+| `output summary of 123` | `[Token(OUTPUT, "output", null, 1, 1), Token(SUMMARY, "summary", null, 1, 8), Token(OF, "of", null, 1, 16), Token(NUMBER_LITERAL, "123", 123, 1, 19), Token(NEWLINE, "\n", null, 1, 22), Token(EOF, "", null, 2, 1)]` | "Expected column name, got NUMBER_LITERAL" |
+| `summary of 'Revenue'` | `[Token(SUMMARY, "summary", null, 1, 1), Token(OF, "of", null, 1, 9), Token(COLUMN_NAME, "'Revenue'", "Revenue", 1, 12), Token(NEWLINE, "\n", null, 1, 21), Token(EOF, "", null, 2, 1)]` | "Unexpected token 'summary' at start of statement" |
+| `output summary of 'A' 'B'` | `[Token(OUTPUT, "output", null, 1, 1), Token(SUMMARY, "summary", null, 1, 8), Token(OF, "of", null, 1, 16), Token(COLUMN_NAME, "'A'", "A", 1, 19), Token(COLUMN_NAME, "'B'", "B", 1, 23), Token(NEWLINE, "\n", null, 1, 26), Token(EOF, "", null, 2, 1)]` | "Expected COMMA between column names" |
 
 
-The If-block needs a list of children who are the ElseIf blocks.
-
-Node: Nested ifs work because BlockNode contains a List<StatementNode>, and IfStatementNode is a StatementNode. So you just put an IfStatementNode inside another's block.
-
-```java
-package dsl;
-
-import java.util.List;
-
-public class BlockNode {
-    private final List<StatementNode> statements;  // Can contain ANY statement type
-    
-    public BlockNode(List<StatementNode> statements) {
-        this.statements = statements;
-    }
-    
-    public List<StatementNode> getStatements() {
-        return statements;
-    }
-}
-
-public class IfStatementNode extends StatementNode {
-    private final ConditionNode condition;
-    private final BlockNode thenBlock;
-    private final List<ElseIfClause> elseIfClauses;
-    private final BlockNode otherwiseBlock;  // nullable
-    
-    public IfStatementNode(ConditionNode condition, BlockNode thenBlock,
-                           List<ElseIfClause> elseIfClauses, BlockNode otherwiseBlock,
-                           int line, int column) {
-        super(line, column);
-        this.condition = condition;
-        this.thenBlock = thenBlock;
-        this.elseIfClauses = elseIfClauses;
-        this.otherwiseBlock = otherwiseBlock;
-    }
-    
-    public ConditionNode getCondition() { return condition; }
-    public BlockNode getThenBlock() { return thenBlock; }
-    public List<ElseIfClause> getElseIfClauses() { return elseIfClauses; }
-    public BlockNode getOtherwiseBlock() { return otherwiseBlock; }
-}
-```
 
 ---
 
-## Parser Error Example
+## Summary
 
-The parser catches syntax errors and reports them with line and column numbers. Here's an example:
+| Phase | Input | Output | Errors Caught |
+|-------|-------|--------|---------------|
+| **Tokenizer** | Raw string | `List<Token>` | Invalid characters, malformed literals |
+| **Parser** | `List<Token>` | `SyntaxTree` (AST) | Grammar violations, unexpected tokens |
+| **AST Converter** (later) | `SyntaxTree` | Validated AST | Type errors, undefined columns, invalid operations |
 
-**Bad syntax (missing colon after if condition):**
-```bash
-load "data.csv"
-if 'Revenue' > 1000
-    output summary
-```
-
-**Error message:**
-```
-Error on line 2 column 21: Expected ':' after condition, found newline
-```
-
-### How the Parser Catches This Error
-
-The parser uses a `Token` class that tracks position:
-
-```java
-package dsl;
-
-public class Token {
-    private final TokenType type;
-    private final String value;
-    private final int line;
-    private final int column;
-    
-    public Token(TokenType type, String value, int line, int column) {
-        this.type = type;
-        this.value = value;
-        this.line = line;
-        this.column = column;
-    }
-    
-    public TokenType getType() { return type; }
-    public String getValue() { return value; }
-    public int getLine() { return line; }
-    public int getColumn() { return column; }
-}
-```
-
-The parser method for if-statements checks for the required colon:
-
-```java
-package dsl;
-
-public class Parser {
-    private List<Token> tokens;
-    private int current = 0;
-    
-    private IfStatementNode parseIfStatement() {
-        Token ifToken = consume(TokenType.IF);  // saves line/column
-        ConditionNode condition = parseCondition();
-        
-        // This is where the error is caught
-        if (!check(TokenType.COLON)) {
-            Token badToken = peek();  // the token where we expected ':'
-            throw new ParseException(
-                "Expected ':' after condition, found " + badToken.getValue(),
-                badToken.getLine(),
-                badToken.getColumn()
-            );
-        }
-        consume(TokenType.COLON);
-        
-        BlockNode thenBlock = parseBlock();
-        List<ElseIfClause> elseIfClauses = parseElseIfClauses();
-        BlockNode otherwiseBlock = parseOtherwiseBlock();  // may be null
-        
-        return new IfStatementNode(condition, thenBlock, elseIfClauses, 
-                                   otherwiseBlock, ifToken.getLine(), ifToken.getColumn());
-    }
-    
-    private Token peek() {
-        return tokens.get(current);
-    }
-    
-    private boolean check(TokenType type) {
-        return peek().getType() == type;
-    }
-    
-    private Token consume(TokenType type) {
-        if (check(type)) {
-            return tokens.get(current++);
-        }
-        Token badToken = peek();
-        throw new ParseException(
-            "Expected " + type + ", found " + badToken.getValue(),
-            badToken.getLine(),
-            badToken.getColumn()
-        );
-    }
-}
-```
-
-The `ParseException` formats the error message:
-
-```java
-package dsl;
-
-public class ParseException extends RuntimeException {
-    public ParseException(String message, int line, int column) {
-        super("Error on line " + line + " column " + column + ": " + message);
-    }
-}
-```
+The parser is essentially a **state machine** that walks through tokens left-to-right, building tree nodes as it recognizes valid grammatical patterns.
