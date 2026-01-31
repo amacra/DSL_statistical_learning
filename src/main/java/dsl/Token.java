@@ -1,0 +1,20 @@
+package dsl;
+
+public class Token {
+    private final TokenType type;
+    private final String originalString;
+    private final Object literal;
+    private final int line;
+    private final int column;
+    
+    public Token(TokenType type, String originalString, Object literal, int line, int column) {
+        this.type = type;
+        this.originalString = originalString;
+        this.literal = literal;
+
+        // why we need these: 
+        // Error at line 2, column 12: blahblahblah
+        this.line = line; // so we can tell the user where the error is
+        this.column = column; // so we can tell the user where the error is
+    }
+}

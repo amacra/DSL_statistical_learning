@@ -169,7 +169,7 @@ Does this column name exist in the dataset?
 Is this column the right type for this operation?
 Is this operation valid for these operand types?
 
-## Prompt to generate unit test data 
+## For Andrea mostly: Prompt to generate unit test data 
 Based on this DSL: ______
 Generate the List<Token> that the Tokenizer would have created. 
 
