@@ -67,9 +67,9 @@ All of the above can be done with conditional branching or wrapped into a named 
 
 **Examples:**
 
-* `use columns Region, Revenue`  
-* `use columns storeid, Revenue, Costs`  
-* `drop columns Costs`
+* `use columns 'Region', 'Revenue'`  
+* `use columns 'storeid', 'Revenue', 'Costs'`  
+* `drop columns 'Costs'`
 
 ## 
 
@@ -102,7 +102,7 @@ If the column name already exists in the dataset, the column will be overwritten
 
 * `new column ‘Profit’ as ‘Revenue’ - ‘Costs’`  
 * `new column ‘Revenue’ as ‘Revenue’ * 10`  
-* `new column correct_forecast as ‘Forecast’ = ‘Actual’`	*(boolean values)*
+* `new column 'correct_forecast' as ‘Forecast’ = ‘Actual’`	*(boolean values)*
 
 ## 
 
@@ -305,7 +305,7 @@ Expressions can optionally be enclosed in parentheses and combined with `and` or
 **Examples:**
 
 * `‘Region’ = “BC”`  
-* `‘Region’ = mode of Region`  
+* `‘Region’ = mode of 'Region'`  
 * `((‘Revenue’ != missing) and (‘Costs’ != missing))`  
 * See “Filtering rows” for more
 
