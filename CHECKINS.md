@@ -206,7 +206,7 @@ Each person will test the component they’re in charge of (writing tests before
 # Check-in 3
 
 ## Mockup of Language Design
-Please see the [user documentation file]("User%20Documentation.md").
+Please see the [user documentation file](User%20Documentation.md").
 
 Below are some example code snippets we provided in our user study, as well as their outputs.
 
