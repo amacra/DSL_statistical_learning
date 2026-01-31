@@ -226,7 +226,7 @@ Output: A scatterplot of Revenue vs. Costs, colour-coded by Region.
 The code below provides a count of how many rows in the dataset have “Ontario” as their region. The word ‘is’ functions as a `==` operator, in order to be more easily understood by users with a non-CS background. Additionally, column names are required to be specified in quotation marks, to avoid cases where a column has the same name as a DSL vocabulary word.
 
 ```
-count of rows where ‘Region’ = “Ontario”
+count of rows where ‘Region’ is “Ontario”
 ```
 Output: `1`
 
@@ -273,7 +273,8 @@ Overall, we found our user study to be insightful. For our final study, we would
 - Added ability to output anything (to differentiate from stuff being used in other statements)
 
 ### How does this affect the example snippets you include here?
-- `get summary` changed to `output summary`
+- 'count of rows where ‘Region’ is “Ontario”' changes to 'count rows where ‘Region’ is “Ontario"'
+- 'create scatter plot of ‘Revenue’ vs ‘Cost’ by ‘Region’' changes to 'output scatter plot of ‘Revenue’ vs ‘Cost’ by ‘Region’'
 
 
 ## Any changes to your project timeline/plan that you need to make?
