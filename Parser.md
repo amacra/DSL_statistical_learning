@@ -174,7 +174,7 @@ List<Token>:
   Token(EOF, "", null, 2, 1)
 ]
 
-Expected output– SyntaxTree: 
+Expected output– SyntaxTree:
 Program {
    statements: [
        OutputStatement {
@@ -200,6 +200,46 @@ It needs to "walk" the SyntaxTree and check a few things:
 Does this column name exist in the dataset?
 Is this column the right type for this operation?
 Is this operation valid for these operand types?
+
+## How would the AST Converter handle `output mean of 'Region'`?
+
+The Parser produces this valid SyntaxTree:
+
+```
+Program {
+    statements: [
+        OutputStatement {
+            outputToken: Token(OUTPUT, "output", null, 1, 1),
+            expression: MeanExpr {
+                meanToken: Token(MEAN, "mean", null, 1, 8),
+                ofToken: Token(OF, "of", null, 1, 13),
+                column: ColumnName {
+                    name: "Region",
+                    token: Token(COLUMN_NAME, "'Region'", "Region", 1, 16)
+                }
+            }
+        }
+    ]
+}
+```
+
+The AST Converter then walks the tree:
+
+1. **Visit `OutputStatement`** → recurse into `expression`
+2. **Visit `MeanExpr`** → this is a numeric operation, so check the column type
+3. **Visit `ColumnName`** → look up `"Region"` in the dataset (idk tbh maybe just check the type of this column's first row lol)
+4. **Check column type** → first row shows `Region` is type `TEXT` (values like "BC", "Alberta")
+5. **Type mismatch detected** → `mean` requires a `NUMERIC` column, but got `TEXT`
+
+**Result:** Throw semantic error with the token's location info:
+
+```
+Type error at line 1, column 16: Cannot compute mean of text column 'Region'
+```
+
+The token stored in `ColumnName` provides the exact line and column for the error message.
+
+---
 
 ## For Andrea mostly: Prompt to generate unit test data 
 Based on this DSL: ______
