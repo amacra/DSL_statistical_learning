@@ -124,12 +124,28 @@ Here are examples of **syntax errors** the parser would detect:
 | `output of 'Revenue'` | `[Token(OUTPUT, "output", null, 1, 1), Token(OF, "of", null, 1, 8), Token(COLUMN_NAME, "'Revenue'", "Revenue", 1, 11), Token(NEWLINE, "\n", null, 1, 20), Token(EOF, "", null, 2, 1)]` | "Expected expression after 'output', got 'of'" |
 | `output summary of` | `[Token(OUTPUT, "output", null, 1, 1), Token(SUMMARY, "summary", null, 1, 8), Token(OF, "of", null, 1, 16), Token(NEWLINE, "\n", null, 1, 18), Token(EOF, "", null, 2, 1)]` | "Expected column name after 'of', got EOF" |
 | `output summary of 123` | `[Token(OUTPUT, "output", null, 1, 1), Token(SUMMARY, "summary", null, 1, 8), Token(OF, "of", null, 1, 16), Token(NUMBER_LITERAL, "123", 123, 1, 19), Token(NEWLINE, "\n", null, 1, 22), Token(EOF, "", null, 2, 1)]` | "Expected column name, got NUMBER_LITERAL" |
+| `output summary of Revenue` | `[Token(OUTPUT, "output", null, 1, 1), Token(SUMMARY, "summary", null, 1, 8), Token(OF, "of", null, 1, 16), Token(IDENTIFIER, "Revenue", null, 1, 19), Token(NEWLINE, "\n", null, 1, 26), Token(EOF, "", null, 2, 1)]` | "Expected column name, got IDENTIFIER" |
 | `summary of 'Revenue'` | `[Token(SUMMARY, "summary", null, 1, 1), Token(OF, "of", null, 1, 9), Token(COLUMN_NAME, "'Revenue'", "Revenue", 1, 12), Token(NEWLINE, "\n", null, 1, 21), Token(EOF, "", null, 2, 1)]` | "Unexpected token 'summary' at start of statement" |
 | `output summary of 'A' 'B'` | `[Token(OUTPUT, "output", null, 1, 1), Token(SUMMARY, "summary", null, 1, 8), Token(OF, "of", null, 1, 16), Token(COLUMN_NAME, "'A'", "A", 1, 19), Token(COLUMN_NAME, "'B'", "B", 1, 23), Token(NEWLINE, "\n", null, 1, 26), Token(EOF, "", null, 2, 1)]` | "Expected COMMA between column names" |
 
-
+## What are some valid inputs?
+| Valid Input | List of Tokens | Result |
+|-------------|----------------|--------|
+| `output mean of 'Revenue'` | `[Token(OUTPUT, "output", null, 1, 1), Token(MEAN, "mean", null, 1, 8), Token(OF, "of", null, 1, 13), Token(COLUMN_NAME, "'Revenue'", "Revenue", 1, 16), Token(NEWLINE, "\n", null, 1, 25), Token(EOF, "", null, 2, 1)]` | Valid SyntaxTree |
+| `output histogram of 'Revenue'` | `[Token(OUTPUT, "output", null, 1, 1), Token(HISTOGRAM, "histogram", null, 1, 8), Token(OF, "of", null, 1, 18), Token(COLUMN_NAME, "'Revenue'", "Revenue", 1, 21), Token(NEWLINE, "\n", null, 1, 30), Token(EOF, "", null, 2, 1)]` | Valid SyntaxTree |
+| `keep rows where 'Category' = "Electronics"` | `[Token(KEEP, "keep", null, 1, 1), Token(ROWS, "rows", null, 1, 6), Token(WHERE, "where", null, 1, 11), Token(COLUMN_NAME, "'Category'", "Category", 1, 17), Token(EQUALS, "=", null, 1, 28), Token(STRING_LITERAL, "\"Electronics\"", "Electronics", 1, 30), Token(NEWLINE, "\n", null, 1, 43), Token(EOF, "", null, 2, 1)]` | Valid SyntaxTree |
+| `new column 'Profit' as 'Revenue' - 'Costs'` | `[Token(NEW, "new", null, 1, 1), Token(COLUMN, "column", null, 1, 5), Token(COLUMN_NAME, "'Profit'", "Profit", 1, 12), Token(AS, "as", null, 1, 21), Token(COLUMN_NAME, "'Revenue'", "Revenue", 1, 24), Token(MINUS, "-", null, 1, 34), Token(COLUMN_NAME, "'Costs'", "Costs", 1, 36), Token(NEWLINE, "\n", null, 1, 43), Token(EOF, "", null, 2, 1)]` | Valid SyntaxTree |
+| `output summary of 'Revenue', 'Costs'` | `[Token(OUTPUT, "output", null, 1, 1), Token(SUMMARY, "summary", null, 1, 8), Token(OF, "of", null, 1, 16), Token(COLUMN_NAME, "'Revenue'", "Revenue", 1, 19), Token(COMMA, ",", null, 1, 28), Token(COLUMN_NAME, "'Costs'", "Costs", 1, 30), Token(NEWLINE, "\n", null, 1, 37), Token(EOF, "", null, 2, 1)]` | Valid SyntaxTree |
 
 ---
+
+## Syntactically Correct but Semantically Incorrect Examples (see next section)
+
+| Input | List of Tokens | Parser Result | Semantic Error |
+|-------|----------------|---------------|----------------|
+| `output mean of 'Region'` | `[Token(OUTPUT, "output", null, 1, 1), Token(MEAN, "mean", null, 1, 8), Token(OF, "of", null, 1, 13), Token(COLUMN_NAME, "'Region'", "Region", 1, 16), Token(NEWLINE, "\n", null, 1, 24), Token(EOF, "", null, 2, 1)]` | Valid SyntaxTree | **Type error**: Cannot compute mean of text column 'Region' (contains values like "BC", "Alberta") |
+| `output summary of 'Profits'` | `[Token(OUTPUT, "output", null, 1, 1), Token(SUMMARY, "summary", null, 1, 8), Token(OF, "of", null, 1, 16), Token(COLUMN_NAME, "'Profits'", "Profits", 1, 19), Token(NEWLINE, "\n", null, 1, 28), Token(EOF, "", null, 2, 1)]` | Valid SyntaxTree | **Undefined column**: Column 'Profits' does not exist (typo for 'Profit') |
+| `new column 'Combined' as 'Region' * 'Category'` | `[Token(NEW, "new", null, 1, 1), Token(COLUMN, "column", null, 1, 5), Token(COLUMN_NAME, "'Combined'", "Combined", 1, 12), Token(AS, "as", null, 1, 23), Token(COLUMN_NAME, "'Region'", "Region", 1, 26), Token(MULTIPLY, "*", null, 1, 35), Token(COLUMN_NAME, "'Category'", "Category", 1, 37), Token(NEWLINE, "\n", null, 1, 47), Token(EOF, "", null, 2, 1)]` | Valid SyntaxTree | **Invalid operation**: Cannot multiply two text columns ('Region' and 'Category') |
 
 ## Summary
 
@@ -140,3 +156,31 @@ Here are examples of **syntax errors** the parser would detect:
 | **AST Converter** (later) | `SyntaxTree` | Validated AST | Type errors, undefined columns, invalid operations |
 
 The parser is essentially a **state machine** that walks through tokens left-to-right, building tree nodes as it recognizes valid grammatical patterns.
+
+## SyntaxTree
+A valid syntax tree tree is created if there are no syntax errors. 
+// TODO ANDREA 
+
+## What should the AST Converter do?
+
+It needs to "walk" the SyntaxTree and check a few things:
+
+Does this column name exist in the dataset?
+Is this column the right type for this operation?
+Is this operation valid for these operand types?
+
+## Prompt to generate unit test data 
+Based on this DSL: ______
+Generate the List<Token> that the Tokenizer would have created. 
+
+Here is an example: 
+output summary of 'Revenue'
+List<Token>: 
+[
+  Token(OUTPUT, "output", null, 1, 1),
+  Token(SUMMARY, "summary", null, 1, 8),
+  Token(OF, "of", null, 1, 16),
+  Token(COLUMN_NAME, "'Revenue'", "Revenue", 1, 19),
+  Token(NEWLINE, "\n", null, 1, 28),
+  Token(EOF, "", null, 2, 1)
+]
