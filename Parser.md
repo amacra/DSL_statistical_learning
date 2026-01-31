@@ -20,6 +20,8 @@ public class ParseTree {
 ```
 
 
+Parser catches syntax errors (missing colon, bad keywords), while AST Converter catches semantic errors (undefined function, type mismatch, load not first).
+
 ## Statement Nodes
 Everything in the tree is a statement node. Some Statement nodes (leaves) have no children. Other types of statement nodes will have children. Every statement node has a line and a column number for error messaging so we can do something like: 
 
