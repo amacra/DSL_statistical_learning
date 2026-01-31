@@ -255,14 +255,13 @@ Examples:
   	`new column ‘Profit’ = ‘Revenue’ - ‘Costs’`  
   	`new column ‘Margin’ = ‘Profit’ / ‘Revenue’`  
 * `define FilterByStatus(status:text, includeNA:boolean):`  
-  `if includeNA:`  
-  	`keep rows where ‘Status’ = status or ‘Status’ = missing`  
-  `otherwise:`
-
-  `keep rows where 'Status' = status`  
+    `if includeNA:`  
+  	  `keep rows where ‘Status’ = status or ‘Status’ = missing`  
+  ` otherwise:`
+    `keep rows where 'Status' = status`  
 * `define CategorizeByThreshold(category:text, threshold:number):`  
-  `keep rows where 'Category' = category`  
-  `new column 'AboveThreshold' = 'Value' > threshold`  
+    `keep rows where 'Category' = category`  
+    `new column 'AboveThreshold' = 'Value' > threshold`  
 * `define PrepareRegionData(region:text, minSales:number, removeOutliers:boolean):`  
   `keep rows where 'Region' = region`  
   `drop rows where 'Sales' < minSales`

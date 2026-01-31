@@ -159,7 +159,39 @@ The parser is essentially a **state machine** that walks through tokens left-to-
 
 ## SyntaxTree
 A valid syntax tree tree is created if there are no syntax errors. 
-// TODO ANDREA 
+
+```bash
+output mean of 'Revenue'
+```
+
+List<Token>: 
+[
+  Token(OUTPUT, "output", null, 1, 1),
+  Token(MEAN, "mean", null, 1, 8),
+  Token(OF, "of", null, 1, 13),
+  Token(COLUMN_NAME, "'Revenue'", "Revenue", 1, 16),
+  Token(NEWLINE, "\n", null, 1, 25),
+  Token(EOF, "", null, 2, 1)
+]
+
+Expected output– SyntaxTree: 
+Program {
+   statements: [
+       OutputStatement {
+           outputToken: Token(OUTPUT, "output", null, 1, 1),
+           expression: MeanExpr {
+               meanToken: Token(MEAN, "mean", null, 1, 8),
+               ofToken: Token(OF, "of", null, 1, 13),  // nullable if no "of" clause
+               columns: [
+                   ColumnName {
+                       name: "Revenue",
+                       token: Token(COLUMN_NAME, "'Revenue'", "Revenue", 1, 16)
+                   }
+               ]
+           }
+       }
+   ]
+}
 
 ## What should the AST Converter do?
 
