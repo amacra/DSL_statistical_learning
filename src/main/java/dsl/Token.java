@@ -17,4 +17,24 @@ public class Token {
         this.line = line; // so we can tell the user where the error is
         this.column = column; // so we can tell the user where the error is
     }
+    
+    public TokenType getType() {
+        return type;
+    }
+    
+    public String getOriginalString() {
+        return originalString;
+    }
+    
+    public Object getLiteral() {
+        return literal;
+    }
+    
+    public int getLine() {
+        return line;
+    }
+    
+    public int getColumn() {
+        return column;
+    }
 }
