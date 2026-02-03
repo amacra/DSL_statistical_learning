@@ -262,8 +262,8 @@ public class ParserTest {
         // define CreateSalesReport():
         //     CleanColumnAndScale('Revenue', 10)
         //     drop rows where 'Costs' = missing
-        //     new column 'Profit' = 'Revenue' - 'Costs'
-        //     new column 'Margin' = 'Profit' / 'Revenue'
+        //     new column 'Profit' as 'Revenue' - 'Costs'
+        //     new column 'Margin' as 'Profit' / 'Revenue'
         public void testCreateSalesReportDefinition() {
             List<Token> tokens = new ArrayList<>();
             
@@ -294,21 +294,21 @@ public class ParserTest {
             tokens.add(new Token(TokenType.MISSING, "missing", null, 3, 31));
             tokens.add(new Token(TokenType.NEWLINE, "\n", null, 3, 38));
             
-            // Line 4:     new column 'Profit' = 'Revenue' - 'Costs'
+            // Line 4:     new column 'Profit' as 'Revenue' - 'Costs'
             tokens.add(new Token(TokenType.NEW, "new", null, 4, 5));
             tokens.add(new Token(TokenType.COLUMN, "column", null, 4, 9));
             tokens.add(new Token(TokenType.COLUMN_NAME, "'Profit'", "Profit", 4, 16));
-            tokens.add(new Token(TokenType.EQUALS, "=", null, 4, 25));
+            tokens.add(new Token(TokenType.AS, "as", null, 4, 25));
             tokens.add(new Token(TokenType.COLUMN_NAME, "'Revenue'", "Revenue", 4, 27));
             tokens.add(new Token(TokenType.MINUS, "-", null, 4, 37));
             tokens.add(new Token(TokenType.COLUMN_NAME, "'Costs'", "Costs", 4, 39));
             tokens.add(new Token(TokenType.NEWLINE, "\n", null, 4, 47));
             
-            // Line 5:     new column 'Margin' = 'Profit' / 'Revenue'
+            // Line 5:     new column 'Margin' as 'Profit' / 'Revenue'
             tokens.add(new Token(TokenType.NEW, "new", null, 5, 5));
             tokens.add(new Token(TokenType.COLUMN, "column", null, 5, 9));
             tokens.add(new Token(TokenType.COLUMN_NAME, "'Margin'", "Margin", 5, 16));
-            tokens.add(new Token(TokenType.EQUALS, "=", null, 5, 25));
+            tokens.add(new Token(TokenType.AS, "as", null, 5, 25));
             tokens.add(new Token(TokenType.COLUMN_NAME, "'Profit'", "Profit", 5, 27));
             tokens.add(new Token(TokenType.DIVIDE, "/", null, 5, 36));
             tokens.add(new Token(TokenType.COLUMN_NAME, "'Revenue'", "Revenue", 5, 38));
@@ -327,7 +327,7 @@ public class ParserTest {
         @Test
         // define CategorizeByThreshold(category:text, threshold:number):
         //     keep rows where 'Category' = category
-        //     new column 'AboveThreshold' = 'Value' > threshold
+        //     new column 'AboveThreshold' as 'Value' > threshold
         public void testCategorizeByThreshold() {
             List<Token> tokens = new ArrayList<>();
             
@@ -356,11 +356,11 @@ public class ParserTest {
             tokens.add(new Token(TokenType.IDENTIFIER, "category", null, 2, 34));
             tokens.add(new Token(TokenType.NEWLINE, "\n", null, 2, 42));
             
-            // Line 3:     new column 'AboveThreshold' = 'Value' > threshold
+            // Line 3:     new column 'AboveThreshold' as 'Value' > threshold
             tokens.add(new Token(TokenType.NEW, "new", null, 3, 5));
             tokens.add(new Token(TokenType.COLUMN, "column", null, 3, 9));
             tokens.add(new Token(TokenType.COLUMN_NAME, "'AboveThreshold'", "AboveThreshold", 3, 16));
-            tokens.add(new Token(TokenType.EQUALS, "=", null, 3, 33));
+            tokens.add(new Token(TokenType.AS, "as", null, 3, 33));
             tokens.add(new Token(TokenType.COLUMN_NAME, "'Value'", "Value", 3, 35));
             tokens.add(new Token(TokenType.GREATER_THAN, ">", null, 3, 43));
             tokens.add(new Token(TokenType.IDENTIFIER, "threshold", null, 3, 45));
@@ -382,7 +382,7 @@ public class ParserTest {
         //     drop rows where 'Sales' < minSales
         //     if removeOutliers = true:
         //         drop rows where 'Sales' > 1000000
-        //     new column 'SalesNormalized' = 'Sales' / 1000
+        //     new column 'SalesNormalized' as 'Sales' / 1000
         public void testPrepareRegionData() {
             List<Token> tokens = new ArrayList<>();
             
@@ -442,12 +442,12 @@ public class ParserTest {
             tokens.add(new Token(TokenType.NUMBER_LITERAL, "1000000", 1000000, 5, 35));
             tokens.add(new Token(TokenType.NEWLINE, "\n", null, 5, 42));
             
-            // Line 6:     new column 'SalesNormalized' = 'Sales' / 1000
+            // Line 6:     new column 'SalesNormalized' as 'Sales' / 1000
             tokens.add(new Token(TokenType.DEDENT, "", null, 6, 1));
             tokens.add(new Token(TokenType.NEW, "new", null, 6, 5));
             tokens.add(new Token(TokenType.COLUMN, "column", null, 6, 9));
             tokens.add(new Token(TokenType.COLUMN_NAME, "'SalesNormalized'", "SalesNormalized", 6, 16));
-            tokens.add(new Token(TokenType.EQUALS, "=", null, 6, 33));
+            tokens.add(new Token(TokenType.AS, "as", null, 6, 33));
             tokens.add(new Token(TokenType.COLUMN_NAME, "'Sales'", "Sales", 6, 35));
             tokens.add(new Token(TokenType.DIVIDE, "/", null, 6, 43));
             tokens.add(new Token(TokenType.NUMBER_LITERAL, "1000", 1000, 6, 45));
@@ -802,6 +802,353 @@ public class ParserTest {
                 SyntaxTree result = new Parser(tokens).parse();
                 assertNotNull(result, "Parser should return a SyntaxTree");
             }, "If statement with else if and otherwise should parse successfully");
+        }
+    }
+    /** End Code Generated by [Composer 1] on [2026-02-02] */
+
+    /** Start Code Generated by [Composer 1] on [2026-02-02] */
+    @Nested
+    class LoadTests {
+        
+        @Test
+        // load "C:\Users\Me\Documents\Business\sales.csv"
+        public void testLoadWithWindowsAbsolutePath() {
+            List<Token> tokens = new ArrayList<>();
+            
+            // Line 1: load "C:\Users\Me\Documents\Business\sales.csv"
+            tokens.add(new Token(TokenType.LOAD, "load", null, 1, 1));
+            tokens.add(new Token(TokenType.STRING_LITERAL, "\"C:\\Users\\Me\\Documents\\Business\\sales.csv\"", "C:\\Users\\Me\\Documents\\Business\\sales.csv", 1, 6));
+            tokens.add(new Token(TokenType.NEWLINE, "\n", null, 1, 53));
+            tokens.add(new Token(TokenType.EOF, "", null, 2, 1));
+
+            assertDoesNotThrow(() -> {
+                SyntaxTree result = new Parser(tokens).parse();
+                assertNotNull(result, "Parser should return a SyntaxTree");
+            }, "Load statement with Windows absolute path should parse successfully");
+        }
+    }
+    /** End Code Generated by [Composer 1] on [2026-02-02] */
+
+    /** Start Code Generated by [Composer 1] on [2026-02-02] */
+    @Nested
+    class ColumnSelectionTests {
+        
+        @Test
+        // use columns 'Region', 'Revenue'
+        public void testUseColumnsTwoColumns() {
+            List<Token> tokens = new ArrayList<>();
+            tokens.add(new Token(TokenType.USE, "use", null, 1, 1));
+            tokens.add(new Token(TokenType.COLUMNS, "columns", null, 1, 5));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'Region'", "Region", 1, 13));
+            tokens.add(new Token(TokenType.COMMA, ",", null, 1, 21));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'Revenue'", "Revenue", 1, 23));
+            tokens.add(new Token(TokenType.NEWLINE, "\n", null, 1, 32));
+            tokens.add(new Token(TokenType.EOF, "", null, 2, 1));
+
+            assertDoesNotThrow(() -> {
+                SyntaxTree result = new Parser(tokens).parse();
+                assertNotNull(result, "Parser should return a SyntaxTree");
+            }, "Use columns with two columns should parse successfully");
+        }
+
+        @Test
+        // use columns 'storeid', 'Revenue', 'Costs'
+        public void testUseColumnsThreeColumns() {
+            List<Token> tokens = new ArrayList<>();
+            tokens.add(new Token(TokenType.USE, "use", null, 1, 1));
+            tokens.add(new Token(TokenType.COLUMNS, "columns", null, 1, 5));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'storeid'", "storeid", 1, 13));
+            tokens.add(new Token(TokenType.COMMA, ",", null, 1, 22));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'Revenue'", "Revenue", 1, 24));
+            tokens.add(new Token(TokenType.COMMA, ",", null, 1, 33));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'Costs'", "Costs", 1, 35));
+            tokens.add(new Token(TokenType.NEWLINE, "\n", null, 1, 42));
+            tokens.add(new Token(TokenType.EOF, "", null, 2, 1));
+
+            assertDoesNotThrow(() -> {
+                SyntaxTree result = new Parser(tokens).parse();
+                assertNotNull(result, "Parser should return a SyntaxTree");
+            }, "Use columns with three columns should parse successfully");
+        }
+
+        @Test
+        // drop columns 'Costs'
+        public void testDropColumnsSingleColumn() {
+            List<Token> tokens = new ArrayList<>();
+            tokens.add(new Token(TokenType.DROP, "drop", null, 1, 1));
+            tokens.add(new Token(TokenType.COLUMNS, "columns", null, 1, 6));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'Costs'", "Costs", 1, 14));
+            tokens.add(new Token(TokenType.NEWLINE, "\n", null, 1, 21));
+            tokens.add(new Token(TokenType.EOF, "", null, 2, 1));
+
+            assertDoesNotThrow(() -> {
+                SyntaxTree result = new Parser(tokens).parse();
+                assertNotNull(result, "Parser should return a SyntaxTree");
+            }, "Drop columns with single column should parse successfully");
+        }
+    }
+    /** End Code Generated by [Composer 1] on [2026-02-02] */
+
+    /** Start Code Generated by [Composer 1] on [2026-02-02] */
+    @Nested
+    class FilterRowTests {
+        
+        @Test
+        // keep rows where 'Category' = "Electronics"
+        public void testKeepRowsWhereCategoryEqualsElectronics() {
+            List<Token> tokens = new ArrayList<>();
+            tokens.add(new Token(TokenType.KEEP, "keep", null, 1, 1));
+            tokens.add(new Token(TokenType.ROWS, "rows", null, 1, 6));
+            tokens.add(new Token(TokenType.WHERE, "where", null, 1, 11));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'Category'", "Category", 1, 17));
+            tokens.add(new Token(TokenType.EQUALS, "=", null, 1, 28));
+            tokens.add(new Token(TokenType.STRING_LITERAL, "\"Electronics\"", "Electronics", 1, 30));
+            tokens.add(new Token(TokenType.NEWLINE, "\n", null, 1, 43));
+            tokens.add(new Token(TokenType.EOF, "", null, 2, 1));
+
+            assertDoesNotThrow(() -> {
+                SyntaxTree result = new Parser(tokens).parse();
+                assertNotNull(result, "Parser should return a SyntaxTree");
+            }, "Keep rows where Category equals Electronics should parse successfully");
+        }
+
+        @Test
+        // keep rows where 'Region' = "BC" and 'Price' < 20
+        public void testKeepRowsWhereRegionEqualsBCAndPriceLessThan20() {
+            List<Token> tokens = new ArrayList<>();
+            tokens.add(new Token(TokenType.KEEP, "keep", null, 1, 1));
+            tokens.add(new Token(TokenType.ROWS, "rows", null, 1, 6));
+            tokens.add(new Token(TokenType.WHERE, "where", null, 1, 11));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'Region'", "Region", 1, 17));
+            tokens.add(new Token(TokenType.EQUALS, "=", null, 1, 26));
+            tokens.add(new Token(TokenType.STRING_LITERAL, "\"BC\"", "BC", 1, 28));
+            tokens.add(new Token(TokenType.AND, "and", null, 1, 33));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'Price'", "Price", 1, 37));
+            tokens.add(new Token(TokenType.LESS_THAN, "<", null, 1, 45));
+            tokens.add(new Token(TokenType.NUMBER_LITERAL, "20", 20, 1, 47));
+            tokens.add(new Token(TokenType.NEWLINE, "\n", null, 1, 49));
+            tokens.add(new Token(TokenType.EOF, "", null, 2, 1));
+
+            assertDoesNotThrow(() -> {
+                SyntaxTree result = new Parser(tokens).parse();
+                assertNotNull(result, "Parser should return a SyntaxTree");
+            }, "Keep rows where Region equals BC and Price less than 20 should parse successfully");
+        }
+
+        @Test
+        // keep rows where 'Forecast' = 'Actual'
+        public void testKeepRowsWhereForecastEqualsActual() {
+            List<Token> tokens = new ArrayList<>();
+            tokens.add(new Token(TokenType.KEEP, "keep", null, 1, 1));
+            tokens.add(new Token(TokenType.ROWS, "rows", null, 1, 6));
+            tokens.add(new Token(TokenType.WHERE, "where", null, 1, 11));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'Forecast'", "Forecast", 1, 17));
+            tokens.add(new Token(TokenType.EQUALS, "=", null, 1, 28));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'Actual'", "Actual", 1, 30));
+            tokens.add(new Token(TokenType.NEWLINE, "\n", null, 1, 38));
+            tokens.add(new Token(TokenType.EOF, "", null, 2, 1));
+
+            assertDoesNotThrow(() -> {
+                SyntaxTree result = new Parser(tokens).parse();
+                assertNotNull(result, "Parser should return a SyntaxTree");
+            }, "Keep rows where Forecast equals Actual should parse successfully");
+        }
+
+        @Test
+        // keep rows where 'Profit' > mean of 'Profit'
+        public void testKeepRowsWhereProfitGreaterThanMeanOfProfit() {
+            List<Token> tokens = new ArrayList<>();
+            tokens.add(new Token(TokenType.KEEP, "keep", null, 1, 1));
+            tokens.add(new Token(TokenType.ROWS, "rows", null, 1, 6));
+            tokens.add(new Token(TokenType.WHERE, "where", null, 1, 11));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'Profit'", "Profit", 1, 17));
+            tokens.add(new Token(TokenType.GREATER_THAN, ">", null, 1, 26));
+            tokens.add(new Token(TokenType.MEAN, "mean", null, 1, 28));
+            tokens.add(new Token(TokenType.OF, "of", null, 1, 33));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'Profit'", "Profit", 1, 36));
+            tokens.add(new Token(TokenType.NEWLINE, "\n", null, 1, 45));
+            tokens.add(new Token(TokenType.EOF, "", null, 2, 1));
+
+            assertDoesNotThrow(() -> {
+                SyntaxTree result = new Parser(tokens).parse();
+                assertNotNull(result, "Parser should return a SyntaxTree");
+            }, "Keep rows where Profit greater than mean of Profit should parse successfully");
+        }
+
+        @Test
+        // drop rows where ('Region' = "BC" and 'Price' < 20) or 'Region' = "Alberta"
+        public void testDropRowsWhereComplexCondition() {
+            List<Token> tokens = new ArrayList<>();
+            tokens.add(new Token(TokenType.DROP, "drop", null, 1, 1));
+            tokens.add(new Token(TokenType.ROWS, "rows", null, 1, 6));
+            tokens.add(new Token(TokenType.WHERE, "where", null, 1, 11));
+            tokens.add(new Token(TokenType.LPAREN, "(", null, 1, 17));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'Region'", "Region", 1, 18));
+            tokens.add(new Token(TokenType.EQUALS, "=", null, 1, 27));
+            tokens.add(new Token(TokenType.STRING_LITERAL, "\"BC\"", "BC", 1, 29));
+            tokens.add(new Token(TokenType.AND, "and", null, 1, 34));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'Price'", "Price", 1, 38));
+            tokens.add(new Token(TokenType.LESS_THAN, "<", null, 1, 46));
+            tokens.add(new Token(TokenType.NUMBER_LITERAL, "20", 20, 1, 48));
+            tokens.add(new Token(TokenType.RPAREN, ")", null, 1, 50));
+            tokens.add(new Token(TokenType.OR, "or", null, 1, 52));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'Region'", "Region", 1, 55));
+            tokens.add(new Token(TokenType.EQUALS, "=", null, 1, 64));
+            tokens.add(new Token(TokenType.STRING_LITERAL, "\"Alberta\"", "Alberta", 1, 66));
+            tokens.add(new Token(TokenType.NEWLINE, "\n", null, 1, 75));
+            tokens.add(new Token(TokenType.EOF, "", null, 2, 1));
+
+            assertDoesNotThrow(() -> {
+                SyntaxTree result = new Parser(tokens).parse();
+                assertNotNull(result, "Parser should return a SyntaxTree");
+            }, "Drop rows where complex condition should parse successfully");
+        }
+
+        @Test
+        // drop rows where 'Region' = missing
+        public void testDropRowsWhereRegionEqualsMissing() {
+            List<Token> tokens = new ArrayList<>();
+            tokens.add(new Token(TokenType.DROP, "drop", null, 1, 1));
+            tokens.add(new Token(TokenType.ROWS, "rows", null, 1, 6));
+            tokens.add(new Token(TokenType.WHERE, "where", null, 1, 11));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'Region'", "Region", 1, 17));
+            tokens.add(new Token(TokenType.EQUALS, "=", null, 1, 26));
+            tokens.add(new Token(TokenType.MISSING, "missing", null, 1, 28));
+            tokens.add(new Token(TokenType.NEWLINE, "\n", null, 1, 35));
+            tokens.add(new Token(TokenType.EOF, "", null, 2, 1));
+
+            assertDoesNotThrow(() -> {
+                SyntaxTree result = new Parser(tokens).parse();
+                assertNotNull(result, "Parser should return a SyntaxTree");
+            }, "Drop rows where Region equals missing should parse successfully");
+        }
+    }
+    /** End Code Generated by [Composer 1] on [2026-02-02] */
+
+    /** Start Code Generated by [Composer 1] on [2026-02-02] */
+    @Nested
+    class NewColumnTests {
+        
+        @Test
+        // new column 'Profit' as 'Revenue' - 'Costs'
+        public void testNewColumnProfitAsRevenueMinusCosts() {
+            List<Token> tokens = new ArrayList<>();
+            tokens.add(new Token(TokenType.NEW, "new", null, 1, 1));
+            tokens.add(new Token(TokenType.COLUMN, "column", null, 1, 5));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'Profit'", "Profit", 1, 12));
+            tokens.add(new Token(TokenType.AS, "as", null, 1, 21));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'Revenue'", "Revenue", 1, 24));
+            tokens.add(new Token(TokenType.MINUS, "-", null, 1, 34));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'Costs'", "Costs", 1, 36));
+            tokens.add(new Token(TokenType.NEWLINE, "\n", null, 1, 43));
+            tokens.add(new Token(TokenType.EOF, "", null, 2, 1));
+
+            assertDoesNotThrow(() -> {
+                SyntaxTree result = new Parser(tokens).parse();
+                assertNotNull(result, "Parser should return a SyntaxTree");
+            }, "New column 'Profit' as 'Revenue' - 'Costs' should parse successfully");
+        }
+
+        @Test
+        // new column 'Revenue' as 'Revenue' * 10
+        public void testNewColumnRevenueAsRevenueTimesTen() {
+            List<Token> tokens = new ArrayList<>();
+            tokens.add(new Token(TokenType.NEW, "new", null, 1, 1));
+            tokens.add(new Token(TokenType.COLUMN, "column", null, 1, 5));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'Revenue'", "Revenue", 1, 12));
+            tokens.add(new Token(TokenType.AS, "as", null, 1, 22));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'Revenue'", "Revenue", 1, 25));
+            tokens.add(new Token(TokenType.MULTIPLY, "*", null, 1, 35));
+            tokens.add(new Token(TokenType.NUMBER_LITERAL, "10", 10, 1, 37));
+            tokens.add(new Token(TokenType.NEWLINE, "\n", null, 1, 39));
+            tokens.add(new Token(TokenType.EOF, "", null, 2, 1));
+
+            assertDoesNotThrow(() -> {
+                SyntaxTree result = new Parser(tokens).parse();
+                assertNotNull(result, "Parser should return a SyntaxTree");
+            }, "New column 'Revenue' as 'Revenue' * 10 should parse successfully");
+        }
+
+        @Test
+        // new column 'correct_forecast' as 'Forecast' = 'Actual'
+        public void testNewColumnCorrectForecastAsForecastEqualsActual() {
+            List<Token> tokens = new ArrayList<>();
+            tokens.add(new Token(TokenType.NEW, "new", null, 1, 1));
+            tokens.add(new Token(TokenType.COLUMN, "column", null, 1, 5));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'correct_forecast'", "correct_forecast", 1, 12));
+            tokens.add(new Token(TokenType.AS, "as", null, 1, 30));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'Forecast'", "Forecast", 1, 33));
+            tokens.add(new Token(TokenType.EQUALS, "=", null, 1, 43));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'Actual'", "Actual", 1, 45));
+            tokens.add(new Token(TokenType.NEWLINE, "\n", null, 1, 53));
+            tokens.add(new Token(TokenType.EOF, "", null, 2, 1));
+
+            assertDoesNotThrow(() -> {
+                SyntaxTree result = new Parser(tokens).parse();
+                assertNotNull(result, "Parser should return a SyntaxTree");
+            }, "New column 'correct_forecast' as 'Forecast' = 'Actual' should parse successfully");
+        }
+    }
+    /** End Code Generated by [Composer 1] on [2026-02-02] */
+
+    /** Start Code Generated by [Composer 1] on [2026-02-02] */
+    @Nested
+    class SortTests {
+        
+        @Test
+        // sort by 'Revenue'
+        public void testSortByRevenue() {
+            List<Token> tokens = new ArrayList<>();
+            tokens.add(new Token(TokenType.SORT, "sort", null, 1, 1));
+            tokens.add(new Token(TokenType.BY, "by", null, 1, 6));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'Revenue'", "Revenue", 1, 9));
+            tokens.add(new Token(TokenType.NEWLINE, "\n", null, 1, 19));
+            tokens.add(new Token(TokenType.EOF, "", null, 2, 1));
+
+            assertDoesNotThrow(() -> {
+                SyntaxTree result = new Parser(tokens).parse();
+                assertNotNull(result, "Parser should return a SyntaxTree");
+            }, "Sort by 'Revenue' should parse successfully");
+        }
+
+        @Test
+        // sort by 'Revenue':descending
+        public void testSortByRevenueDescending() {
+            List<Token> tokens = new ArrayList<>();
+            tokens.add(new Token(TokenType.SORT, "sort", null, 1, 1));
+            tokens.add(new Token(TokenType.BY, "by", null, 1, 6));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'Revenue'", "Revenue", 1, 9));
+            tokens.add(new Token(TokenType.COLON, ":", null, 1, 19));
+            tokens.add(new Token(TokenType.DESCENDING, "descending", null, 1, 20));
+            tokens.add(new Token(TokenType.NEWLINE, "\n", null, 1, 31));
+            tokens.add(new Token(TokenType.EOF, "", null, 2, 1));
+
+            assertDoesNotThrow(() -> {
+                SyntaxTree result = new Parser(tokens).parse();
+                assertNotNull(result, "Parser should return a SyntaxTree");
+            }, "Sort by 'Revenue':descending should parse successfully");
+        }
+
+        @Test
+        // sort by 'Region':ascending, 'Revenue':descending
+        public void testSortByRegionAscendingRevenueDescending() {
+            List<Token> tokens = new ArrayList<>();
+            tokens.add(new Token(TokenType.SORT, "sort", null, 1, 1));
+            tokens.add(new Token(TokenType.BY, "by", null, 1, 6));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'Region'", "Region", 1, 9));
+            tokens.add(new Token(TokenType.COLON, ":", null, 1, 18));
+            tokens.add(new Token(TokenType.ASCENDING, "ascending", null, 1, 19));
+            tokens.add(new Token(TokenType.COMMA, ",", null, 1, 29));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'Revenue'", "Revenue", 1, 31));
+            tokens.add(new Token(TokenType.COLON, ":", null, 1, 41));
+            tokens.add(new Token(TokenType.DESCENDING, "descending", null, 1, 42));
+            tokens.add(new Token(TokenType.NEWLINE, "\n", null, 1, 52));
+            tokens.add(new Token(TokenType.EOF, "", null, 2, 1));
+
+            assertDoesNotThrow(() -> {
+                SyntaxTree result = new Parser(tokens).parse();
+                assertNotNull(result, "Parser should return a SyntaxTree");
+            }, "Sort by 'Region':ascending, 'Revenue':descending should parse successfully");
         }
     }
     /** End Code Generated by [Composer 1] on [2026-02-02] */

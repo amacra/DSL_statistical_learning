@@ -30,7 +30,9 @@ public class Parser {
         
         // Parse statements
         while (!isAtEnd()) {
-            if (peek().getType() == TokenType.OUTPUT) {
+            if (peek().getType() == TokenType.LOAD) {
+                parseLoadStatement();
+            } else if (peek().getType() == TokenType.OUTPUT) {
                 parseOutputStatement();
             } else if (peek().getType() == TokenType.DEFINE) {
                 parseDefineStatement();
@@ -46,6 +48,16 @@ public class Parser {
                 } else {
                     throw new ParseException("Expected 'if' after 'else'");
                 }
+            } else if (peek().getType() == TokenType.USE) {
+                parseUseColumnsStatement();
+            } else if (peek().getType() == TokenType.KEEP) {
+                parseKeepStatement();
+            } else if (peek().getType() == TokenType.DROP) {
+                parseDropStatement();
+            } else if (peek().getType() == TokenType.SORT) {
+                parseSortStatement();
+            } else if (peek().getType() == TokenType.NEW && peekNext().getType() == TokenType.COLUMN) {
+                parseNewColumnStatement();
             } else if (peek().getType() == TokenType.NEWLINE) {
                 advance();
             } else if (peek().getType() == TokenType.EOF) {
@@ -64,6 +76,19 @@ public class Parser {
         return new SyntaxTree();
     }
 
+    private void parseLoadStatement() throws ParseException {
+        // Consume LOAD
+        advance();
+        
+        // Expect and consume STRING_LITERAL (file path)
+        expectAndConsume(TokenType.STRING_LITERAL, "Expected file path in quotes after 'load'");
+        
+        // Parse optional newline
+        if (peek().getType() == TokenType.NEWLINE) {
+            advance(); // consume NEWLINE
+        }
+    }
+    
     private void parseOutputStatement() throws ParseException {
         // Consume OUTPUT
         advance();
@@ -244,8 +269,14 @@ public class Parser {
                 parseKeepStatement();
             } else if (peek().getType() == TokenType.OUTPUT) {
                 parseOutputStatement();
+            } else if (peek().getType() == TokenType.USE) {
+                parseUseColumnsStatement();
             } else if (peek().getType() == TokenType.DROP) {
                 parseDropStatement();
+            } else if (peek().getType() == TokenType.SORT) {
+                parseSortStatement();
+            } else if (peek().getType() == TokenType.NEW && peekNext().getType() == TokenType.COLUMN) {
+                parseNewColumnStatement();
             } else if (peek().getType() == TokenType.IDENTIFIER && peekNext().getType() == TokenType.LPAREN) {
                 // Function call
                 parseFunctionCall();
@@ -317,19 +348,70 @@ public class Parser {
     private void parseDropStatement() throws ParseException {
         advance(); // consume DROP
         
-        // Parse optional ROWS
-        if (peek().getType() == TokenType.ROWS) {
-            advance(); // consume ROWS
+        // Check if this is "drop columns" or "drop rows"
+        if (peek().getType() == TokenType.COLUMNS) {
+            // Parse "drop columns" statement
+            advance(); // consume COLUMNS
+            parseColumnList();
+        } else {
+            // Parse "drop rows" statement (existing logic)
+            // Parse optional ROWS
+            if (peek().getType() == TokenType.ROWS) {
+                advance(); // consume ROWS
+            }
+            
+            // Parse optional WHERE clause
+            if (peek().getType() == TokenType.WHERE) {
+                advance(); // consume WHERE
+                
+                // Parse where condition (for now, just consume tokens until newline)
+                while (!isAtEnd() && peek().getType() != TokenType.NEWLINE && peek().getType() != TokenType.EOF) {
+                    advance();
+                }
+            }
         }
         
-        // Parse optional WHERE clause
-        if (peek().getType() == TokenType.WHERE) {
-            advance(); // consume WHERE
-            
-            // Parse where condition (for now, just consume tokens until newline)
-            while (!isAtEnd() && peek().getType() != TokenType.NEWLINE && peek().getType() != TokenType.EOF) {
-                advance();
-            }
+        // Parse optional newline
+        if (peek().getType() == TokenType.NEWLINE) {
+            advance(); // consume NEWLINE
+        }
+    }
+    
+    private void parseUseColumnsStatement() throws ParseException {
+        advance(); // consume USE
+        
+        // Expect COLUMNS token
+        expectAndConsume(TokenType.COLUMNS, "Expected 'columns' after 'use'");
+        
+        // Parse column list
+        parseColumnList();
+        
+        // Parse optional newline
+        if (peek().getType() == TokenType.NEWLINE) {
+            advance(); // consume NEWLINE
+        }
+    }
+    
+    private void parseNewColumnStatement() throws ParseException {
+        // Consume NEW
+        advance();
+        
+        // Consume COLUMN
+        expectAndConsume(TokenType.COLUMN, "Expected 'column' after 'new'");
+        
+        // Parse column name (can be COLUMN_NAME or IDENTIFIER - identifiers are allowed for function parameters)
+        if (peek().getType() == TokenType.COLUMN_NAME || peek().getType() == TokenType.IDENTIFIER) {
+            advance(); // consume column name
+        } else {
+            throw new ParseException("Expected column name (in quotes) or identifier (function parameter) after 'new column'");
+        }
+        
+        // Parse AS keyword
+        expectAndConsume(TokenType.AS, "Expected 'as' after column name");
+        
+        // Parse expression (consume tokens until end of statement)
+        while (!isAtEnd() && peek().getType() != TokenType.NEWLINE && peek().getType() != TokenType.EOF) {
+            advance(); // consume expression tokens
         }
         
         // Parse optional newline
@@ -378,6 +460,67 @@ public class Parser {
             return tokens.get(tokens.size() - 1); // Return last token (EOF) if out of bounds
         }
         return tokens.get(current + 1);
+    }
+    
+    private void parseSortStatement() throws ParseException {
+        // Consume SORT
+        advance();
+        
+        // Expect BY keyword
+        expectAndConsume(TokenType.BY, "Expected 'by' after 'sort'");
+        
+        // Parse sort specification list (comma-separated)
+        parseSortSpecList();
+        
+        // Parse optional newline
+        if (peek().getType() == TokenType.NEWLINE) {
+            advance(); // consume NEWLINE
+        }
+    }
+    
+    private void parseSortSpecList() throws ParseException {
+        boolean firstSpec = true;
+        
+        while (true) {
+            // Check for end of statement
+            if (isEndOfStatement()) {
+                if (firstSpec) {
+                    throw new ParseException("Expected column name after 'by'");
+                }
+                break;
+            }
+            
+            // Parse column name
+            expectAndConsume(TokenType.COLUMN_NAME, "Expected column name in sort specification");
+            
+            // Parse optional sort direction (ascending or descending)
+            if (peek().getType() == TokenType.COLON) {
+                advance(); // consume COLON
+                
+                // Expect ASCENDING or DESCENDING
+                if (peek().getType() == TokenType.ASCENDING) {
+                    advance(); // consume ASCENDING
+                } else if (peek().getType() == TokenType.DESCENDING) {
+                    advance(); // consume DESCENDING
+                } else {
+                    throw new ParseException("Expected 'ascending' or 'descending' after ':'");
+                }
+            }
+            // If no colon, default is ascending (implicit)
+            
+            firstSpec = false;
+            
+            // Check what comes next
+            if (isEndOfStatement()) {
+                break;
+            } else if (peek().getType() == TokenType.COMMA) {
+                advance(); // consume COMMA
+            } else if (peek().getType() == TokenType.COLUMN_NAME) {
+                throw new ParseException("Missing comma between sort specifications. Use a comma to separate multiple columns");
+            } else {
+                break;
+            }
+        }
     }
     
     private Token peek() {

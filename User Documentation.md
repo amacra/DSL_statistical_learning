@@ -252,8 +252,8 @@ Examples:
 * `define CreateSalesReport():`  
   	`CleanColumnAndScale(‘Revenue’, 10)`  
   	`drop rows where ‘Costs’ = missing`  
-  	`new column ‘Profit’ = ‘Revenue’ - ‘Costs’`  
-  	`new column ‘Margin’ = ‘Profit’ / ‘Revenue’`  
+  	`new column ‘Profit’ as ‘Revenue’ - ‘Costs’`  
+  	`new column ‘Margin’ as ‘Profit’ / ‘Revenue’`  
 * `define FilterByStatus(status:text, includeNA:boolean):`  
     `if includeNA:`  
   	  `keep rows where ‘Status’ = status or ‘Status’ = missing`  
