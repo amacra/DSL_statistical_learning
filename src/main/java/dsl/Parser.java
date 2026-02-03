@@ -44,21 +44,30 @@ public class Parser {
                     statements.add(stmt);
                 }
             } else if (peek().getType() == TokenType.IF) {
-                parseIfStatement();
+                Statement stmt = parseIfStatement();
+                if (stmt != null) {
+                    statements.add(stmt);
+                }
             } else if (peek().getType() == TokenType.OTHERWISE) {
                 parseOtherwiseStatement();
             } else if (peek().getType() == TokenType.ELSE) {
                 // Handle "else if" at top level
                 advance(); // consume ELSE
                 if (peek().getType() == TokenType.IF) {
-                    parseIfStatement();
+                    Statement stmt = parseIfStatement();
+                    if (stmt != null) {
+                        statements.add(stmt);
+                    }
                 } else {
                     throw new ParseException("Expected 'if' after 'else'");
                 }
             } else if (peek().getType() == TokenType.USE) {
                 parseUseColumnsStatement();
             } else if (peek().getType() == TokenType.KEEP) {
-                parseKeepStatement();
+                Statement stmt = parseKeepStatement();
+                if (stmt != null) {
+                    statements.add(stmt);
+                }
             } else if (peek().getType() == TokenType.DROP) {
                 parseDropStatement();
             } else if (peek().getType() == TokenType.SORT) {
@@ -529,28 +538,94 @@ public class Parser {
     }
     
     private Expression parseWhereCondition() throws ParseException {
-        // Parse WHERE condition - consume all tokens until end of statement
-        // In a full implementation, this would parse ComparisonExpr, LogicalExpr, etc.
-        // For now, we'll consume all condition tokens and return a placeholder
+        // Parse WHERE condition using recursive descent
+        // Grammar: expression -> logicalOr
+        return parseLogicalOr();
+    }
+    
+    private Expression parseLogicalOr() throws ParseException {
+        Expression expr = parseLogicalAnd();
         
-        Token startToken = peek();
-        if (startToken == null) {
-            throw new ParseException("Expected condition expression after 'where'");
+        while (!isAtEnd() && peek().getType() == TokenType.OR) {
+            Token operator = advance();
+            Expression right = parseLogicalAnd();
+            expr = new LogicalExpr(expr, operator, right, expr.getLine(), expr.getCol());
         }
         
-        // Consume all tokens until we reach newline or EOF
-        // This handles:
-        // - Simple comparisons: 'Category' = "Electronics"
-        // - Complex conditions: 'Region' = "BC" and 'Price' < 20
-        // - Statistics: 'Profit' > mean of 'Profit'
-        // - Parenthesized expressions: ('Region' = "BC" and 'Price' < 20) or 'Region' = "Alberta"
-        while (!isAtEnd() && peek().getType() != TokenType.NEWLINE && peek().getType() != TokenType.EOF) {
-            advance();
+        return expr;
+    }
+    
+    private Expression parseLogicalAnd() throws ParseException {
+        Expression expr = parseComparison();
+        
+        while (!isAtEnd() && peek().getType() == TokenType.AND) {
+            Token operator = advance();
+            Expression right = parseComparison();
+            expr = new LogicalExpr(expr, operator, right, expr.getLine(), expr.getCol());
         }
         
-        // Return a placeholder expression
-        // In a full implementation, we'd return a properly parsed ComparisonExpr, LogicalExpr, etc.
-        return new PlaceholderExpression(startToken.getLine(), startToken.getColumn());
+        return expr;
+    }
+    
+    private Expression parseComparison() throws ParseException {
+        Expression left = parsePrimary();
+        
+        // Check if this is a comparison operator
+        TokenType peekType = peek().getType();
+        if (peekType == TokenType.EQUALS || peekType == TokenType.NOT_EQUALS ||
+            peekType == TokenType.GREATER_THAN || peekType == TokenType.GREATER_EQUAL ||
+            peekType == TokenType.LESS_THAN || peekType == TokenType.LESS_EQUAL) {
+            Token operator = advance();
+            Expression right = parsePrimary();
+            return new ComparisonExpr(left, operator, right, left.getLine(), left.getCol());
+        }
+        
+        return left;
+    }
+    
+    private Expression parsePrimary() throws ParseException {
+        Token token = peek();
+        if (token == null) {
+            throw new ParseException("Expected expression");
+        }
+        
+        if (token.getType() == TokenType.COLUMN_NAME) {
+            Token colToken = advance();
+            String name = (String) colToken.getLiteral();
+            return new ColumnName(name, colToken, token.getLine(), token.getColumn());
+        } else if (token.getType() == TokenType.IDENTIFIER) {
+            Token idToken = advance();
+            String name = idToken.getOriginalString();
+            return new ParameterReference(name, idToken, token.getLine(), token.getColumn());
+        } else if (token.getType() == TokenType.MISSING) {
+            Token missingToken = advance();
+            return new MissingLiteral(missingToken, token.getLine(), token.getColumn());
+        } else if (token.getType() == TokenType.STRING_LITERAL) {
+            advance(); // consume string literal token
+            // For now, return PlaceholderExpression for string literals
+            // TODO: Implement StringLiteral class if needed
+            return new PlaceholderExpression(token.getLine(), token.getColumn());
+        } else if (token.getType() == TokenType.NUMBER_LITERAL) {
+            advance(); // consume number literal token
+            // For now, return PlaceholderExpression for number literals
+            // TODO: Implement NumberLiteral class if needed
+            return new PlaceholderExpression(token.getLine(), token.getColumn());
+        } else if (token.getType() == TokenType.LPAREN) {
+            advance(); // consume left paren
+            Expression expr = parseLogicalOr();
+            expectAndConsume(TokenType.RPAREN, "Expected ')' after expression");
+            return expr;
+        } else if (token.getType() == TokenType.MEAN) {
+            // Parse "mean of 'ColumnName'"
+            Token meanToken = advance();
+            Token ofToken = expectAndConsume(TokenType.OF, "Expected 'of' after 'mean'");
+            Token colToken = expectAndConsume(TokenType.COLUMN_NAME, "Expected column name after 'of'");
+            String colName = (String) colToken.getLiteral();
+            ColumnName column = new ColumnName(colName, colToken, colToken.getLine(), colToken.getColumn());
+            return new MeanExpr(meanToken, ofToken, column, meanToken.getLine(), meanToken.getColumn());
+        } else {
+            throw new ParseException("Unexpected token in expression: " + token.getType());
+        }
     }
     
     private void parseDropStatement() throws ParseException {

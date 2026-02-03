@@ -207,72 +207,96 @@ public class ParserTest {
             
             assertNotNull(result, "Parser should return a SyntaxTree");
             
+            // Build expected Program structure with all nested objects and tokens (including line/column numbers)
             // Expected structure based on SyntaxTree.md (lines 1508-1598):
-            // Program {
-            //     statements: [
-            //         FunctionDefinition {
-            //             defineToken: Token(DEFINE, "define", null, 1, 1),
-            //             name: Token(IDENTIFIER, "FilterByStatus", null, 1, 8),
-            //             leftParen: Token(LEFT_PAREN, "(", null, 1, 22),
-            //             parameters: [
-            //                 Parameter { name: Token(IDENTIFIER, "status", ...), colonToken: Token(COLON, ":", ...), type: Token(TEXT_TYPE, "text", ...) },
-            //                 Parameter { name: Token(IDENTIFIER, "includeNA", ...), colonToken: Token(COLON, ":", ...), type: Token(BOOLEAN_TYPE, "boolean", ...) }
-            //             ],
-            //             rightParen: Token(RIGHT_PAREN, ")", null, 1, 53),
-            //             colonToken: Token(COLON, ":", null, 1, 54),
-            //             body: Block {
-            //                 statements: [
-            //                     IfStatement {
-            //                         ifToken: Token(IF, "if", null, 2, 5),
-            //                         condition: ParameterReference { name: "includeNA", token: Token(IDENTIFIER, "includeNA", null, 2, 8) },
-            //                         thenBlock: Block { statements: [KeepRowsStatement { ... }] },
-            //                         elseIfClauses: [],
-            //                         otherwiseToken: Token(OTHERWISE, "otherwise", null, 4, 5),
-            //                         otherwiseBlock: Block { statements: [KeepRowsStatement { ... }] }
-            //                     }
-            //                 ]
-            //             }
-            //         }
-            //     ]
-            // }
+            Token defineToken = new Token(TokenType.DEFINE, "define", null, 1, 1);
+            Token nameToken = new Token(TokenType.IDENTIFIER, "FilterByStatus", null, 1, 8);
+            Token leftParenToken = new Token(TokenType.LPAREN, "(", null, 1, 22);
+            Token statusParamNameToken = new Token(TokenType.IDENTIFIER, "status", null, 1, 23);
+            Token statusParamColonToken = new Token(TokenType.COLON, ":", null, 1, 29);
+            Token statusParamTypeToken = new Token(TokenType.IDENTIFIER, "text", null, 1, 30);
+            Token includeNAParamNameToken = new Token(TokenType.IDENTIFIER, "includeNA", null, 1, 36);
+            Token includeNAParamColonToken = new Token(TokenType.COLON, ":", null, 1, 45);
+            Token includeNAParamTypeToken = new Token(TokenType.IDENTIFIER, "boolean", null, 1, 46);
+            Token rightParenToken = new Token(TokenType.RPAREN, ")", null, 1, 53);
+            Token colonToken = new Token(TokenType.COLON, ":", null, 1, 54);
             
-            // Verify the syntax tree structure matches the expected format
-            assertTrue(result instanceof Program, "Result should be a Program");
-            Program program = result;
-            assertEquals(1, program.getStatements().size(), "Program should have one statement");
+            Parameter statusParam = new Parameter(statusParamNameToken, statusParamColonToken, statusParamTypeToken, 1, 23);
+            Parameter includeNAParam = new Parameter(includeNAParamNameToken, includeNAParamColonToken, includeNAParamTypeToken, 1, 36);
+            List<Parameter> parameters = new ArrayList<>();
+            parameters.add(statusParam);
+            parameters.add(includeNAParam);
             
-            Statement stmt = program.getStatements().get(0);
-            assertTrue(stmt instanceof FunctionDefinition, "First statement should be a FunctionDefinition");
-            FunctionDefinition funcDef = (FunctionDefinition) stmt;
+            // IfStatement condition
+            Token ifToken = new Token(TokenType.IF, "if", null, 2, 5);
+            Token includeNAConditionToken = new Token(TokenType.IDENTIFIER, "includeNA", null, 2, 8);
+            ParameterReference condition = new ParameterReference("includeNA", includeNAConditionToken, 2, 8);
             
-            // Verify function name
-            assertEquals("FilterByStatus", funcDef.getName().getOriginalString(), "Function name should be 'FilterByStatus'");
+            // Then block: KeepRowsStatement with LogicalExpr condition
+            // Condition: 'Status' = status or 'Status' = missing
+            Token keepToken1 = new Token(TokenType.KEEP, "keep", null, 3, 9);
+            Token rowsToken1 = new Token(TokenType.ROWS, "rows", null, 3, 14);
+            Token whereToken1 = new Token(TokenType.WHERE, "where", null, 3, 19);
             
-            // Verify parameters
-            assertEquals(2, funcDef.getParameters().size(), "Function should have 2 parameters");
-            Parameter param1 = funcDef.getParameters().get(0);
-            assertEquals("status", param1.getName().getOriginalString(), "First parameter name should be 'status'");
-            assertEquals(TokenType.IDENTIFIER, param1.getType().getType(), "First parameter type should be IDENTIFIER (text)");
-            Parameter param2 = funcDef.getParameters().get(1);
-            assertEquals("includeNA", param2.getName().getOriginalString(), "Second parameter name should be 'includeNA'");
-            assertEquals(TokenType.IDENTIFIER, param2.getType().getType(), "Second parameter type should be IDENTIFIER (boolean)");
+            // Left comparison: 'Status' = status
+            Token statusColToken1 = new Token(TokenType.COLUMN_NAME, "'Status'", "Status", 3, 25);
+            ColumnName statusCol1 = new ColumnName("Status", statusColToken1, 3, 25);
+            Token equalsToken1 = new Token(TokenType.EQUALS, "=", null, 3, 34);
+            Token statusParamToken1 = new Token(TokenType.IDENTIFIER, "status", null, 3, 36);
+            ParameterReference statusParamRef1 = new ParameterReference("status", statusParamToken1, 3, 36);
+            ComparisonExpr leftComparison = new ComparisonExpr(statusCol1, equalsToken1, statusParamRef1, 3, 25);
             
-            // Verify body contains IfStatement
-            Block body = funcDef.getBody();
-            assertEquals(1, body.getStatements().size(), "Function body should have one statement");
-            assertTrue(body.getStatements().get(0) instanceof IfStatement, "Body statement should be an IfStatement");
-            IfStatement ifStmt = (IfStatement) body.getStatements().get(0);
+            // Right comparison: 'Status' = missing
+            Token orToken = new Token(TokenType.OR, "or", null, 3, 43);
+            Token statusColToken2 = new Token(TokenType.COLUMN_NAME, "'Status'", "Status", 3, 46);
+            ColumnName statusCol2 = new ColumnName("Status", statusColToken2, 3, 46);
+            Token equalsToken2 = new Token(TokenType.EQUALS, "=", null, 3, 55);
+            Token missingToken = new Token(TokenType.MISSING, "missing", null, 3, 57);
+            MissingLiteral missingLit = new MissingLiteral(missingToken, 3, 57);
+            ComparisonExpr rightComparison = new ComparisonExpr(statusCol2, equalsToken2, missingLit, 3, 46);
             
-            // Verify IfStatement structure
-            assertEquals("includeNA", ((ParameterReference) ifStmt.getCondition()).getName(), "If condition should reference 'includeNA' parameter");
-            assertNotNull(ifStmt.getThenBlock(), "IfStatement should have a thenBlock");
-            assertEquals(1, ifStmt.getThenBlock().getStatements().size(), "Then block should have one statement");
-            assertTrue(ifStmt.getThenBlock().getStatements().get(0) instanceof KeepRowsStatement, "Then block should contain KeepRowsStatement");
-            assertNotNull(ifStmt.getOtherwiseToken(), "IfStatement should have an otherwiseToken");
-            assertNotNull(ifStmt.getOtherwiseBlock(), "IfStatement should have an otherwiseBlock");
-            assertEquals(1, ifStmt.getOtherwiseBlock().getStatements().size(), "Otherwise block should have one statement");
-            assertTrue(ifStmt.getOtherwiseBlock().getStatements().get(0) instanceof KeepRowsStatement, "Otherwise block should contain KeepRowsStatement");
-            assertEquals(0, ifStmt.getElseIfClauses().size(), "IfStatement should have no elseIfClauses");
+            // LogicalExpr: leftComparison or rightComparison
+            LogicalExpr condition1 = new LogicalExpr(leftComparison, orToken, rightComparison, 3, 25);
+            
+            KeepRowsStatement keepRows1 = new KeepRowsStatement(keepToken1, rowsToken1, whereToken1, condition1, 3, 9);
+            List<Statement> thenStatements = new ArrayList<>();
+            thenStatements.add(keepRows1);
+            Block thenBlock = new Block(thenStatements, 3, 1);
+            
+            // Otherwise block: KeepRowsStatement with ComparisonExpr condition
+            // Condition: 'Status' = status
+            Token otherwiseToken = new Token(TokenType.OTHERWISE, "otherwise", null, 4, 5);
+            Token keepToken2 = new Token(TokenType.KEEP, "keep", null, 5, 9);
+            Token rowsToken2 = new Token(TokenType.ROWS, "rows", null, 5, 14);
+            Token whereToken2 = new Token(TokenType.WHERE, "where", null, 5, 19);
+            
+            // Comparison: 'Status' = status
+            Token statusColToken3 = new Token(TokenType.COLUMN_NAME, "'Status'", "Status", 5, 25);
+            ColumnName statusCol3 = new ColumnName("Status", statusColToken3, 5, 25);
+            Token equalsToken3 = new Token(TokenType.EQUALS, "=", null, 5, 34);
+            Token statusParamToken2 = new Token(TokenType.IDENTIFIER, "status", null, 5, 36);
+            ParameterReference statusParamRef2 = new ParameterReference("status", statusParamToken2, 5, 36);
+            ComparisonExpr condition2 = new ComparisonExpr(statusCol3, equalsToken3, statusParamRef2, 5, 25);
+            
+            KeepRowsStatement keepRows2 = new KeepRowsStatement(keepToken2, rowsToken2, whereToken2, condition2, 5, 9);
+            List<Statement> otherwiseStatements = new ArrayList<>();
+            otherwiseStatements.add(keepRows2);
+            Block otherwiseBlock = new Block(otherwiseStatements, 5, 1);
+            
+            // IfStatement
+            IfStatement ifStmt = new IfStatement(ifToken, condition, thenBlock, new ArrayList<>(), otherwiseToken, otherwiseBlock, 2, 5);
+            List<Statement> bodyStatements = new ArrayList<>();
+            bodyStatements.add(ifStmt);
+            Block body = new Block(bodyStatements, 2, 1);
+            
+            // FunctionDefinition
+            FunctionDefinition funcDef = new FunctionDefinition(defineToken, nameToken, leftParenToken, parameters, rightParenToken, colonToken, body, 1, 1);
+            List<Statement> programStatements = new ArrayList<>();
+            programStatements.add(funcDef);
+            Program expectedProgram = new Program(programStatements, 1, 1);
+            
+            // Assert complete equality of the entire structure
+            assertProgramsEqual(expectedProgram, (Program) result);
             /** End Code Updated by [Composer 1] on [2026-02-03] */
         }
 
@@ -1259,10 +1283,39 @@ public class ParserTest {
             tokens.add(new Token(TokenType.NEWLINE, "\n", null, 1, 45));
             tokens.add(new Token(TokenType.EOF, "", null, 2, 1));
 
-            assertDoesNotThrow(() -> {
-                SyntaxTree result = new Parser(tokens).parse();
-                assertNotNull(result, "Parser should return a SyntaxTree");
+            SyntaxTree result = assertDoesNotThrow(() -> {
+                return new Parser(tokens).parse();
             }, "Keep rows where Profit greater than mean of Profit should parse successfully");
+            
+            assertNotNull(result, "Parser should return a SyntaxTree");
+            
+            // Build expected SyntaxTree structure
+            Token keepToken = new Token(TokenType.KEEP, "keep", null, 1, 1);
+            Token rowsToken = new Token(TokenType.ROWS, "rows", null, 1, 6);
+            Token whereToken = new Token(TokenType.WHERE, "where", null, 1, 11);
+            
+            // Left side: ColumnName 'Profit'
+            Token profitColToken1 = new Token(TokenType.COLUMN_NAME, "'Profit'", "Profit", 1, 17);
+            ColumnName profitCol1 = new ColumnName("Profit", profitColToken1, 1, 17);
+            
+            // Right side: MeanExpr mean of 'Profit'
+            Token greaterThanToken = new Token(TokenType.GREATER_THAN, ">", null, 1, 26);
+            Token meanToken = new Token(TokenType.MEAN, "mean", null, 1, 28);
+            Token ofToken = new Token(TokenType.OF, "of", null, 1, 33);
+            Token profitColToken2 = new Token(TokenType.COLUMN_NAME, "'Profit'", "Profit", 1, 36);
+            ColumnName profitCol2 = new ColumnName("Profit", profitColToken2, 1, 36);
+            MeanExpr meanExpr = new MeanExpr(meanToken, ofToken, profitCol2, 1, 28);
+            
+            // ComparisonExpr: 'Profit' > mean of 'Profit'
+            ComparisonExpr condition = new ComparisonExpr(profitCol1, greaterThanToken, meanExpr, 1, 17);
+            
+            KeepRowsStatement keepRowsStmt = new KeepRowsStatement(keepToken, rowsToken, whereToken, condition, 1, 1);
+            List<Statement> statements = new ArrayList<>();
+            statements.add(keepRowsStmt);
+            SyntaxTree expected = new SyntaxTree(statements, 1, 1);
+            
+            // Assert deep equality
+            assertProgramsEqual(expected, result);
         }
 
         @Test
@@ -1699,5 +1752,164 @@ public class ParserTest {
         }
     }
     /** End Code Generated by [Composer 1] on [2026-02-02] */
+
+    /** Start Code Updated by [Composer 1] on [2026-02-03] */
+    // Helper method to assert deep equality of Program structures including all nested objects and tokens
+    private void assertProgramsEqual(Program expected, Program actual) {
+        assertEquals(expected.getStatements().size(), actual.getStatements().size(), 
+                "Program should have same number of statements");
+        
+        for (int i = 0; i < expected.getStatements().size(); i++) {
+            assertStatementsEqual(expected.getStatements().get(i), actual.getStatements().get(i), 
+                    "Statement at index " + i);
+        }
+    }
+    
+    private void assertStatementsEqual(Statement expected, Statement actual, String context) {
+        assertEquals(expected.getClass(), actual.getClass(), 
+                context + " should be same type");
+        
+        if (expected instanceof FunctionDefinition) {
+            assertFunctionDefinitionsEqual((FunctionDefinition) expected, (FunctionDefinition) actual, context);
+        } else if (expected instanceof IfStatement) {
+            assertIfStatementsEqual((IfStatement) expected, (IfStatement) actual, context);
+        } else if (expected instanceof KeepRowsStatement) {
+            assertKeepRowsStatementsEqual((KeepRowsStatement) expected, (KeepRowsStatement) actual, context);
+        } else {
+            fail("Unsupported statement type: " + expected.getClass().getName());
+        }
+    }
+    
+    private void assertFunctionDefinitionsEqual(FunctionDefinition expected, FunctionDefinition actual, String context) {
+        assertTokensEqual(expected.getDefineToken(), actual.getDefineToken(), context + ".defineToken");
+        assertTokensEqual(expected.getName(), actual.getName(), context + ".name");
+        assertTokensEqual(expected.getLeftParen(), actual.getLeftParen(), context + ".leftParen");
+        assertTokensEqual(expected.getRightParen(), actual.getRightParen(), context + ".rightParen");
+        assertTokensEqual(expected.getColonToken(), actual.getColonToken(), context + ".colonToken");
+        
+        assertEquals(expected.getParameters().size(), actual.getParameters().size(), 
+                context + " should have same number of parameters");
+        for (int i = 0; i < expected.getParameters().size(); i++) {
+            assertParametersEqual(expected.getParameters().get(i), actual.getParameters().get(i), 
+                    context + ".parameters[" + i + "]");
+        }
+        
+        assertBlocksEqual(expected.getBody(), actual.getBody(), context + ".body");
+    }
+    
+    private void assertParametersEqual(Parameter expected, Parameter actual, String context) {
+        assertTokensEqual(expected.getName(), actual.getName(), context + ".name");
+        assertTokensEqual(expected.getColonToken(), actual.getColonToken(), context + ".colonToken");
+        assertTokensEqual(expected.getType(), actual.getType(), context + ".type");
+    }
+    
+    private void assertIfStatementsEqual(IfStatement expected, IfStatement actual, String context) {
+        assertTokensEqual(expected.getIfToken(), actual.getIfToken(), context + ".ifToken");
+        assertExpressionsEqual(expected.getCondition(), actual.getCondition(), context + ".condition");
+        assertBlocksEqual(expected.getThenBlock(), actual.getThenBlock(), context + ".thenBlock");
+        assertEquals(expected.getElseIfClauses().size(), actual.getElseIfClauses().size(), 
+                context + " should have same number of elseIfClauses");
+        assertTokensEqual(expected.getOtherwiseToken(), actual.getOtherwiseToken(), context + ".otherwiseToken");
+        assertBlocksEqual(expected.getOtherwiseBlock(), actual.getOtherwiseBlock(), context + ".otherwiseBlock");
+    }
+    
+    private void assertKeepRowsStatementsEqual(KeepRowsStatement expected, KeepRowsStatement actual, String context) {
+        assertTokensEqual(expected.getKeepToken(), actual.getKeepToken(), context + ".keepToken");
+        assertTokensEqual(expected.getRowsToken(), actual.getRowsToken(), context + ".rowsToken");
+        assertTokensEqual(expected.getWhereToken(), actual.getWhereToken(), context + ".whereToken");
+        assertExpressionsEqual(expected.getCondition(), actual.getCondition(), context + ".condition");
+    }
+    
+    private void assertBlocksEqual(Block expected, Block actual, String context) {
+        if (expected == null && actual == null) {
+            return;
+        }
+        assertNotNull(expected, context + " expected block should not be null");
+        assertNotNull(actual, context + " actual block should not be null");
+        
+        assertEquals(expected.getStatements().size(), actual.getStatements().size(), 
+                context + " should have same number of statements");
+        for (int i = 0; i < expected.getStatements().size(); i++) {
+            assertStatementsEqual(expected.getStatements().get(i), actual.getStatements().get(i), 
+                    context + ".statements[" + i + "]");
+        }
+    }
+    
+    private void assertExpressionsEqual(Expression expected, Expression actual, String context) {
+        if (expected == null && actual == null) {
+            return;
+        }
+        assertNotNull(expected, context + " expected expression should not be null");
+        assertNotNull(actual, context + " actual expression should not be null");
+        
+        assertEquals(expected.getClass(), actual.getClass(), 
+                context + " should be same expression type");
+        
+        if (expected instanceof ParameterReference) {
+            assertParameterReferencesEqual((ParameterReference) expected, (ParameterReference) actual, context);
+        } else if (expected instanceof LogicalExpr) {
+            assertLogicalExprsEqual((LogicalExpr) expected, (LogicalExpr) actual, context);
+        } else if (expected instanceof ComparisonExpr) {
+            assertComparisonExprsEqual((ComparisonExpr) expected, (ComparisonExpr) actual, context);
+        } else if (expected instanceof ColumnName) {
+            assertColumnNamesEqual((ColumnName) expected, (ColumnName) actual, context);
+        } else if (expected instanceof MissingLiteral) {
+            assertMissingLiteralsEqual((MissingLiteral) expected, (MissingLiteral) actual, context);
+        } else if (expected instanceof MeanExpr) {
+            assertMeanExprsEqual((MeanExpr) expected, (MeanExpr) actual, context);
+        } else if (expected instanceof PlaceholderExpression) {
+            // PlaceholderExpression has no fields to compare, just verify type match
+            assertEquals(expected.getClass(), actual.getClass(), context + " should be PlaceholderExpression");
+        } else {
+            fail("Unsupported expression type: " + expected.getClass().getName());
+        }
+    }
+    
+    private void assertLogicalExprsEqual(LogicalExpr expected, LogicalExpr actual, String context) {
+        assertExpressionsEqual(expected.getLeft(), actual.getLeft(), context + ".left");
+        assertTokensEqual(expected.getOperator(), actual.getOperator(), context + ".operator");
+        assertExpressionsEqual(expected.getRight(), actual.getRight(), context + ".right");
+    }
+    
+    private void assertComparisonExprsEqual(ComparisonExpr expected, ComparisonExpr actual, String context) {
+        assertExpressionsEqual(expected.getLeft(), actual.getLeft(), context + ".left");
+        assertTokensEqual(expected.getOperator(), actual.getOperator(), context + ".operator");
+        assertExpressionsEqual(expected.getRight(), actual.getRight(), context + ".right");
+    }
+    
+    private void assertColumnNamesEqual(ColumnName expected, ColumnName actual, String context) {
+        assertEquals(expected.getName(), actual.getName(), context + ".name");
+        assertTokensEqual(expected.getToken(), actual.getToken(), context + ".token");
+    }
+    
+    private void assertMissingLiteralsEqual(MissingLiteral expected, MissingLiteral actual, String context) {
+        assertTokensEqual(expected.getToken(), actual.getToken(), context + ".token");
+    }
+    
+    private void assertParameterReferencesEqual(ParameterReference expected, ParameterReference actual, String context) {
+        assertEquals(expected.getName(), actual.getName(), context + ".name");
+        assertTokensEqual(expected.getToken(), actual.getToken(), context + ".token");
+    }
+    
+    private void assertMeanExprsEqual(MeanExpr expected, MeanExpr actual, String context) {
+        assertTokensEqual(expected.getMeanToken(), actual.getMeanToken(), context + ".meanToken");
+        assertTokensEqual(expected.getOfToken(), actual.getOfToken(), context + ".ofToken");
+        assertColumnNamesEqual(expected.getColumn(), actual.getColumn(), context + ".column");
+    }
+    
+    private void assertTokensEqual(Token expected, Token actual, String context) {
+        if (expected == null && actual == null) {
+            return;
+        }
+        assertNotNull(expected, context + " expected token should not be null");
+        assertNotNull(actual, context + " actual token should not be null");
+        
+        assertEquals(expected.getType(), actual.getType(), context + ".type");
+        assertEquals(expected.getOriginalString(), actual.getOriginalString(), context + ".originalString");
+        assertEquals(expected.getLiteral(), actual.getLiteral(), context + ".literal");
+        assertEquals(expected.getLine(), actual.getLine(), context + ".line");
+        assertEquals(expected.getColumn(), actual.getColumn(), context + ".column");
+    }
+    /** End Code Updated by [Composer 1] on [2026-02-03] */
 
 }
