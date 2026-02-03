@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import dsl.parser.*;
 
 public class ParserTest {
 
@@ -198,13 +199,165 @@ public class ParserTest {
             tokens.add(new Token(TokenType.DEDENT, "", null, 6, 1));
             tokens.add(new Token(TokenType.EOF, "", null, 6, 1));
 
-            // TODO: Instead of this needs to return a SyntaxTree
             // Parse should succeed (not throw ParseException)
-            assertDoesNotThrow(() -> {
-                SyntaxTree result = new Parser(tokens).parse();
-                assertNotNull(result, "Parser should return a SyntaxTree");
+            /** Start Code Updated by [Composer 1] on [2026-02-03] */
+            SyntaxTree result = assertDoesNotThrow(() -> {
+                return new Parser(tokens).parse();
             }, "Function definition with nested if/otherwise should parse successfully");
+            
+            assertNotNull(result, "Parser should return a SyntaxTree");
+            
+            // Expected structure based on SyntaxTree.md (lines 1508-1598):
+            // Program {
+            //     statements: [
+            //         FunctionDefinition {
+            //             defineToken: Token(DEFINE, "define", null, 1, 1),
+            //             name: Token(IDENTIFIER, "FilterByStatus", null, 1, 8),
+            //             leftParen: Token(LEFT_PAREN, "(", null, 1, 22),
+            //             parameters: [
+            //                 Parameter { name: Token(IDENTIFIER, "status", ...), colonToken: Token(COLON, ":", ...), type: Token(TEXT_TYPE, "text", ...) },
+            //                 Parameter { name: Token(IDENTIFIER, "includeNA", ...), colonToken: Token(COLON, ":", ...), type: Token(BOOLEAN_TYPE, "boolean", ...) }
+            //             ],
+            //             rightParen: Token(RIGHT_PAREN, ")", null, 1, 53),
+            //             colonToken: Token(COLON, ":", null, 1, 54),
+            //             body: Block {
+            //                 statements: [
+            //                     IfStatement {
+            //                         ifToken: Token(IF, "if", null, 2, 5),
+            //                         condition: ParameterReference { name: "includeNA", token: Token(IDENTIFIER, "includeNA", null, 2, 8) },
+            //                         thenBlock: Block { statements: [KeepRowsStatement { ... }] },
+            //                         elseIfClauses: [],
+            //                         otherwiseToken: Token(OTHERWISE, "otherwise", null, 4, 5),
+            //                         otherwiseBlock: Block { statements: [KeepRowsStatement { ... }] }
+            //                     }
+            //                 ]
+            //             }
+            //         }
+            //     ]
+            // }
+            
+            // Verify the syntax tree structure matches the expected format
+            assertTrue(result instanceof Program, "Result should be a Program");
+            Program program = result;
+            assertEquals(1, program.getStatements().size(), "Program should have one statement");
+            
+            Statement stmt = program.getStatements().get(0);
+            assertTrue(stmt instanceof FunctionDefinition, "First statement should be a FunctionDefinition");
+            FunctionDefinition funcDef = (FunctionDefinition) stmt;
+            
+            // Verify function name
+            assertEquals("FilterByStatus", funcDef.getName().getOriginalString(), "Function name should be 'FilterByStatus'");
+            
+            // Verify parameters
+            assertEquals(2, funcDef.getParameters().size(), "Function should have 2 parameters");
+            Parameter param1 = funcDef.getParameters().get(0);
+            assertEquals("status", param1.getName().getOriginalString(), "First parameter name should be 'status'");
+            assertEquals(TokenType.IDENTIFIER, param1.getType().getType(), "First parameter type should be IDENTIFIER (text)");
+            Parameter param2 = funcDef.getParameters().get(1);
+            assertEquals("includeNA", param2.getName().getOriginalString(), "Second parameter name should be 'includeNA'");
+            assertEquals(TokenType.IDENTIFIER, param2.getType().getType(), "Second parameter type should be IDENTIFIER (boolean)");
+            
+            // Verify body contains IfStatement
+            Block body = funcDef.getBody();
+            assertEquals(1, body.getStatements().size(), "Function body should have one statement");
+            assertTrue(body.getStatements().get(0) instanceof IfStatement, "Body statement should be an IfStatement");
+            IfStatement ifStmt = (IfStatement) body.getStatements().get(0);
+            
+            // Verify IfStatement structure
+            assertEquals("includeNA", ((ParameterReference) ifStmt.getCondition()).getName(), "If condition should reference 'includeNA' parameter");
+            assertNotNull(ifStmt.getThenBlock(), "IfStatement should have a thenBlock");
+            assertEquals(1, ifStmt.getThenBlock().getStatements().size(), "Then block should have one statement");
+            assertTrue(ifStmt.getThenBlock().getStatements().get(0) instanceof KeepRowsStatement, "Then block should contain KeepRowsStatement");
+            assertNotNull(ifStmt.getOtherwiseToken(), "IfStatement should have an otherwiseToken");
+            assertNotNull(ifStmt.getOtherwiseBlock(), "IfStatement should have an otherwiseBlock");
+            assertEquals(1, ifStmt.getOtherwiseBlock().getStatements().size(), "Otherwise block should have one statement");
+            assertTrue(ifStmt.getOtherwiseBlock().getStatements().get(0) instanceof KeepRowsStatement, "Otherwise block should contain KeepRowsStatement");
+            assertEquals(0, ifStmt.getElseIfClauses().size(), "IfStatement should have no elseIfClauses");
+            /** End Code Updated by [Composer 1] on [2026-02-03] */
         }
+
+        /** Start Code Generated by [Composer 1] on [2026-02-03] */
+        @Test
+        // define FilterByStatus(status:text, includeNA:boolean):
+        //   if includeNA:
+        //      keep rows where 'Status' = status or 'Status' = missing // this indentation is 2 spaces
+        //   otherwise:
+        //     keep rows where 'Status' = status // this indentation is 3 spaces
+        public void testFunctionDefinitionWithDifferentIndentationSpaces() {
+            
+            List<Token> tokens = new ArrayList<>();
+            
+            // Line 1: define FilterByStatus(status:text, includeNA:boolean):
+            tokens.add(new Token(TokenType.DEFINE, "define", null, 1, 1));
+            tokens.add(new Token(TokenType.IDENTIFIER, "FilterByStatus", null, 1, 8));
+            tokens.add(new Token(TokenType.LPAREN, "(", null, 1, 22));
+            tokens.add(new Token(TokenType.IDENTIFIER, "status", null, 1, 23));
+            tokens.add(new Token(TokenType.COLON, ":", null, 1, 29));
+            tokens.add(new Token(TokenType.IDENTIFIER, "text", null, 1, 30));
+            tokens.add(new Token(TokenType.COMMA, ",", null, 1, 34));
+            tokens.add(new Token(TokenType.IDENTIFIER, "includeNA", null, 1, 36));
+            tokens.add(new Token(TokenType.COLON, ":", null, 1, 45));
+            tokens.add(new Token(TokenType.IDENTIFIER, "boolean", null, 1, 46));
+            tokens.add(new Token(TokenType.RPAREN, ")", null, 1, 53));
+            tokens.add(new Token(TokenType.COLON, ":", null, 1, 54));
+            tokens.add(new Token(TokenType.NEWLINE, "\n", null, 1, 55));
+            
+            // Line 2:   if includeNA: (2 spaces)
+            tokens.add(new Token(TokenType.INDENT, "  ", null, 2, 1));
+            tokens.add(new Token(TokenType.IF, "if", null, 2, 3));
+            tokens.add(new Token(TokenType.IDENTIFIER, "includeNA", null, 2, 6));
+            tokens.add(new Token(TokenType.COLON, ":", null, 2, 15));
+            tokens.add(new Token(TokenType.NEWLINE, "\n", null, 2, 16));
+            
+            // Line 3:      keep rows where 'Status' = status or 'Status' = missing (5 spaces)
+            tokens.add(new Token(TokenType.INDENT, "     ", null, 3, 1));
+            tokens.add(new Token(TokenType.KEEP, "keep", null, 3, 6));
+            tokens.add(new Token(TokenType.ROWS, "rows", null, 3, 11));
+            tokens.add(new Token(TokenType.WHERE, "where", null, 3, 16));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'Status'", "Status", 3, 22));
+            tokens.add(new Token(TokenType.EQUALS, "=", null, 3, 31));
+            tokens.add(new Token(TokenType.IDENTIFIER, "status", null, 3, 33));
+            tokens.add(new Token(TokenType.OR, "or", null, 3, 40));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'Status'", "Status", 3, 43));
+            tokens.add(new Token(TokenType.EQUALS, "=", null, 3, 52));
+            tokens.add(new Token(TokenType.MISSING, "missing", null, 3, 54));
+            tokens.add(new Token(TokenType.NEWLINE, "\n", null, 3, 61));
+            
+            // Line 4:   otherwise: (2 spaces)
+            tokens.add(new Token(TokenType.DEDENT, "", null, 4, 1));
+            tokens.add(new Token(TokenType.OTHERWISE, "otherwise", null, 4, 3));
+            tokens.add(new Token(TokenType.COLON, ":", null, 4, 12));
+            tokens.add(new Token(TokenType.NEWLINE, "\n", null, 4, 13));
+            
+            // Line 5:     keep rows where 'Status' = status (3 spaces)
+            tokens.add(new Token(TokenType.INDENT, "   ", null, 5, 1));
+            tokens.add(new Token(TokenType.KEEP, "keep", null, 5, 4));
+            tokens.add(new Token(TokenType.ROWS, "rows", null, 5, 9));
+            tokens.add(new Token(TokenType.WHERE, "where", null, 5, 14));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'Status'", "Status", 5, 20));
+            tokens.add(new Token(TokenType.EQUALS, "=", null, 5, 29));
+            tokens.add(new Token(TokenType.IDENTIFIER, "status", null, 5, 31));
+            tokens.add(new Token(TokenType.NEWLINE, "\n", null, 5, 37));
+            
+            // End of file
+            tokens.add(new Token(TokenType.DEDENT, "", null, 6, 1));
+            tokens.add(new Token(TokenType.DEDENT, "", null, 6, 1));
+            tokens.add(new Token(TokenType.EOF, "", null, 6, 1));
+
+            // Parse should succeed (not throw ParseException) even with different indentation amounts
+            /** Start Code Updated by [Composer 1] on [2026-02-03] */
+            SyntaxTree result = assertDoesNotThrow(() -> {
+                return new Parser(tokens).parse();
+            }, "Function definition with different indentation spaces (2, 3, 5 spaces) should parse successfully");
+            
+            assertNotNull(result, "Parser should return a SyntaxTree");
+            
+            // Expected structure: Similar to testFunctionDefinitionWithNestedIfOtherwise
+            // but with different indentation amounts (2, 3, 5 spaces instead of 4 spaces)
+            // The syntax tree structure should be the same regardless of indentation amount
+            /** End Code Updated by [Composer 1] on [2026-02-03] */
+        }
+        /** End Code Generated by [Composer 1] on [2026-02-03] */
 
         @Test
         // define CleanColumnAndScale(col:column, factor:number):
@@ -252,10 +405,32 @@ public class ParserTest {
             tokens.add(new Token(TokenType.DEDENT, "", null, 4, 1));
             tokens.add(new Token(TokenType.EOF, "", null, 4, 1));
 
-            assertDoesNotThrow(() -> {
-                SyntaxTree result = new Parser(tokens).parse();
-                assertNotNull(result, "Parser should return a SyntaxTree");
+            /** Start Code Updated by [Composer 1] on [2026-02-03] */
+            SyntaxTree result = assertDoesNotThrow(() -> {
+                return new Parser(tokens).parse();
             }, "CleanColumnAndScale function definition should parse successfully");
+            
+            assertNotNull(result, "Parser should return a SyntaxTree");
+            
+            // Expected structure based on SyntaxTree.md (lines 637-748):
+            // Program {
+            //     statements: [
+            //         FunctionDefinition {
+            //             name: Token(IDENTIFIER, "CleanColumnAndScale", ...),
+            //             parameters: [
+            //                 Parameter { name: Token(IDENTIFIER, "col", ...), type: Token(COLUMN_TYPE, "column", ...) },
+            //                 Parameter { name: Token(IDENTIFIER, "factor", ...), type: Token(NUMBER_TYPE, "number", ...) }
+            //             ],
+            //             body: Block {
+            //                 statements: [
+            //                     DropRowsStatement { ... },
+            //                     NewColumnStatement { ... }
+            //                 ]
+            //             }
+            //         }
+            //     ]
+            // }
+            /** End Code Updated by [Composer 1] on [2026-02-03] */
         }
 
         @Test
@@ -318,10 +493,31 @@ public class ParserTest {
             tokens.add(new Token(TokenType.DEDENT, "", null, 6, 1));
             tokens.add(new Token(TokenType.EOF, "", null, 6, 1));
 
-            assertDoesNotThrow(() -> {
-                SyntaxTree result = new Parser(tokens).parse();
-                assertNotNull(result, "Parser should return a SyntaxTree");
+            /** Start Code Updated by [Composer 1] on [2026-02-03] */
+            SyntaxTree result = assertDoesNotThrow(() -> {
+                return new Parser(tokens).parse();
             }, "CreateSalesReport function definition should parse successfully");
+            
+            assertNotNull(result, "Parser should return a SyntaxTree");
+            
+            // Expected structure:
+            // Program {
+            //     statements: [
+            //         FunctionDefinition {
+            //             name: Token(IDENTIFIER, "CreateSalesReport", ...),
+            //             parameters: [],
+            //             body: Block {
+            //                 statements: [
+            //                     FunctionCall { name: "CleanColumnAndScale", ... },
+            //                     DropRowsStatement { ... },
+            //                     NewColumnStatement { ... },
+            //                     NewColumnStatement { ... }
+            //                 ]
+            //             }
+            //         }
+            //     ]
+            // }
+            /** End Code Updated by [Composer 1] on [2026-02-03] */
         }
 
         @Test
@@ -370,10 +566,32 @@ public class ParserTest {
             tokens.add(new Token(TokenType.DEDENT, "", null, 4, 1));
             tokens.add(new Token(TokenType.EOF, "", null, 4, 1));
 
-            assertDoesNotThrow(() -> {
-                SyntaxTree result = new Parser(tokens).parse();
-                assertNotNull(result, "Parser should return a SyntaxTree");
+            /** Start Code Updated by [Composer 1] on [2026-02-03] */
+            SyntaxTree result = assertDoesNotThrow(() -> {
+                return new Parser(tokens).parse();
             }, "CategorizeByThreshold function definition should parse successfully");
+            
+            assertNotNull(result, "Parser should return a SyntaxTree");
+            
+            // Expected structure:
+            // Program {
+            //     statements: [
+            //         FunctionDefinition {
+            //             name: Token(IDENTIFIER, "CategorizeByThreshold", ...),
+            //             parameters: [
+            //                 Parameter { name: Token(IDENTIFIER, "category", ...), type: Token(TEXT_TYPE, "text", ...) },
+            //                 Parameter { name: Token(IDENTIFIER, "threshold", ...), type: Token(NUMBER_TYPE, "number", ...) }
+            //             ],
+            //             body: Block {
+            //                 statements: [
+            //                     KeepRowsStatement { ... },
+            //                     NewColumnStatement { ... }
+            //                 ]
+            //             }
+            //         }
+            //     ]
+            // }
+            /** End Code Updated by [Composer 1] on [2026-02-03] */
         }
 
         @Test
@@ -457,10 +675,35 @@ public class ParserTest {
             tokens.add(new Token(TokenType.DEDENT, "", null, 7, 1));
             tokens.add(new Token(TokenType.EOF, "", null, 7, 1));
 
-            assertDoesNotThrow(() -> {
-                SyntaxTree result = new Parser(tokens).parse();
-                assertNotNull(result, "Parser should return a SyntaxTree");
+            /** Start Code Updated by [Composer 1] on [2026-02-03] */
+            SyntaxTree result = assertDoesNotThrow(() -> {
+                return new Parser(tokens).parse();
             }, "PrepareRegionData function definition should parse successfully");
+            
+            assertNotNull(result, "Parser should return a SyntaxTree");
+            
+            // Expected structure:
+            // Program {
+            //     statements: [
+            //         FunctionDefinition {
+            //             name: Token(IDENTIFIER, "PrepareRegionData", ...),
+            //             parameters: [
+            //                 Parameter { name: Token(IDENTIFIER, "region", ...), type: Token(TEXT_TYPE, "text", ...) },
+            //                 Parameter { name: Token(IDENTIFIER, "minSales", ...), type: Token(NUMBER_TYPE, "number", ...) },
+            //                 Parameter { name: Token(IDENTIFIER, "removeOutliers", ...), type: Token(BOOLEAN_TYPE, "boolean", ...) }
+            //             ],
+            //             body: Block {
+            //                 statements: [
+            //                     KeepRowsStatement { ... },
+            //                     DropRowsStatement { ... },
+            //                     IfStatement { ... },
+            //                     NewColumnStatement { ... }
+            //                 ]
+            //             }
+            //         }
+            //     ]
+            // }
+            /** End Code Updated by [Composer 1] on [2026-02-03] */
         }
 
         @Test
@@ -475,10 +718,25 @@ public class ParserTest {
             tokens.add(new Token(TokenType.NEWLINE, "\n", null, 1, 21));
             tokens.add(new Token(TokenType.EOF, "", null, 2, 1));
 
-            assertDoesNotThrow(() -> {
-                SyntaxTree result = new Parser(tokens).parse();
-                assertNotNull(result, "Parser should return a SyntaxTree");
+            /** Start Code Updated by [Composer 1] on [2026-02-03] */
+            SyntaxTree result = assertDoesNotThrow(() -> {
+                return new Parser(tokens).parse();
             }, "CreateSalesReport function call should parse successfully");
+            
+            assertNotNull(result, "Parser should return a SyntaxTree");
+            
+            // Expected structure based on SyntaxTree.md (lines 809-827):
+            // Program {
+            //     statements: [
+            //         FunctionCall {
+            //             name: Token(IDENTIFIER, "CreateSalesReport", null, 1, 1),
+            //             leftParen: Token(LEFT_PAREN, "(", null, 1, 18),
+            //             arguments: [],
+            //             rightParen: Token(RIGHT_PAREN, ")", null, 1, 19)
+            //         }
+            //     ]
+            // }
+            /** End Code Updated by [Composer 1] on [2026-02-03] */
         }
     }
     /** End Code Generated by [Composer 1] on [2026-02-02] */
