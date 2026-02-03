@@ -34,6 +34,18 @@ public class Parser {
                 parseOutputStatement();
             } else if (peek().getType() == TokenType.DEFINE) {
                 parseDefineStatement();
+            } else if (peek().getType() == TokenType.IF) {
+                parseIfStatement();
+            } else if (peek().getType() == TokenType.OTHERWISE) {
+                parseOtherwiseStatement();
+            } else if (peek().getType() == TokenType.ELSE) {
+                // Handle "else if" at top level
+                advance(); // consume ELSE
+                if (peek().getType() == TokenType.IF) {
+                    parseIfStatement();
+                } else {
+                    throw new ParseException("Expected 'if' after 'else'");
+                }
             } else if (peek().getType() == TokenType.NEWLINE) {
                 advance();
             } else if (peek().getType() == TokenType.EOF) {
@@ -41,6 +53,9 @@ public class Parser {
             } else if (peek().getType() == TokenType.INDENT || peek().getType() == TokenType.DEDENT) {
                 // Skip indentation tokens at top level
                 advance();
+            } else if (peek().getType() == TokenType.IDENTIFIER && peekNext().getType() == TokenType.LPAREN) {
+                // Function call
+                parseFunctionCall();
             } else {
                 throw new ParseException("Unexpected token: " + peek().getOriginalString());
             }
@@ -58,20 +73,51 @@ public class Parser {
             throw new ParseException("Missing expression after 'output'. Found 'of' instead");
         }
         
-        // Parse expression (currently only SUMMARY is expected)
-        if (peek().getType() != TokenType.SUMMARY) {
-            throw new ParseException("Missing expression after 'output'");
+        // Parse expression type (SUMMARY, SCATTERPLOT, BARCHART, or HISTOGRAM)
+        if (peek().getType() == TokenType.SUMMARY) {
+            advance(); // consume SUMMARY
+            expectAndConsume(TokenType.OF, "Expected 'of' after expression");
+            parseColumnList();
+        } else if (peek().getType() == TokenType.SCATTERPLOT) {
+            advance(); // consume SCATTERPLOT
+            parseScatterPlotColumns();
+        } else if (peek().getType() == TokenType.BARCHART) {
+            advance(); // consume BARCHART
+            parseSingleColumnChart("bar chart");
+        } else if (peek().getType() == TokenType.HISTOGRAM) {
+            advance(); // consume HISTOGRAM
+            parseSingleColumnChart("histogram");
+        } else {
+            throw new ParseException("Missing expression after 'output'. Expected 'summary', 'scatter plot', 'bar chart', or 'histogram'");
         }
-        advance(); // consume SUMMARY
-        
-        // Parse OF
-        if (peek().getType() != TokenType.OF) {
-            throw new ParseException("Expected 'of' after expression");
+    }
+    
+    private void parseScatterPlotColumns() throws ParseException {
+        expectAndConsume(TokenType.OF, "Expected 'of' after 'scatter plot'");
+        expectAndConsume(TokenType.COLUMN_NAME, "Expected column name after 'of'");
+        expectAndConsume(TokenType.VS, "Expected 'vs' after first column name");
+        expectAndConsume(TokenType.COLUMN_NAME, "Expected column name after 'vs'");
+        parseOptionalByClause();
+    }
+    
+    private void parseSingleColumnChart(String chartType) throws ParseException {
+        expectAndConsume(TokenType.OF, "Expected 'of' after '" + chartType + "'");
+        expectAndConsume(TokenType.COLUMN_NAME, "Expected column name after 'of'");
+        parseOptionalByClause();
+    }
+    
+    private void parseOptionalByClause() throws ParseException {
+        if (peek().getType() == TokenType.BY) {
+            advance(); // consume BY
+            expectAndConsume(TokenType.COLUMN_NAME, "Expected column name after 'by'");
         }
-        advance(); // consume OF
-        
-        // Parse column list
-        parseColumnList();
+    }
+    
+    private void expectAndConsume(TokenType expected, String errorMessage) throws ParseException {
+        if (peek().getType() != expected) {
+            throw new ParseException(errorMessage);
+        }
+        advance();
     }
     
     private void parseColumnList() throws ParseException {
@@ -79,7 +125,7 @@ public class Parser {
         
         while (true) {
             // Check for end of statement
-            if (isAtEnd() || peek().getType() == TokenType.NEWLINE || peek().getType() == TokenType.EOF) {
+            if (isEndOfStatement()) {
                 if (firstColumn) {
                     throw new ParseException("Missing column name after 'of'. The statement ended unexpectedly");
                 }
@@ -92,7 +138,7 @@ public class Parser {
                 firstColumn = false;
                 
                 // Check what comes next
-                if (isAtEnd() || peek().getType() == TokenType.NEWLINE || peek().getType() == TokenType.EOF) {
+                if (isEndOfStatement()) {
                     break;
                 } else if (peek().getType() == TokenType.COMMA) {
                     advance(); // consume COMMA
@@ -115,6 +161,10 @@ public class Parser {
         }
     }
     
+    private boolean isEndOfStatement() {
+        return isAtEnd() || peek().getType() == TokenType.NEWLINE || peek().getType() == TokenType.EOF;
+    }
+    
     private Token advance() {
         if (!isAtEnd()) {
             current++;
@@ -131,33 +181,15 @@ public class Parser {
         advance();
         
         // Parse function name
-        if (peek().getType() != TokenType.IDENTIFIER) {
-            throw new ParseException("Expected function name after 'define'");
-        }
-        advance(); // consume function name
+        expectAndConsume(TokenType.IDENTIFIER, "Expected function name after 'define'");
         
         // Parse parameter list: (param:type, ...)
-        if (peek().getType() != TokenType.LPAREN) {
-            throw new ParseException("Expected '(' after function name");
-        }
-        advance(); // consume LPAREN
-        
-        // Parse parameters
+        expectAndConsume(TokenType.LPAREN, "Expected '(' after function name");
         parseParameterList();
+        expectAndConsume(TokenType.RPAREN, "Expected ')' after parameter list");
+        expectAndConsume(TokenType.COLON, "Expected ':' after function signature");
         
-        // Parse closing parenthesis
-        if (peek().getType() != TokenType.RPAREN) {
-            throw new ParseException("Expected ')' after parameter list");
-        }
-        advance(); // consume RPAREN
-        
-        // Parse colon
-        if (peek().getType() != TokenType.COLON) {
-            throw new ParseException("Expected ':' after function signature");
-        }
-        advance(); // consume COLON
-        
-        // Parse newline
+        // Parse optional newline
         if (peek().getType() == TokenType.NEWLINE) {
             advance(); // consume NEWLINE
         }
@@ -169,33 +201,15 @@ public class Parser {
     private void parseParameterList() throws ParseException {
         boolean firstParam = true;
         
-        while (true) {
-            if (peek().getType() == TokenType.RPAREN) {
-                break;
-            }
-            
+        while (peek().getType() != TokenType.RPAREN) {
             if (!firstParam) {
-                if (peek().getType() != TokenType.COMMA) {
-                    throw new ParseException("Expected ',' between parameters");
-                }
-                advance(); // consume COMMA
+                expectAndConsume(TokenType.COMMA, "Expected ',' between parameters");
             }
             
             // Parse parameter: identifier:identifier
-            if (peek().getType() != TokenType.IDENTIFIER) {
-                throw new ParseException("Expected parameter name");
-            }
-            advance(); // consume parameter name
-            
-            if (peek().getType() != TokenType.COLON) {
-                throw new ParseException("Expected ':' after parameter name");
-            }
-            advance(); // consume COLON
-            
-            if (peek().getType() != TokenType.IDENTIFIER) {
-                throw new ParseException("Expected parameter type");
-            }
-            advance(); // consume parameter type
+            expectAndConsume(TokenType.IDENTIFIER, "Expected parameter name");
+            expectAndConsume(TokenType.COLON, "Expected ':' after parameter name");
+            expectAndConsume(TokenType.IDENTIFIER, "Expected parameter type");
             
             firstParam = false;
         }
@@ -216,10 +230,25 @@ public class Parser {
                 }
             } else if (peek().getType() == TokenType.IF) {
                 parseIfStatement();
+            } else if (peek().getType() == TokenType.ELSE) {
+                // Handle "else if" in indented body
+                advance(); // consume ELSE
+                if (peek().getType() == TokenType.IF) {
+                    parseIfStatement();
+                } else {
+                    throw new ParseException("Expected 'if' after 'else'");
+                }
             } else if (peek().getType() == TokenType.OTHERWISE) {
                 parseOtherwiseStatement();
             } else if (peek().getType() == TokenType.KEEP) {
                 parseKeepStatement();
+            } else if (peek().getType() == TokenType.OUTPUT) {
+                parseOutputStatement();
+            } else if (peek().getType() == TokenType.DROP) {
+                parseDropStatement();
+            } else if (peek().getType() == TokenType.IDENTIFIER && peekNext().getType() == TokenType.LPAREN) {
+                // Function call
+                parseFunctionCall();
             } else if (peek().getType() == TokenType.NEWLINE) {
                 advance(); // consume NEWLINE
             } else if (peek().getType() == TokenType.EOF) {
@@ -232,56 +261,44 @@ public class Parser {
     }
     
     private void parseIfStatement() throws ParseException {
-        // Consume IF
-        advance();
+        advance(); // consume IF
         
-        // Parse condition (for now, just consume identifier)
-        if (peek().getType() == TokenType.IDENTIFIER) {
-            advance(); // consume condition identifier
+        // Parse condition - consume tokens until we find a colon
+        while (!isAtEnd() && peek().getType() != TokenType.COLON && peek().getType() != TokenType.NEWLINE && peek().getType() != TokenType.EOF) {
+            advance(); // consume condition tokens
         }
         
-        // Parse colon
-        if (peek().getType() == TokenType.COLON) {
-            advance(); // consume COLON
-        }
-        
-        // Parse newline
-        if (peek().getType() == TokenType.NEWLINE) {
-            advance(); // consume NEWLINE
-        }
-        
-        // Parse indented body of if
+        parseStatementHeader();
         parseIndentedBody();
     }
     
     private void parseOtherwiseStatement() throws ParseException {
-        // Consume OTHERWISE
-        advance();
-        
-        // Parse colon
+        advance(); // consume OTHERWISE
+        parseStatementHeader();
+        parseIndentedBody();
+    }
+    
+    private void parseStatementHeader() throws ParseException {
+        // Parse optional colon
         if (peek().getType() == TokenType.COLON) {
             advance(); // consume COLON
         }
         
-        // Parse newline
+        // Parse optional newline
         if (peek().getType() == TokenType.NEWLINE) {
             advance(); // consume NEWLINE
         }
-        
-        // Parse indented body of otherwise
-        parseIndentedBody();
     }
     
     private void parseKeepStatement() throws ParseException {
-        // Consume KEEP
-        advance();
+        advance(); // consume KEEP
         
-        // Parse ROWS
+        // Parse optional ROWS
         if (peek().getType() == TokenType.ROWS) {
             advance(); // consume ROWS
         }
         
-        // Parse WHERE
+        // Parse optional WHERE clause
         if (peek().getType() == TokenType.WHERE) {
             advance(); // consume WHERE
             
@@ -291,10 +308,76 @@ public class Parser {
             }
         }
         
-        // Parse newline
+        // Parse optional newline
         if (peek().getType() == TokenType.NEWLINE) {
             advance(); // consume NEWLINE
         }
+    }
+    
+    private void parseDropStatement() throws ParseException {
+        advance(); // consume DROP
+        
+        // Parse optional ROWS
+        if (peek().getType() == TokenType.ROWS) {
+            advance(); // consume ROWS
+        }
+        
+        // Parse optional WHERE clause
+        if (peek().getType() == TokenType.WHERE) {
+            advance(); // consume WHERE
+            
+            // Parse where condition (for now, just consume tokens until newline)
+            while (!isAtEnd() && peek().getType() != TokenType.NEWLINE && peek().getType() != TokenType.EOF) {
+                advance();
+            }
+        }
+        
+        // Parse optional newline
+        if (peek().getType() == TokenType.NEWLINE) {
+            advance(); // consume NEWLINE
+        }
+    }
+    
+    private void parseFunctionCall() throws ParseException {
+        // Consume function name (IDENTIFIER)
+        advance();
+        
+        // Consume opening parenthesis
+        expectAndConsume(TokenType.LPAREN, "Expected '(' after function name");
+        
+        // Parse argument list
+        parseArgumentList();
+        
+        // Consume closing parenthesis
+        expectAndConsume(TokenType.RPAREN, "Expected ')' after argument list");
+        
+        // Parse optional newline
+        if (peek().getType() == TokenType.NEWLINE) {
+            advance(); // consume NEWLINE
+        }
+    }
+    
+    private void parseArgumentList() throws ParseException {
+        // If we immediately see a closing paren, there are no arguments
+        if (peek().getType() == TokenType.RPAREN) {
+            return;
+        }
+        
+        // Parse arguments (for now, just consume tokens until we find a closing paren)
+        while (!isAtEnd() && peek().getType() != TokenType.RPAREN) {
+            if (peek().getType() == TokenType.COMMA) {
+                advance(); // consume COMMA
+            } else {
+                advance(); // consume argument token
+            }
+        }
+    }
+    
+    private Token peekNext() {
+        if (current + 1 >= tokens.size()) {
+            return tokens.get(tokens.size() - 1); // Return last token (EOF) if out of bounds
+        }
+        return tokens.get(current + 1);
     }
     
     private Token peek() {
