@@ -2,8 +2,6 @@
 
 # **User Documentation**
 
-# 
-
 # **Features**
 
 DSL supports basic to intermediate data wrangling and exploratory data analysis (EDA) with any validly formatted CSV file. The language allows you to describe what you want to do with your dataset, rather than how to do it in a general-purpose programming language. The results of your analysis are provided in a Markdown file, and your original CSV file remains unchanged (a new file is created for any modifications).
@@ -23,8 +21,6 @@ All of the above can be done with conditional branching or wrapped into a named 
 ---
 
 # **Syntax**
-
-## 
 
 ## **General rules:**
 
@@ -67,9 +63,9 @@ All of the above can be done with conditional branching or wrapped into a named 
 
 **Examples:**
 
-* `use columns 'Region', 'Revenue'`  
-* `use columns 'storeid', 'Revenue', 'Costs'`  
-* `drop columns 'Costs'`
+* `use columns Region, Revenue`  
+* `use columns storeid, Revenue, Costs`  
+* `drop columns Costs`
 
 ## 
 
@@ -102,7 +98,7 @@ If the column name already exists in the dataset, the column will be overwritten
 
 * `new column ‘Profit’ as ‘Revenue’ - ‘Costs’`  
 * `new column ‘Revenue’ as ‘Revenue’ * 10`  
-* `new column 'correct_forecast' as ‘Forecast’ = ‘Actual’`	*(boolean values)*
+* `new column correct_forecast as ‘Forecast’ = ‘Actual’`	*(boolean values)*
 
 ## 
 
@@ -113,13 +109,13 @@ If the column name already exists in the dataset, the column will be overwritten
 `rename [columns]`  
 `rename [comma-separated list of columns OR all]`
 
-Column names will be reformatted to snake\_case if no new names are provided.
+The number of new names provided must exactly match the number of column names listed for renaming (the full number of columns if “all”). Column names will be reformatted to snake\_case if no new names are provided.
 
 **Examples:**
 
 * `rename ‘Revenue’ to ‘Sales’`  
 * `rename ‘Revenue’, ‘Costs’ to ‘Sales’, ‘Expenses’`  
-* `rename all to ‘Province’, ‘Sales’, ‘Expenses’`  
+* `rename all to ‘Province’, ‘Sales’, ‘Expenses’`	(*dataset has exactly 3 columns)*  
 * `rename all`
 
 ## 
@@ -252,16 +248,17 @@ Examples:
 * `define CreateSalesReport():`  
   	`CleanColumnAndScale(‘Revenue’, 10)`  
   	`drop rows where ‘Costs’ = missing`  
-  	`new column ‘Profit’ = ‘Revenue’ - ‘Costs’`  
-  	`new column ‘Margin’ = ‘Profit’ / ‘Revenue’`  
+  	`new column ‘Profit’ as ‘Revenue’ - ‘Costs’`  
+  	`new column ‘Margin’ as ‘Profit’ / ‘Revenue’`  
 * `define FilterByStatus(status:text, includeNA:boolean):`  
-    `if includeNA:`  
-  	  `keep rows where ‘Status’ = status or ‘Status’ = missing`  
-  ` otherwise:`
-    `keep rows where 'Status' = status`  
+  `if includeNA:`  
+  	`keep rows where ‘Status’ = status or ‘Status’ = missing`  
+  `otherwise:`
+
+  `keep rows where 'Status' = status`  
 * `define CategorizeByThreshold(category:text, threshold:number):`  
-    `keep rows where 'Category' = category`  
-    `new column 'AboveThreshold' = 'Value' > threshold`  
+  `keep rows where 'Category' = category`  
+  `new column 'AboveThreshold' as 'Value' > threshold`  
 * `define PrepareRegionData(region:text, minSales:number, removeOutliers:boolean):`  
   `keep rows where 'Region' = region`  
   `drop rows where 'Sales' < minSales`
@@ -270,7 +267,7 @@ Examples:
 
   `drop rows where 'Sales' > 1000000`
 
-  `new column 'SalesNormalized' = 'Sales' / 1000`  
+  `new column 'SalesNormalized' as 'Sales' / 1000`  
 * `CreateSalesReport()`
 
 ## **Conditions:**
@@ -304,7 +301,7 @@ Expressions can optionally be enclosed in parentheses and combined with `and` or
 **Examples:**
 
 * `‘Region’ = “BC”`  
-* `‘Region’ = mode of 'Region'`  
+* `‘Region’ = mode of Region`  
 * `((‘Revenue’ != missing) and (‘Costs’ != missing))`  
 * See “Filtering rows” for more
 
