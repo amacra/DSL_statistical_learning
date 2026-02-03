@@ -56,6 +56,8 @@ public class Parser {
                 parseDropStatement();
             } else if (peek().getType() == TokenType.SORT) {
                 parseSortStatement();
+            } else if (peek().getType() == TokenType.RENAME) {
+                parseRenameStatement();
             } else if (peek().getType() == TokenType.NEW && peekNext().getType() == TokenType.COLUMN) {
                 parseNewColumnStatement();
             } else if (peek().getType() == TokenType.NEWLINE) {
@@ -98,11 +100,15 @@ public class Parser {
             throw new ParseException("Missing expression after 'output'. Found 'of' instead");
         }
         
-        // Parse expression type (SUMMARY, SCATTERPLOT, BARCHART, or HISTOGRAM)
+        // Parse expression type (SUMMARY, SCATTERPLOT, BARCHART, HISTOGRAM, statistics, literals, or comparison expressions)
         if (peek().getType() == TokenType.SUMMARY) {
             advance(); // consume SUMMARY
-            expectAndConsume(TokenType.OF, "Expected 'of' after expression");
-            parseColumnList();
+            // OF and column list are optional for summary
+            if (peek().getType() == TokenType.OF) {
+                advance(); // consume OF
+                parseColumnList();
+            }
+            // If no OF, it's "output summary" with no columns (summary of all columns)
         } else if (peek().getType() == TokenType.SCATTERPLOT) {
             advance(); // consume SCATTERPLOT
             parseScatterPlotColumns();
@@ -112,8 +118,109 @@ public class Parser {
         } else if (peek().getType() == TokenType.HISTOGRAM) {
             advance(); // consume HISTOGRAM
             parseSingleColumnChart("histogram");
+        } else if (peek().getType() == TokenType.MEAN) {
+            parseStatisticExpressionOrComparison();
+        } else if (peek().getType() == TokenType.MEDIAN) {
+            parseStatisticExpressionOrComparison();
+        } else if (peek().getType() == TokenType.MODE) {
+            parseStatisticExpressionOrComparison();
+        } else if (peek().getType() == TokenType.SD) {
+            parseStatisticExpressionOrComparison();
+        } else if (peek().getType() == TokenType.COUNT) {
+            parseCountExpression();
+        } else if (peek().getType() == TokenType.STRING_LITERAL) {
+            // output "text"
+            advance(); // consume STRING_LITERAL
+        } else if (peek().getType() == TokenType.NUMBER_LITERAL) {
+            // output number
+            advance(); // consume NUMBER_LITERAL
+        } else if (peek().getType() == TokenType.TRUE || peek().getType() == TokenType.FALSE) {
+            // output boolean
+            advance(); // consume boolean literal
         } else {
-            throw new ParseException("Missing expression after 'output'. Expected 'summary', 'scatter plot', 'bar chart', or 'histogram'");
+            throw new ParseException("Missing expression after 'output'. Expected 'summary', 'scatter plot', 'bar chart', 'histogram', a statistic like 'mean', 'median', 'mode', 'sd', or 'count', a string literal, number, or boolean");
+        }
+        
+        // Parse optional newline
+        if (peek().getType() == TokenType.NEWLINE) {
+            advance(); // consume NEWLINE
+        }
+    }
+    
+    private void parseStatisticWithColumn(String statisticName) throws ParseException {
+        advance(); // consume statistic token (MEAN, MEDIAN, MODE, or SD)
+        expectAndConsume(TokenType.OF, "Expected 'of' after '" + statisticName + "'");
+        expectAndConsume(TokenType.COLUMN_NAME, "Expected column name after 'of'");
+        
+        // Parse optional newline
+        if (peek().getType() == TokenType.NEWLINE) {
+            advance(); // consume NEWLINE
+        }
+    }
+    
+    private void parseStatisticExpressionOrComparison() throws ParseException {
+        // Parse first statistic expression (e.g., "mean of 'Revenue'")
+        String statisticName = peek().getOriginalString();
+        advance(); // consume statistic token (MEAN, MEDIAN, MODE, or SD)
+        expectAndConsume(TokenType.OF, "Expected 'of' after '" + statisticName + "'");
+        expectAndConsume(TokenType.COLUMN_NAME, "Expected column name after 'of'");
+        
+        // Check if there's a comparison operator (for expressions like "mean of 'Revenue' > mean of 'Costs'")
+        if (isComparisonOperator(peek().getType())) {
+            advance(); // consume comparison operator
+            
+            // Parse second statistic expression
+            if (peek().getType() == TokenType.MEAN || peek().getType() == TokenType.MEDIAN || 
+                peek().getType() == TokenType.MODE || peek().getType() == TokenType.SD) {
+                String secondStatisticName = peek().getOriginalString();
+                advance(); // consume statistic token
+                expectAndConsume(TokenType.OF, "Expected 'of' after '" + secondStatisticName + "'");
+                expectAndConsume(TokenType.COLUMN_NAME, "Expected column name after 'of'");
+            } else {
+                // Could be a number or other expression - consume until end of statement
+                while (!isEndOfStatement()) {
+                    advance();
+                }
+            }
+        }
+        
+        // Parse optional newline
+        if (peek().getType() == TokenType.NEWLINE) {
+            advance(); // consume NEWLINE
+        }
+    }
+    
+    private boolean isComparisonOperator(TokenType type) {
+        return type == TokenType.EQUALS || type == TokenType.NOT_EQUALS ||
+               type == TokenType.GREATER_THAN || type == TokenType.GREATER_EQUAL ||
+               type == TokenType.LESS_THAN || type == TokenType.LESS_EQUAL;
+    }
+    
+    private void parseCountExpression() throws ParseException {
+        advance(); // consume COUNT
+        
+        // Check if this is "count rows" or "count columns"
+        if (peek().getType() == TokenType.ROWS) {
+            advance(); // consume ROWS
+            
+            // Check for optional WHERE clause
+            if (peek().getType() == TokenType.WHERE) {
+                advance(); // consume WHERE
+                
+                // Parse where condition (consume tokens until end of statement)
+                while (!isAtEnd() && peek().getType() != TokenType.NEWLINE && peek().getType() != TokenType.EOF) {
+                    advance();
+                }
+            }
+        } else if (peek().getType() == TokenType.COLUMNS) {
+            advance(); // consume COLUMNS
+        } else {
+            throw new ParseException("Expected 'rows' or 'columns' after 'count'");
+        }
+        
+        // Parse optional newline
+        if (peek().getType() == TokenType.NEWLINE) {
+            advance(); // consume NEWLINE
         }
     }
     
@@ -275,6 +382,8 @@ public class Parser {
                 parseDropStatement();
             } else if (peek().getType() == TokenType.SORT) {
                 parseSortStatement();
+            } else if (peek().getType() == TokenType.RENAME) {
+                parseRenameStatement();
             } else if (peek().getType() == TokenType.NEW && peekNext().getType() == TokenType.COLUMN) {
                 parseNewColumnStatement();
             } else if (peek().getType() == TokenType.IDENTIFIER && peekNext().getType() == TokenType.LPAREN) {
@@ -520,6 +629,38 @@ public class Parser {
             } else {
                 break;
             }
+        }
+    }
+    
+    private void parseRenameStatement() throws ParseException {
+        // Consume RENAME
+        advance();
+        
+        // Check if this is "rename all" or "rename all to ..."
+        if (peek().getType() == TokenType.ALL) {
+            advance(); // consume ALL
+            
+            // Check if there's a "to" keyword
+            if (peek().getType() == TokenType.TO) {
+                advance(); // consume TO
+                // Parse new column names
+                parseColumnList();
+            }
+            // If no "to", it's "rename all" without new names (snake_case conversion)
+        } else {
+            // Parse old column names
+            parseColumnList();
+            
+            // Expect TO keyword
+            expectAndConsume(TokenType.TO, "Expected 'to' after old column names in rename statement");
+            
+            // Parse new column names
+            parseColumnList();
+        }
+        
+        // Parse optional newline
+        if (peek().getType() == TokenType.NEWLINE) {
+            advance(); // consume NEWLINE
         }
     }
     
