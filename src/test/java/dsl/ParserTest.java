@@ -6,6 +6,11 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import dsl.parser.*;
 
 public class ParserTest {
@@ -296,6 +301,7 @@ public class ParserTest {
             Program expectedProgram = new Program(programStatements, 1, 1);
             
             // Assert complete equality of the entire structure
+            writeExpectedToFile("testFunctionDefinitionWithNestedIfOtherwise", expectedProgram);
             assertProgramsEqual(expectedProgram, (Program) result);
             /** End Code Updated by [Composer 1] on [2026-02-03] */
         }
@@ -454,6 +460,7 @@ public class ParserTest {
             Program expectedProgram = new Program(programStatements, 1, 1);
             
             // Assert complete equality
+            writeExpectedToFile("testFunctionDefinitionWithDifferentIndentationSpaces", expectedProgram);
             assertProgramsEqual(expectedProgram, (Program) result);
             /** End Code Updated by [Composer 1] on [2026-02-03] */
         }
@@ -573,6 +580,7 @@ public class ParserTest {
             Program expectedProgram = new Program(programStatements, 1, 1);
             
             // Assert complete equality of the entire structure
+            writeExpectedToFile("testCleanColumnAndScale", expectedProgram);
             assertProgramsEqual(expectedProgram, (Program) result);
             /** End Code Updated by [Composer 1] on [2026-02-03] */
         }
@@ -716,6 +724,7 @@ public class ParserTest {
             Program expectedProgram = new Program(programStatements, 1, 1);
             
             // Assert complete equality
+            writeExpectedToFile("testCreateSalesReportDefinition", expectedProgram);
             assertProgramsEqual(expectedProgram, (Program) result);
             /** End Code Updated by [Composer 1] on [2026-02-03] */
         }
@@ -830,6 +839,7 @@ public class ParserTest {
             Program expectedProgram = new Program(programStatements, 1, 1);
             
             // Assert complete equality
+            writeExpectedToFile("testCategorizeByThreshold", expectedProgram);
             assertProgramsEqual(expectedProgram, (Program) result);
             /** End Code Updated by [Composer 1] on [2026-02-03] */
         }
@@ -1027,6 +1037,7 @@ public class ParserTest {
             Program expectedProgram = new Program(programStatements, 1, 1);
             
             // Assert complete equality
+            writeExpectedToFile("testPrepareRegionData", expectedProgram);
             assertProgramsEqual(expectedProgram, (Program) result);
             /** End Code Updated by [Composer 1] on [2026-02-03] */
         }
@@ -1058,6 +1069,7 @@ public class ParserTest {
             Program expectedProgram = new Program(programStatements, 1, 1);
             
             // Assert complete equality
+            writeExpectedToFile("testCreateSalesReportCall", expectedProgram);
             assertProgramsEqual(expectedProgram, (Program) result);
             /** End Code Updated by [Composer 1] on [2026-02-03] */
         }
@@ -1104,6 +1116,7 @@ public class ParserTest {
             SyntaxTree expected = new SyntaxTree(statements, 1, 1);
             
             // Assert deep equality
+            writeExpectedToFile("testOutputScatterPlotOfColumnVsColumn", expected);
             assertProgramsEqual(expected, result);
         }
 
@@ -1147,6 +1160,7 @@ public class ParserTest {
             SyntaxTree expected = new SyntaxTree(statements, 1, 1);
             
             // Assert deep equality
+            writeExpectedToFile("testOutputScatterPlotOfColumnVsColumnByColumn", expected);
             assertProgramsEqual(expected, result);
         }
 
@@ -1182,6 +1196,7 @@ public class ParserTest {
             SyntaxTree expected = new SyntaxTree(statements, 1, 1);
             
             // Assert deep equality
+            writeExpectedToFile("testOutputBarChartOfColumn", expected);
             assertProgramsEqual(expected, result);
         }
 
@@ -1221,6 +1236,7 @@ public class ParserTest {
             SyntaxTree expected = new SyntaxTree(statements, 1, 1);
             
             // Assert deep equality
+            writeExpectedToFile("testOutputBarChartOfColumnByColumn", expected);
             assertProgramsEqual(expected, result);
         }
 
@@ -1305,6 +1321,7 @@ public class ParserTest {
             SyntaxTree expected = new SyntaxTree(statements, 1, 1);
             
             // Assert deep equality
+            writeExpectedToFile("testOutputSummaryOfMultipleColumns", expected);
             assertProgramsEqual(expected, result);
         }
         
@@ -1374,6 +1391,7 @@ public class ParserTest {
             SyntaxTree expected = new SyntaxTree(statements, 1, 1);
             
             // Assert deep equality
+            writeExpectedToFile("testOutputSummaryNoColumns", expected);
             assertProgramsEqual(expected, result);
         }
     }
@@ -1497,6 +1515,7 @@ public class ParserTest {
             Program expectedProgram = new Program(programStatements, 1, 1);
             
             // Assert complete equality
+            writeExpectedToFile("testIfWithOtherwise", expectedProgram);
             assertProgramsEqual(expectedProgram, (Program) result);
             /** End Code Updated by [Composer 1] on [2026-02-04] */
         }
@@ -1651,6 +1670,7 @@ public class ParserTest {
             Program expectedProgram = new Program(programStatements, 1, 1);
             
             // Assert complete equality
+            writeExpectedToFile("testNestedIfStatements", expectedProgram);
             assertProgramsEqual(expectedProgram, (Program) result);
             /** End Code Updated by [Composer 1] on [2026-02-04] */
         }
@@ -1792,6 +1812,7 @@ public class ParserTest {
             Program expectedProgram = new Program(programStatements, 1, 1);
             
             // Assert complete equality
+            writeExpectedToFile("testIfWithElseIfAndOtherwise", expectedProgram);
             assertProgramsEqual(expectedProgram, (Program) result);
         }
 
@@ -1967,6 +1988,7 @@ public class ParserTest {
             Program expectedProgram = new Program(programStatements, 1, 1);
             
             // Assert complete equality
+            writeExpectedToFile("testIfWithMultipleElseIfClauses", expectedProgram);
             assertProgramsEqual(expectedProgram, (Program) result);
         }
 
@@ -2078,6 +2100,7 @@ public class ParserTest {
             Program expectedProgram = new Program(programStatements, 1, 1);
             
             // Assert complete equality
+            writeExpectedToFile("testIfWithElseIfButNoOtherwise", expectedProgram);
             assertProgramsEqual(expectedProgram, (Program) result);
         }
     }
@@ -2176,6 +2199,7 @@ public class ParserTest {
             SyntaxTree expected = new SyntaxTree(statements, 1, 1);
             
             // Assert deep equality
+            writeExpectedToFile("testDropColumnsSingleColumn", expected);
             assertProgramsEqual(expected, result);
         }
     }
@@ -2293,6 +2317,7 @@ public class ParserTest {
             SyntaxTree expected = new SyntaxTree(statements, 1, 1);
             
             // Assert deep equality
+            writeExpectedToFile("testKeepRowsWhereProfitGreaterThanMeanOfProfit", expected);
             assertProgramsEqual(expected, result);
         }
 
@@ -2366,6 +2391,7 @@ public class ParserTest {
             SyntaxTree expected = new SyntaxTree(statements, 1, 1);
             
             // Assert deep equality
+            writeExpectedToFile("testDropRowsWhereComplexCondition", expected);
             assertProgramsEqual(expected, result);
         }
 
@@ -2411,6 +2437,7 @@ public class ParserTest {
             SyntaxTree expected = new SyntaxTree(statements, 1, 1);
             
             // Assert deep equality
+            writeExpectedToFile("testDropRowsWhereRegionEqualsMissing", expected);
             assertProgramsEqual(expected, result);
         }
     }
@@ -2465,6 +2492,7 @@ public class ParserTest {
             SyntaxTree expected = new SyntaxTree(statements, 1, 1);
             
             // Assert deep equality
+            writeExpectedToFile("testNewColumnProfitAsRevenueMinusCosts", expected);
             assertProgramsEqual(expected, result);
         }
 
@@ -2514,6 +2542,7 @@ public class ParserTest {
             SyntaxTree expected = new SyntaxTree(statements, 1, 1);
             
             // Assert deep equality
+            writeExpectedToFile("testNewColumnRevenueAsRevenueTimesTen", expected);
             assertProgramsEqual(expected, result);
         }
 
@@ -2562,6 +2591,7 @@ public class ParserTest {
             SyntaxTree expected = new SyntaxTree(statements, 1, 1);
             
             // Assert deep equality
+            writeExpectedToFile("testNewColumnCorrectForecastAsForecastEqualsActual", expected);
             assertProgramsEqual(expected, result);
         }
     }
@@ -2605,6 +2635,7 @@ public class ParserTest {
             SyntaxTree expected = new SyntaxTree(statements, 1, 1);
             
             // Assert deep equality
+            writeExpectedToFile("testSortByRevenue", expected);
             assertProgramsEqual(expected, result);
         }
 
@@ -2644,6 +2675,7 @@ public class ParserTest {
             SyntaxTree expected = new SyntaxTree(statements, 1, 1);
             
             // Assert deep equality
+            writeExpectedToFile("testSortByRevenueDescending", expected);
             assertProgramsEqual(expected, result);
         }
 
@@ -2695,6 +2727,7 @@ public class ParserTest {
             SyntaxTree expected = new SyntaxTree(statements, 1, 1);
             
             // Assert deep equality
+            writeExpectedToFile("testSortByRegionAscendingRevenueDescending", expected);
             assertProgramsEqual(expected, result);
         }
     }
@@ -2739,6 +2772,7 @@ public class ParserTest {
             SyntaxTree expected = new SyntaxTree(statements, 1, 1);
             
             // Assert deep equality
+            writeExpectedToFile("testRenameSingleColumn", expected);
             assertProgramsEqual(expected, result);
         }
 
@@ -2785,6 +2819,7 @@ public class ParserTest {
             SyntaxTree expected = new SyntaxTree(statements, 1, 1);
             
             // Assert deep equality
+            writeExpectedToFile("testRenameMultipleColumns", expected);
             assertProgramsEqual(expected, result);
         }
 
@@ -2829,6 +2864,7 @@ public class ParserTest {
             SyntaxTree expected = new SyntaxTree(statements, 1, 1);
             
             // Assert deep equality
+            writeExpectedToFile("testRenameAllToNewNames", expected);
             assertProgramsEqual(expected, result);
         }
 
@@ -3300,6 +3336,14 @@ public class ParserTest {
             assertHistogramExprsEqual((HistogramExpr) expected, (HistogramExpr) actual, context);
         } else if (expected instanceof SummaryExpr) {
             assertSummaryExprsEqual((SummaryExpr) expected, (SummaryExpr) actual, context);
+        } else if (expected instanceof CountRowsExpr) {
+            assertCountRowsExprsEqual((CountRowsExpr) expected, (CountRowsExpr) actual, context);
+        } else if (expected instanceof CountColumnsExpr) {
+            assertCountColumnsExprsEqual((CountColumnsExpr) expected, (CountColumnsExpr) actual, context);
+        } else if (expected instanceof SdExpr) {
+            assertSdExprsEqual((SdExpr) expected, (SdExpr) actual, context);
+        } else if (expected instanceof MedianExpr) {
+            assertMedianExprsEqual((MedianExpr) expected, (MedianExpr) actual, context);
         } else if (expected instanceof PlaceholderExpression) {
             // PlaceholderExpression has no fields to compare, just verify type match
             assertEquals(expected.getClass(), actual.getClass(), context + " should be PlaceholderExpression");
@@ -3347,6 +3391,23 @@ public class ParserTest {
     }
     
     private void assertModeExprsEqual(ModeExpr expected, ModeExpr actual, String context) {
+        assertColumnNamesEqual(expected.getColumn(), actual.getColumn(), context + ".column");
+    }
+    
+    private void assertCountRowsExprsEqual(CountRowsExpr expected, CountRowsExpr actual, String context) {
+        assertExpressionsEqual(expected.getCond(), actual.getCond(), context + ".cond");
+    }
+    
+    private void assertCountColumnsExprsEqual(CountColumnsExpr expected, CountColumnsExpr actual, String context) {
+        // CountColumnsExpr has no fields to compare, just verify type match
+        assertEquals(expected.getClass(), actual.getClass(), context + " should be CountColumnsExpr");
+    }
+    
+    private void assertSdExprsEqual(SdExpr expected, SdExpr actual, String context) {
+        assertColumnNamesEqual(expected.getColumn(), actual.getColumn(), context + ".column");
+    }
+    
+    private void assertMedianExprsEqual(MedianExpr expected, MedianExpr actual, String context) {
         assertColumnNamesEqual(expected.getColumn(), actual.getColumn(), context + ".column");
     }
     
@@ -3421,5 +3482,195 @@ public class ParserTest {
         }
     }
     /** End Code Updated by [Composer 1] on [2026-02-03] */
+
+    /**
+     * Recursively converts a Program and all its nested nodes into a readable indented string format.
+     * Shows class names and key field values in a tree-like structure.
+     */
+    private static String serializeProgram(Program program) {
+        if (program == null) {
+            return "null";
+        }
+        return serializeNode(program, "");
+    }
+    
+    /**
+     * Recursively serializes a Node (Program, Statement, Expression, Block, etc.) into an indented string.
+     */
+    private static String serializeNode(Node node, String indent) {
+        if (node == null) {
+            return "null";
+        }
+        
+        String className = node.getClass().getSimpleName();
+        StringBuilder sb = new StringBuilder();
+        sb.append(className).append(" {\n");
+        
+        String innerIndent = indent + "    ";
+        
+        // Use reflection to get all getter methods and serialize their values
+        try {
+            java.lang.reflect.Method[] methods = node.getClass().getMethods();
+            boolean firstField = true;
+            
+            for (java.lang.reflect.Method method : methods) {
+                String methodName = method.getName();
+                // Only process getter methods (start with "get", no parameters, not getClass)
+                if (methodName.startsWith("get") && 
+                    method.getParameterCount() == 0 && 
+                    !methodName.equals("getClass")) {
+                    
+                    // Skip getLine and getCol from Node base class (optional - can include if needed)
+                    if (methodName.equals("getLine") || methodName.equals("getCol")) {
+                        continue;
+                    }
+                    
+                    if (!firstField) {
+                        sb.append(",\n");
+                    }
+                    firstField = false;
+                    
+                    // Convert getXxx to xxx (field name)
+                    String fieldName = methodName.substring(3);
+                    fieldName = Character.toLowerCase(fieldName.charAt(0)) + fieldName.substring(1);
+                    
+                    sb.append(innerIndent).append(fieldName).append(": ");
+                    
+                    Object value = method.invoke(node);
+                    sb.append(serializeValue(value, innerIndent));
+                }
+            }
+            
+            if (!firstField) {
+                sb.append("\n");
+            }
+        } catch (Exception e) {
+            // Fallback if reflection fails
+            sb.append(innerIndent).append("... (serialization error: ").append(e.getMessage()).append(")\n");
+        }
+        
+        sb.append(indent).append("}");
+        return sb.toString();
+    }
+    
+    /**
+     * Serializes a value (which could be a Node, List, primitive, etc.) into a string.
+     */
+    private static String serializeValue(Object value, String indent) {
+        if (value == null) {
+            return "null";
+        }
+        
+        // Handle Node types (Program, Statement, Expression, Block, etc.)
+        if (value instanceof Node) {
+            return serializeNode((Node) value, indent);
+        }
+        
+        // Handle Lists
+        if (value instanceof java.util.List) {
+            return serializeList((java.util.List<?>) value, indent);
+        }
+        
+        // Handle Token
+        if (value instanceof Token) {
+            return value.toString();
+        }
+        
+        // Handle String - add quotes
+        if (value instanceof String) {
+            return "\"" + value + "\"";
+        }
+        
+        // Handle primitives and other types
+        return String.valueOf(value);
+    }
+    
+    /**
+     * Serializes a List into an indented array format.
+     */
+    private static String serializeList(java.util.List<?> list, String indent) {
+        if (list == null) {
+            return "null";
+        }
+        
+        if (list.isEmpty()) {
+            return "[]";
+        }
+        
+        StringBuilder sb = new StringBuilder();
+        sb.append("[\n");
+        
+        String itemIndent = indent + "    ";
+        for (int i = 0; i < list.size(); i++) {
+            Object item = list.get(i);
+            sb.append(itemIndent);
+            sb.append(serializeValue(item, itemIndent));
+            if (i < list.size() - 1) {
+                sb.append(",");
+            }
+            sb.append("\n");
+        }
+        
+        sb.append(indent).append("]");
+        return sb.toString();
+    }
+    
+    /**
+     * Static file writer that accumulates all test outputs into one file per test run.
+     * Creates a timestamped file in the "test-output" directory and appends test results.
+     */
+    private static FileWriter outputFileWriter = null;
+    private static String outputFileName = null;
+    private static int testCounter = 0;
+    
+    /**
+     * Writes the test name and serialized expected Program to a timestamped file.
+     * Creates the "test-output" directory if it doesn't exist.
+     * All test outputs are accumulated into one file per test run.
+     */
+    private static void writeExpectedToFile(String testName, Program expected) {
+        try {
+            // Initialize the file writer on first call
+            if (outputFileWriter == null) {
+                // Create test-output directory if it doesn't exist
+                File outputDir = new File("test-output");
+                if (!outputDir.exists()) {
+                    outputDir.mkdirs();
+                }
+                
+                // Generate timestamped filename
+                LocalDateTime now = LocalDateTime.now();
+                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmmss");
+                String timestamp = now.format(formatter);
+                outputFileName = "test-output/expected-structures-" + timestamp + ".txt";
+                
+                // Create FileWriter in append mode
+                outputFileWriter = new FileWriter(outputFileName, true);
+                
+                // Reset counter for new test run
+                testCounter = 0;
+            }
+            
+            // Increment test counter
+            testCounter++;
+            
+            // Write test name and separator
+            outputFileWriter.write("=".repeat(80) + "\n");
+            outputFileWriter.write("Test " + testCounter + ": " + testName + "\n");
+            outputFileWriter.write("=".repeat(80) + "\n\n");
+            
+            // Write serialized program
+            String serialized = serializeProgram(expected);
+            outputFileWriter.write(serialized);
+            outputFileWriter.write("\n\n");
+            
+            // Flush to ensure data is written
+            outputFileWriter.flush();
+            
+        } catch (IOException e) {
+            System.err.println("Error writing to file: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
 
 }

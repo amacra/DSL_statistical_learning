@@ -563,10 +563,10 @@ public class Parser {
             if (peek().getType() == TokenType.INDENT) {
                 advance(); // consume INDENT
             } else if (peek().getType() == TokenType.DEDENT) {
-                // If we're looking for otherwise and next token after DEDENT is OTHERWISE, don't consume DEDENT yet
+                // If we're looking for otherwise/else-if and next token after DEDENT is OTHERWISE or ELSE, don't consume DEDENT yet
                 if (stopAtOtherwise && current + 1 < tokens.size()) {
                     Token nextToken = tokens.get(current + 1);
-                    if (nextToken.getType() == TokenType.OTHERWISE) {
+                    if (nextToken.getType() == TokenType.OTHERWISE || nextToken.getType() == TokenType.ELSE) {
                         // Don't consume DEDENT, let caller handle it
                         break;
                     }
