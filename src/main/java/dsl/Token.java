@@ -37,4 +37,14 @@ public class Token {
     public int getColumn() {
         return column;
     }
+    
+    @Override
+    public String toString() {
+        return String.format("Token(%s, \"%s\", %s, %d, %d)", 
+            type, 
+            originalString != null ? originalString.replace("\"", "\\\"") : "", 
+            literal != null ? literal.toString() : "null", 
+            line, 
+            column);
+    }
 }

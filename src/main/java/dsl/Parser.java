@@ -37,7 +37,10 @@ public class Parser {
             if (peek().getType() == TokenType.LOAD) {
                 parseLoadStatement();
             } else if (peek().getType() == TokenType.OUTPUT) {
-                parseOutputStatement();
+                Statement stmt = parseOutputStatement();
+                if (stmt != null) {
+                    statements.add(stmt);
+                }
             } else if (peek().getType() == TokenType.DEFINE) {
                 Statement stmt = parseDefineStatement();
                 if (stmt != null) {
@@ -50,17 +53,6 @@ public class Parser {
                 }
             } else if (peek().getType() == TokenType.OTHERWISE) {
                 parseOtherwiseStatement();
-            } else if (peek().getType() == TokenType.ELSE) {
-                // Handle "else if" at top level
-                advance(); // consume ELSE
-                if (peek().getType() == TokenType.IF) {
-                    Statement stmt = parseIfStatement();
-                    if (stmt != null) {
-                        statements.add(stmt);
-                    }
-                } else {
-                    throw new ParseException("Expected 'if' after 'else'");
-                }
             } else if (peek().getType() == TokenType.USE) {
                 parseUseColumnsStatement();
             } else if (peek().getType() == TokenType.KEEP) {
@@ -69,13 +61,25 @@ public class Parser {
                     statements.add(stmt);
                 }
             } else if (peek().getType() == TokenType.DROP) {
-                parseDropStatement();
+                Statement stmt = parseDropStatement();
+                if (stmt != null) {
+                    statements.add(stmt);
+                }
             } else if (peek().getType() == TokenType.SORT) {
-                parseSortStatement();
+                Statement stmt = parseSortStatement();
+                if (stmt != null) {
+                    statements.add(stmt);
+                }
             } else if (peek().getType() == TokenType.RENAME) {
-                parseRenameStatement();
+                Statement stmt = parseRenameStatement();
+                if (stmt != null) {
+                    statements.add(stmt);
+                }
             } else if (peek().getType() == TokenType.NEW && peekNext().getType() == TokenType.COLUMN) {
-                parseNewColumnStatement();
+                Statement stmt = parseNewColumnStatement();
+                if (stmt != null) {
+                    statements.add(stmt);
+                }
             } else if (peek().getType() == TokenType.NEWLINE) {
                 advance();
             } else if (peek().getType() == TokenType.EOF) {
@@ -85,7 +89,10 @@ public class Parser {
                 advance();
             } else if (peek().getType() == TokenType.IDENTIFIER && peekNext().getType() == TokenType.LPAREN) {
                 // Function call
-                parseFunctionCall();
+                Statement stmt = parseFunctionCall();
+                if (stmt != null) {
+                    statements.add(stmt);
+                }
             } else {
                 throw new ParseException("Unexpected token: " + peek().getOriginalString());
             }
@@ -107,52 +114,69 @@ public class Parser {
         }
     }
     
-    private void parseOutputStatement() throws ParseException {
+    private OutputStatement parseOutputStatement() throws ParseException {
         // Consume OUTPUT
-        advance();
+        Token outputToken = advance();
+        int outputLine = outputToken.getLine();
+        int outputCol = outputToken.getColumn();
         
         // Check if OUTPUT is followed directly by OF (missing expression)
         if (peek().getType() == TokenType.OF) {
             throw new ParseException("Missing expression after 'output'. Found 'of' instead");
         }
         
+        Expression expression = null;
+        
         // Parse expression type (SUMMARY, SCATTERPLOT, BARCHART, HISTOGRAM, statistics, literals, or comparison expressions)
         if (peek().getType() == TokenType.SUMMARY) {
-            advance(); // consume SUMMARY
+            Token summaryToken = advance(); // consume SUMMARY
             // OF and column list are optional for summary
+            List<ColumnName> columns = new ArrayList<>();
             if (peek().getType() == TokenType.OF) {
                 advance(); // consume OF
-                parseColumnList();
+                // Check if column list is empty (just OF with no columns)
+                if (isEndOfStatement()) {
+                    throw new ParseException("Missing column name after 'of'. The statement ended unexpectedly");
+                }
+                columns = parseColumnNameList();
             }
             // If no OF, it's "output summary" with no columns (summary of all columns)
+            expression = new SummaryExpr(columns, summaryToken.getLine(), summaryToken.getColumn());
         } else if (peek().getType() == TokenType.SCATTERPLOT) {
             advance(); // consume SCATTERPLOT
-            parseScatterPlotColumns();
+            expression = parseScatterPlotColumns();
         } else if (peek().getType() == TokenType.BARCHART) {
             advance(); // consume BARCHART
-            parseSingleColumnChart("bar chart");
+            expression = parseBarChartColumns();
         } else if (peek().getType() == TokenType.HISTOGRAM) {
             advance(); // consume HISTOGRAM
-            parseSingleColumnChart("histogram");
-        } else if (peek().getType() == TokenType.MEAN) {
-            parseStatisticExpressionOrComparison();
-        } else if (peek().getType() == TokenType.MEDIAN) {
-            parseStatisticExpressionOrComparison();
-        } else if (peek().getType() == TokenType.MODE) {
-            parseStatisticExpressionOrComparison();
-        } else if (peek().getType() == TokenType.SD) {
-            parseStatisticExpressionOrComparison();
+            expression = parseHistogramColumns();
+        } else if (peek().getType() == TokenType.MEAN || peek().getType() == TokenType.MEDIAN || 
+                   peek().getType() == TokenType.MODE || peek().getType() == TokenType.SD) {
+            // Check if this is a comparison (e.g., "mean of 'Revenue' > mean of 'Costs'")
+            if (isComparisonAfterStatistic()) {
+                expression = parseStatisticComparisonExpression();
+            } else {
+                expression = parseStatisticExpression();
+            }
         } else if (peek().getType() == TokenType.COUNT) {
-            parseCountExpression();
+            expression = parseCountExpression();
         } else if (peek().getType() == TokenType.STRING_LITERAL) {
             // output "text"
-            advance(); // consume STRING_LITERAL
+            Token stringToken = advance(); // consume STRING_LITERAL
+            Object literalValue = stringToken.getLiteral();
+            String value = literalValue != null ? literalValue.toString() : "";
+            expression = new StringLiteral(value, stringToken.getLine(), stringToken.getColumn());
         } else if (peek().getType() == TokenType.NUMBER_LITERAL) {
             // output number
-            advance(); // consume NUMBER_LITERAL
+            Token numberToken = advance(); // consume NUMBER_LITERAL
+            Float value = (Float) numberToken.getLiteral();
+            expression = new NumberLiteral(value, numberToken.getLine(), numberToken.getColumn());
         } else if (peek().getType() == TokenType.TRUE || peek().getType() == TokenType.FALSE) {
             // output boolean
-            advance(); // consume boolean literal
+            Token booleanToken = advance(); // consume boolean literal
+            boolean value = booleanToken.getType() == TokenType.TRUE;
+            expression = new BooleanLiteral(value, booleanToken.getLine(), booleanToken.getColumn());
         } else {
             throw new ParseException("Missing expression after 'output'. Expected 'summary', 'scatter plot', 'bar chart', 'histogram', a statistic like 'mean', 'median', 'mode', 'sd', or 'count', a string literal, number, or boolean");
         }
@@ -161,8 +185,40 @@ public class Parser {
         if (peek().getType() == TokenType.NEWLINE) {
             advance(); // consume NEWLINE
         }
+        
+        // Return OutputStatement if we have an expression, otherwise return null
+        if (expression != null) {
+            return new OutputStatement(expression, outputLine, outputCol);
+        }
+        return null;
     }
     
+    
+    private Expression parseStatisticExpression() throws ParseException {
+        // Parse statistic expression (e.g., "mean of 'Revenue'")
+        Token statisticToken = peek();
+        TokenType statisticType = statisticToken.getType();
+        String statisticName = statisticToken.getOriginalString();
+        advance(); // consume statistic token (MEAN, MEDIAN, MODE, or SD)
+        
+        Token ofToken = expectAndConsume(TokenType.OF, "Expected 'of' after '" + statisticName + "'");
+        Token colToken = expectAndConsume(TokenType.COLUMN_NAME, "Expected column name after 'of'");
+        String colName = (String) colToken.getLiteral();
+        ColumnName column = new ColumnName(colName, colToken, colToken.getLine(), colToken.getColumn());
+        
+        // Create the appropriate statistic expression
+        if (statisticType == TokenType.MEAN) {
+            return new MeanExpr(statisticToken, ofToken, column, statisticToken.getLine(), statisticToken.getColumn());
+        } else if (statisticType == TokenType.MEDIAN) {
+            return new MedianExpr(column, statisticToken.getLine(), statisticToken.getColumn());
+        } else if (statisticType == TokenType.MODE) {
+            return new ModeExpr(column, statisticToken.getLine(), statisticToken.getColumn());
+        } else if (statisticType == TokenType.SD) {
+            return new SdExpr(column, statisticToken.getLine(), statisticToken.getColumn());
+        } else {
+            throw new ParseException("Unexpected statistic type: " + statisticType);
+        }
+    }
     
     private void parseStatisticExpressionOrComparison() throws ParseException {
         // Parse first statistic expression (e.g., "mean of 'Revenue'")
@@ -202,46 +258,128 @@ public class Parser {
                type == TokenType.LESS_THAN || type == TokenType.LESS_EQUAL;
     }
     
-    private void parseCountExpression() throws ParseException {
-        advance(); // consume COUNT
+    private boolean isComparisonAfterStatistic() throws ParseException {
+        // Peek ahead to see if there's a comparison operator after the statistic expression
+        // Save current position
+        int savedCurrent = current;
+        
+        try {
+            // Parse statistic: MEAN/MEDIAN/MODE/SD OF COLUMN_NAME
+            TokenType statType = peek().getType();
+            if (statType != TokenType.MEAN && statType != TokenType.MEDIAN && 
+                statType != TokenType.MODE && statType != TokenType.SD) {
+                return false;
+            }
+            advance(); // consume statistic
+            
+            if (peek().getType() != TokenType.OF) {
+                return false;
+            }
+            advance(); // consume OF
+            
+            if (peek().getType() != TokenType.COLUMN_NAME) {
+                return false;
+            }
+            advance(); // consume COLUMN_NAME
+            
+            // Check if next token is a comparison operator
+            return isComparisonOperator(peek().getType());
+        } finally {
+            // Restore position
+            current = savedCurrent;
+        }
+    }
+    
+    private Expression parseStatisticComparisonExpression() throws ParseException {
+        // Parse comparison expression like "mean of 'Revenue' > mean of 'Costs'"
+        Expression left = parseStatisticExpression();
+        
+        // Check for comparison operator
+        if (!isComparisonOperator(peek().getType())) {
+            return left; // Just return the statistic if no comparison
+        }
+        
+        Token operator = advance(); // consume comparison operator
+        
+        // Parse right side (should be another statistic)
+        Expression right = parseStatisticExpression();
+        
+        return new ComparisonExpr(left, operator, right, left.getLine(), left.getCol());
+    }
+    
+    private Expression parseCountExpression() throws ParseException {
+        Token countToken = advance(); // consume COUNT
+        int countLine = countToken.getLine();
+        int countCol = countToken.getColumn();
         
         // Check if this is "count rows" or "count columns"
         if (peek().getType() == TokenType.ROWS) {
             advance(); // consume ROWS
             
             // Check for optional WHERE clause
+            Expression condition = null;
             if (peek().getType() == TokenType.WHERE) {
                 advance(); // consume WHERE
-                
-                // Parse where condition (consume tokens until end of statement)
-                while (!isAtEnd() && peek().getType() != TokenType.NEWLINE && peek().getType() != TokenType.EOF) {
-                    advance();
-                }
+                condition = parseWhereCondition();
             }
+            
+            return new CountRowsExpr(condition, countLine, countCol);
         } else if (peek().getType() == TokenType.COLUMNS) {
             advance(); // consume COLUMNS
+            return new CountColumnsExpr(countLine, countCol);
         } else {
             throw new ParseException("Expected 'rows' or 'columns' after 'count'");
         }
+    }
+    
+    private ScatterPlotExpr parseScatterPlotColumns() throws ParseException {
+        Token ofToken = expectAndConsume(TokenType.OF, "Expected 'of' after 'scatter plot'");
+        Token xColToken = expectAndConsume(TokenType.COLUMN_NAME, "Expected column name after 'of'");
+        String xColName = (String) xColToken.getLiteral();
+        ColumnName xCol = new ColumnName(xColName, xColToken, xColToken.getLine(), xColToken.getColumn());
         
-        // Parse optional newline
-        if (peek().getType() == TokenType.NEWLINE) {
-            advance(); // consume NEWLINE
-        }
-    }
-    
-    private void parseScatterPlotColumns() throws ParseException {
-        expectAndConsume(TokenType.OF, "Expected 'of' after 'scatter plot'");
-        expectAndConsume(TokenType.COLUMN_NAME, "Expected column name after 'of'");
         expectAndConsume(TokenType.VS, "Expected 'vs' after first column name");
-        expectAndConsume(TokenType.COLUMN_NAME, "Expected column name after 'vs'");
-        parseOptionalByClause();
+        Token yColToken = expectAndConsume(TokenType.COLUMN_NAME, "Expected column name after 'vs'");
+        String yColName = (String) yColToken.getLiteral();
+        ColumnName yCol = new ColumnName(yColName, yColToken, yColToken.getLine(), yColToken.getColumn());
+        
+        ColumnName groupByCol = null;
+        if (peek().getType() == TokenType.BY) {
+            advance(); // consume BY
+            Token groupByToken = expectAndConsume(TokenType.COLUMN_NAME, "Expected column name after 'by'");
+            String groupByName = (String) groupByToken.getLiteral();
+            groupByCol = new ColumnName(groupByName, groupByToken, groupByToken.getLine(), groupByToken.getColumn());
+        }
+        
+        // Use the line/col of the SCATTERPLOT token (which was consumed before calling this method)
+        // We'll use the 'of' token's position as a reference
+        return new ScatterPlotExpr(xCol, yCol, groupByCol, ofToken.getLine(), ofToken.getColumn());
     }
     
-    private void parseSingleColumnChart(String chartType) throws ParseException {
-        expectAndConsume(TokenType.OF, "Expected 'of' after '" + chartType + "'");
-        expectAndConsume(TokenType.COLUMN_NAME, "Expected column name after 'of'");
-        parseOptionalByClause();
+    private BarPlotExpr parseBarChartColumns() throws ParseException {
+        Token ofToken = expectAndConsume(TokenType.OF, "Expected 'of' after 'bar chart'");
+        Token xColToken = expectAndConsume(TokenType.COLUMN_NAME, "Expected column name after 'of'");
+        String xColName = (String) xColToken.getLiteral();
+        ColumnName xCol = new ColumnName(xColName, xColToken, xColToken.getLine(), xColToken.getColumn());
+        
+        ColumnName groupByCol = null;
+        if (peek().getType() == TokenType.BY) {
+            advance(); // consume BY
+            Token groupByToken = expectAndConsume(TokenType.COLUMN_NAME, "Expected column name after 'by'");
+            String groupByName = (String) groupByToken.getLiteral();
+            groupByCol = new ColumnName(groupByName, groupByToken, groupByToken.getLine(), groupByToken.getColumn());
+        }
+        
+        return new BarPlotExpr(xCol, groupByCol, ofToken.getLine(), ofToken.getColumn());
+    }
+    
+    private HistogramExpr parseHistogramColumns() throws ParseException {
+        Token ofToken = expectAndConsume(TokenType.OF, "Expected 'of' after 'histogram'");
+        Token xColToken = expectAndConsume(TokenType.COLUMN_NAME, "Expected column name after 'of'");
+        String xColName = (String) xColToken.getLiteral();
+        ColumnName xCol = new ColumnName(xColName, xColToken, xColToken.getLine(), xColToken.getColumn());
+        
+        return new HistogramExpr(xCol, ofToken.getLine(), ofToken.getColumn());
     }
     
     private void parseOptionalByClause() throws ParseException {
@@ -256,6 +394,12 @@ public class Parser {
             throw new ParseException(errorMessage);
         }
         return advance();
+    }
+    
+    private ColumnName parseColumnName() throws ParseException {
+        Token colToken = expectAndConsume(TokenType.COLUMN_NAME, "Expected column name");
+        String name = (String) colToken.getLiteral();
+        return new ColumnName(name, colToken, colToken.getLine(), colToken.getColumn());
     }
     
     private void parseColumnList() throws ParseException {
@@ -297,6 +441,52 @@ public class Parser {
                 break;
             }
         }
+    }
+    
+    private List<ColumnName> parseColumnNameList() throws ParseException {
+        List<ColumnName> columns = new ArrayList<>();
+        boolean firstColumn = true;
+        
+        while (true) {
+            // Check for end of statement
+            if (isEndOfStatement()) {
+                if (firstColumn) {
+                    throw new ParseException("Missing column name. The statement ended unexpectedly");
+                }
+                break;
+            }
+            
+            // Check for column name
+            if (peek().getType() == TokenType.COLUMN_NAME) {
+                Token colToken = advance(); // consume COLUMN_NAME
+                String name = (String) colToken.getLiteral();
+                columns.add(new ColumnName(name, colToken, colToken.getLine(), colToken.getColumn()));
+                firstColumn = false;
+                
+                // Check what comes next
+                if (isEndOfStatement()) {
+                    break;
+                } else if (peek().getType() == TokenType.COMMA) {
+                    advance(); // consume COMMA
+                } else if (peek().getType() == TokenType.COLUMN_NAME) {
+                    throw new ParseException("Missing comma between column names. Use a comma to separate multiple columns");
+                } else {
+                    break;
+                }
+            } else if (peek().getType() == TokenType.NUMBER_LITERAL) {
+                throw new ParseException("Expected a column name in quotes (like 'Revenue'), but found a number instead");
+            } else if (peek().getType() == TokenType.IDENTIFIER) {
+                String identifier = peek().getOriginalString();
+                throw new ParseException("Column names must be in single quotes. Did you mean '" + identifier + "' instead of " + identifier + "?");
+            } else {
+                if (firstColumn) {
+                    throw new ParseException("Missing column name. The statement ended unexpectedly");
+                }
+                break;
+            }
+        }
+        
+        return columns;
     }
     
     private boolean isEndOfStatement() {
@@ -394,17 +584,6 @@ public class Parser {
                 if (stmt != null) {
                     statements.add(stmt);
                 }
-            } else if (peek().getType() == TokenType.ELSE) {
-                // Handle "else if" in indented body
-                advance(); // consume ELSE
-                if (peek().getType() == TokenType.IF) {
-                    Statement stmt = parseIfStatement();
-                    if (stmt != null) {
-                        statements.add(stmt);
-                    }
-                } else {
-                    throw new ParseException("Expected 'if' after 'else'");
-                }
             } else if (peek().getType() == TokenType.OTHERWISE) {
                 // Otherwise is handled as part of IfStatement, so this shouldn't happen here
                 if (stopAtOtherwise) {
@@ -417,20 +596,35 @@ public class Parser {
                     statements.add(stmt);
                 }
             } else if (peek().getType() == TokenType.OUTPUT) {
-                parseOutputStatement();
+                Statement stmt = parseOutputStatement();
+                if (stmt != null) {
+                    statements.add(stmt);
+                }
             } else if (peek().getType() == TokenType.USE) {
                 parseUseColumnsStatement();
             } else if (peek().getType() == TokenType.DROP) {
-                parseDropStatement();
+                Statement stmt = parseDropStatement();
+                if (stmt != null) {
+                    statements.add(stmt);
+                }
             } else if (peek().getType() == TokenType.SORT) {
                 parseSortStatement();
             } else if (peek().getType() == TokenType.RENAME) {
-                parseRenameStatement();
+                Statement stmt = parseRenameStatement();
+                if (stmt != null) {
+                    statements.add(stmt);
+                }
             } else if (peek().getType() == TokenType.NEW && peekNext().getType() == TokenType.COLUMN) {
-                parseNewColumnStatement();
+                Statement stmt = parseNewColumnStatement();
+                if (stmt != null) {
+                    statements.add(stmt);
+                }
             } else if (peek().getType() == TokenType.IDENTIFIER && peekNext().getType() == TokenType.LPAREN) {
                 // Function call
-                parseFunctionCall();
+                Statement stmt = parseFunctionCall();
+                if (stmt != null) {
+                    statements.add(stmt);
+                }
             } else if (peek().getType() == TokenType.NEWLINE) {
                 advance(); // consume NEWLINE
             } else if (peek().getType() == TokenType.EOF) {
@@ -453,42 +647,66 @@ public class Parser {
         parseStatementHeader();
         Block thenBlock = parseIndentedBody(true); // Stop before consuming DEDENT if OTHERWISE follows
         
-        // Check for otherwise clause
-        Token otherwiseToken = null;
-        Block otherwiseBlock = null;
+        // Create list to collect else-if clauses
+        List<ElseIfClause> elseIfClauses = new ArrayList<>();
         
-        // Check if there's an otherwise after DEDENT
+        // Check for else-if clauses after DEDENT
         if (!isAtEnd() && peek().getType() == TokenType.DEDENT) {
             advance(); // consume DEDENT
             
-            if (peek().getType() == TokenType.OTHERWISE) {
-                otherwiseToken = advance(); // consume OTHERWISE
-                parseStatementHeader();
-                otherwiseBlock = parseIndentedBody();
+            // Loop to handle multiple else-if clauses
+            while (!isAtEnd() && peek().getType() == TokenType.ELSE) {
+                Token elseToken = advance(); // consume ELSE
+                
+                // Check if this is "else if" (not just "else")
+                if (peek().getType() == TokenType.IF) {
+                    advance(); // consume IF
+                    
+                    // Parse condition
+                    Expression elseIfCondition = parseCondition();
+                    
+                    // Parse header
+                    parseStatementHeader();
+                    
+                    // Parse block
+                    Block elseIfBlock = parseIndentedBody(true); // Stop before consuming DEDENT if OTHERWISE follows
+                    
+                    // Create ElseIfClause and add to list
+                    ElseIfClause elseIfClause = new ElseIfClause(elseIfCondition, elseIfBlock, 
+                                                                 elseToken.getLine(), elseToken.getColumn());
+                    elseIfClauses.add(elseIfClause);
+                    
+                    // Check if there's another DEDENT (for next else-if or otherwise)
+                    if (!isAtEnd() && peek().getType() == TokenType.DEDENT) {
+                        advance(); // consume DEDENT
+                    } else {
+                        break; // No more DEDENT, exit loop
+                    }
+                } else {
+                    // Not "else if", just "else" - this shouldn't happen in our grammar
+                    // but if it does, break out of loop
+                    break;
+                }
             }
         }
         
-        return new IfStatement(ifToken, condition, thenBlock, new ArrayList<>(), 
+        // Check for otherwise clause after all else-if clauses
+        Token otherwiseToken = null;
+        Block otherwiseBlock = null;
+        
+        if (!isAtEnd() && peek().getType() == TokenType.OTHERWISE) {
+            otherwiseToken = advance(); // consume OTHERWISE
+            parseStatementHeader();
+            otherwiseBlock = parseIndentedBody();
+        }
+        
+        return new IfStatement(ifToken, condition, thenBlock, elseIfClauses, 
                               otherwiseToken, otherwiseBlock, ifToken.getLine(), ifToken.getColumn());
     }
     
     private Expression parseCondition() throws ParseException {
-        // For now, handle simple parameter reference (identifier)
-        if (peek().getType() == TokenType.IDENTIFIER) {
-            Token token = advance();
-            String name = token.getOriginalString();
-            return new ParameterReference(name, token, token.getLine(), token.getColumn());
-        }
-        
-        // For more complex conditions, consume until colon and return a placeholder
-        // In a full implementation, we'd parse ComparisonExpr, LogicalExpr, etc.
-        Token startToken = peek();
-        while (!isAtEnd() && peek().getType() != TokenType.COLON && peek().getType() != TokenType.NEWLINE && peek().getType() != TokenType.EOF) {
-            advance(); // consume condition tokens
-        }
-        
-        // Return a placeholder expression for complex conditions
-        return new PlaceholderExpression(startToken.getLine(), startToken.getColumn());
+        // Parse complex conditions using parseLogicalOr (which handles comparisons, logical operators, etc.)
+        return parseLogicalOr();
     }
     
     private void parseOtherwiseStatement() throws ParseException {
@@ -568,7 +786,7 @@ public class Parser {
     }
     
     private Expression parseComparison() throws ParseException {
-        Expression left = parsePrimary();
+        Expression left = parseArithmetic();
         
         // Check if this is a comparison operator
         TokenType peekType = peek().getType();
@@ -576,11 +794,45 @@ public class Parser {
             peekType == TokenType.GREATER_THAN || peekType == TokenType.GREATER_EQUAL ||
             peekType == TokenType.LESS_THAN || peekType == TokenType.LESS_EQUAL) {
             Token operator = advance();
-            Expression right = parsePrimary();
+            Expression right = parseArithmetic();
             return new ComparisonExpr(left, operator, right, left.getLine(), left.getCol());
         }
         
         return left;
+    }
+    
+    private Expression parseArithmetic() throws ParseException {
+        Expression expr = parseMultiplicative();
+        
+        while (!isAtEnd()) {
+            TokenType peekType = peek().getType();
+            if (peekType == TokenType.PLUS || peekType == TokenType.MINUS) {
+                Token operator = advance();
+                Expression right = parseMultiplicative();
+                expr = new ArithmeticExpr(expr, operator, right, expr.getLine(), expr.getCol());
+            } else {
+                break;
+            }
+        }
+        
+        return expr;
+    }
+    
+    private Expression parseMultiplicative() throws ParseException {
+        Expression expr = parsePrimary();
+        
+        while (!isAtEnd()) {
+            TokenType peekType = peek().getType();
+            if (peekType == TokenType.MULTIPLY || peekType == TokenType.DIVIDE) {
+                Token operator = advance();
+                Expression right = parsePrimary();
+                expr = new ArithmeticExpr(expr, operator, right, expr.getLine(), expr.getCol());
+            } else {
+                break;
+            }
+        }
+        
+        return expr;
     }
     
     private Expression parsePrimary() throws ParseException {
@@ -601,15 +853,18 @@ public class Parser {
             Token missingToken = advance();
             return new MissingLiteral(missingToken, token.getLine(), token.getColumn());
         } else if (token.getType() == TokenType.STRING_LITERAL) {
-            advance(); // consume string literal token
-            // For now, return PlaceholderExpression for string literals
-            // TODO: Implement StringLiteral class if needed
-            return new PlaceholderExpression(token.getLine(), token.getColumn());
+            Token stringToken = advance(); // consume string literal token
+            String stringValue = (String) stringToken.getLiteral();
+            return new StringLiteral(stringValue, stringToken.getLine(), stringToken.getColumn());
         } else if (token.getType() == TokenType.NUMBER_LITERAL) {
-            advance(); // consume number literal token
-            // For now, return PlaceholderExpression for number literals
-            // TODO: Implement NumberLiteral class if needed
-            return new PlaceholderExpression(token.getLine(), token.getColumn());
+            Token numberToken = advance(); // consume number literal token
+            Number numberValue = (Number) numberToken.getLiteral();
+            float floatValue = numberValue.floatValue();
+            return new NumberLiteral(floatValue, numberToken.getLine(), numberToken.getColumn());
+        } else if (token.getType() == TokenType.TRUE || token.getType() == TokenType.FALSE) {
+            Token booleanToken = advance(); // consume boolean literal token
+            boolean value = booleanToken.getType() == TokenType.TRUE;
+            return new BooleanLiteral(value, booleanToken.getLine(), booleanToken.getColumn());
         } else if (token.getType() == TokenType.LPAREN) {
             advance(); // consume left paren
             Expression expr = parseLogicalOr();
@@ -623,40 +878,60 @@ public class Parser {
             String colName = (String) colToken.getLiteral();
             ColumnName column = new ColumnName(colName, colToken, colToken.getLine(), colToken.getColumn());
             return new MeanExpr(meanToken, ofToken, column, meanToken.getLine(), meanToken.getColumn());
+        } else if (token.getType() == TokenType.MODE) {
+            // Parse "mode of 'ColumnName'"
+            Token modeToken = advance();
+            Token ofToken = expectAndConsume(TokenType.OF, "Expected 'of' after 'mode'");
+            Token colToken = expectAndConsume(TokenType.COLUMN_NAME, "Expected column name after 'of'");
+            String colName = (String) colToken.getLiteral();
+            ColumnName column = new ColumnName(colName, colToken, colToken.getLine(), colToken.getColumn());
+            return new ModeExpr(column, modeToken.getLine(), modeToken.getColumn());
+        } else if (token.getType() == TokenType.COUNT) {
+            // Parse "count rows" or "count columns"
+            return parseCountExpression();
         } else {
             throw new ParseException("Unexpected token in expression: " + token.getType());
         }
     }
     
-    private void parseDropStatement() throws ParseException {
-        advance(); // consume DROP
+    private Statement parseDropStatement() throws ParseException {
+        Token dropToken = advance(); // consume DROP
         
         // Check if this is "drop columns" or "drop rows"
         if (peek().getType() == TokenType.COLUMNS) {
             // Parse "drop columns" statement
             advance(); // consume COLUMNS
-            parseColumnList();
+            List<ColumnName> columnNames = parseColumnNameList();
+            // Parse optional newline
+            if (peek().getType() == TokenType.NEWLINE) {
+                advance(); // consume NEWLINE
+            }
+            return new DropColumnsStatement(columnNames, dropToken.getLine(), dropToken.getColumn());
         } else {
-            // Parse "drop rows" statement (existing logic)
+            // Parse "drop rows" statement
             // Parse optional ROWS
+            Token rowsToken = null;
             if (peek().getType() == TokenType.ROWS) {
-                advance(); // consume ROWS
+                rowsToken = advance(); // consume ROWS
             }
             
             // Parse optional WHERE clause
+            Token whereToken = null;
+            Expression condition = null;
             if (peek().getType() == TokenType.WHERE) {
-                advance(); // consume WHERE
+                whereToken = advance(); // consume WHERE
                 
-                // Parse where condition (for now, just consume tokens until newline)
-                while (!isAtEnd() && peek().getType() != TokenType.NEWLINE && peek().getType() != TokenType.EOF) {
-                    advance();
-                }
+                // Parse where condition
+                condition = parseWhereCondition();
             }
-        }
-        
-        // Parse optional newline
-        if (peek().getType() == TokenType.NEWLINE) {
-            advance(); // consume NEWLINE
+            
+            // Parse optional newline
+            if (peek().getType() == TokenType.NEWLINE) {
+                advance(); // consume NEWLINE
+            }
+            
+            return new DropRowsStatement(dropToken, rowsToken, whereToken, condition, 
+                                        dropToken.getLine(), dropToken.getColumn());
         }
     }
     
@@ -675,16 +950,25 @@ public class Parser {
         }
     }
     
-    private void parseNewColumnStatement() throws ParseException {
-        // Consume NEW
-        advance();
+    private Statement parseNewColumnStatement() throws ParseException {
+        Token newToken = advance(); // consume NEW
+        int line = newToken.getLine();
+        int col = newToken.getColumn();
         
         // Consume COLUMN
         expectAndConsume(TokenType.COLUMN, "Expected 'column' after 'new'");
         
         // Parse column name (can be COLUMN_NAME or IDENTIFIER - identifiers are allowed for function parameters)
-        if (peek().getType() == TokenType.COLUMN_NAME || peek().getType() == TokenType.IDENTIFIER) {
-            advance(); // consume column name
+        ColumnName columnName;
+        if (peek().getType() == TokenType.COLUMN_NAME) {
+            Token colToken = advance();
+            String name = (String) colToken.getLiteral();
+            columnName = new ColumnName(name, colToken, colToken.getLine(), colToken.getColumn());
+        } else if (peek().getType() == TokenType.IDENTIFIER) {
+            Token idToken = advance();
+            String name = idToken.getOriginalString();
+            // For identifiers, we still create a ColumnName (used in function parameters)
+            columnName = new ColumnName(name, idToken, idToken.getLine(), idToken.getColumn());
         } else {
             throw new ParseException("Expected column name (in quotes) or identifier (function parameter) after 'new column'");
         }
@@ -692,26 +976,29 @@ public class Parser {
         // Parse AS keyword
         expectAndConsume(TokenType.AS, "Expected 'as' after column name");
         
-        // Parse expression (consume tokens until end of statement)
-        while (!isAtEnd() && peek().getType() != TokenType.NEWLINE && peek().getType() != TokenType.EOF) {
-            advance(); // consume expression tokens
-        }
+        // Parse expression (can be arithmetic or comparison)
+        Expression expr = parseComparison();
         
         // Parse optional newline
         if (peek().getType() == TokenType.NEWLINE) {
             advance(); // consume NEWLINE
         }
+        
+        return new NewColumnStatement(columnName, expr, line, col);
     }
     
-    private void parseFunctionCall() throws ParseException {
-        // Consume function name (IDENTIFIER)
-        advance();
+    private Statement parseFunctionCall() throws ParseException {
+        // Get function name (IDENTIFIER)
+        Token nameToken = advance();
+        String functionName = nameToken.getOriginalString();
+        int line = nameToken.getLine();
+        int col = nameToken.getColumn();
         
         // Consume opening parenthesis
         expectAndConsume(TokenType.LPAREN, "Expected '(' after function name");
         
         // Parse argument list
-        parseArgumentList();
+        List<Argument> arguments = parseArgumentList();
         
         // Consume closing parenthesis
         expectAndConsume(TokenType.RPAREN, "Expected ')' after argument list");
@@ -720,21 +1007,75 @@ public class Parser {
         if (peek().getType() == TokenType.NEWLINE) {
             advance(); // consume NEWLINE
         }
+        
+        // Function calls don't have a body block (statements is null per AST.md examples)
+        return new FunctionCall(functionName, arguments, null, line, col);
     }
     
-    private void parseArgumentList() throws ParseException {
+    private List<Argument> parseArgumentList() throws ParseException {
+        List<Argument> arguments = new ArrayList<>();
+        
         // If we immediately see a closing paren, there are no arguments
         if (peek().getType() == TokenType.RPAREN) {
-            return;
+            return arguments;
         }
         
-        // Parse arguments (for now, just consume tokens until we find a closing paren)
+        boolean firstArg = true;
         while (!isAtEnd() && peek().getType() != TokenType.RPAREN) {
-            if (peek().getType() == TokenType.COMMA) {
-                advance(); // consume COMMA
-            } else {
-                advance(); // consume argument token
+            if (!firstArg) {
+                expectAndConsume(TokenType.COMMA, "Expected ',' between arguments");
             }
+            
+            // Check if this is a named argument (name:value) or positional (value)
+            String argName = "";
+            Literal argValue;
+            
+            if (peek().getType() == TokenType.IDENTIFIER && peekNext().getType() == TokenType.COLON) {
+                // Named argument: name:value
+                Token nameToken = advance(); // consume identifier
+                argName = nameToken.getOriginalString();
+                advance(); // consume colon
+                argValue = parseArgumentValue();
+            } else {
+                // Positional argument: just value (name is empty)
+                argValue = parseArgumentValue();
+            }
+            
+            arguments.add(new Argument(argName, argValue, argValue.getLine(), argValue.getCol()));
+            firstArg = false;
+        }
+        
+        return arguments;
+    }
+    
+    private Literal parseArgumentValue() throws ParseException {
+        Token token = peek();
+        if (token == null) {
+            throw new ParseException("Expected argument value");
+        }
+        
+        if (token.getType() == TokenType.COLUMN_NAME) {
+            Token colToken = advance();
+            String name = (String) colToken.getLiteral();
+            return new ColumnLiteral(name, colToken.getLine(), colToken.getColumn());
+        } else if (token.getType() == TokenType.NUMBER_LITERAL) {
+            Token numberToken = advance();
+            Number numberValue = (Number) numberToken.getLiteral();
+            float floatValue = numberValue.floatValue();
+            return new NumberLiteral(floatValue, numberToken.getLine(), numberToken.getColumn());
+        } else if (token.getType() == TokenType.STRING_LITERAL) {
+            Token stringToken = advance();
+            String stringValue = (String) stringToken.getLiteral();
+            return new StringLiteral(stringValue, stringToken.getLine(), stringToken.getColumn());
+        } else if (token.getType() == TokenType.TRUE || token.getType() == TokenType.FALSE) {
+            Token booleanToken = advance();
+            boolean value = booleanToken.getType() == TokenType.TRUE;
+            return new BooleanLiteral(value, booleanToken.getLine(), booleanToken.getColumn());
+        } else if (token.getType() == TokenType.MISSING) {
+            Token missingToken = advance();
+            return new MissingLiteral(missingToken, token.getLine(), token.getColumn());
+        } else {
+            throw new ParseException("Unexpected token in argument: " + token.getType());
         }
     }
     
@@ -745,23 +1086,28 @@ public class Parser {
         return tokens.get(current + 1);
     }
     
-    private void parseSortStatement() throws ParseException {
+    private SortStatement parseSortStatement() throws ParseException {
         // Consume SORT
-        advance();
+        Token sortToken = advance();
+        int line = sortToken.getLine();
+        int col = sortToken.getColumn();
         
         // Expect BY keyword
         expectAndConsume(TokenType.BY, "Expected 'by' after 'sort'");
         
         // Parse sort specification list (comma-separated)
-        parseSortSpecList();
+        List<SortSpec> sortSpecs = parseSortSpecList();
         
         // Parse optional newline
         if (peek().getType() == TokenType.NEWLINE) {
             advance(); // consume NEWLINE
         }
+        
+        return new SortStatement(sortSpecs, line, col);
     }
     
-    private void parseSortSpecList() throws ParseException {
+    private List<SortSpec> parseSortSpecList() throws ParseException {
+        List<SortSpec> sortSpecs = new ArrayList<>();
         boolean firstSpec = true;
         
         while (true) {
@@ -774,22 +1120,34 @@ public class Parser {
             }
             
             // Parse column name
-            expectAndConsume(TokenType.COLUMN_NAME, "Expected column name in sort specification");
+            ColumnName column = parseColumnName();
+            Token colToken = column.getToken();
             
             // Parse optional sort direction (ascending or descending)
+            boolean ascending = true; // default is ascending
+            int specLine = colToken.getLine();
+            int specCol = colToken.getColumn();
+            
             if (peek().getType() == TokenType.COLON) {
                 advance(); // consume COLON
                 
                 // Expect ASCENDING or DESCENDING
                 if (peek().getType() == TokenType.ASCENDING) {
-                    advance(); // consume ASCENDING
+                    Token ascToken = advance(); // consume ASCENDING
+                    ascending = true;
+                    specCol = ascToken.getColumn();
                 } else if (peek().getType() == TokenType.DESCENDING) {
-                    advance(); // consume DESCENDING
+                    Token descToken = advance(); // consume DESCENDING
+                    ascending = false;
+                    specCol = descToken.getColumn();
                 } else {
                     throw new ParseException("Expected 'ascending' or 'descending' after ':'");
                 }
             }
-            // If no colon, default is ascending (implicit)
+            
+            // Create SortSpec
+            SortSpec sortSpec = new SortSpec(column, ascending, specLine, specCol);
+            sortSpecs.add(sortSpec);
             
             firstSpec = false;
             
@@ -804,37 +1162,51 @@ public class Parser {
                 break;
             }
         }
+        
+        return sortSpecs;
     }
     
-    private void parseRenameStatement() throws ParseException {
-        // Consume RENAME
-        advance();
+    private RenameStatement parseRenameStatement() throws ParseException {
+        // Capture RENAME token
+        Token renameToken = advance();
+        int line = renameToken.getLine();
+        int col = renameToken.getColumn();
         
         // Check if this is "rename all" or "rename all to ..."
         if (peek().getType() == TokenType.ALL) {
             advance(); // consume ALL
             
             // Check if there's a "to" keyword
+            List<ColumnName> newNames = null;
             if (peek().getType() == TokenType.TO) {
                 advance(); // consume TO
                 // Parse new column names
-                parseColumnList();
+                newNames = parseColumnNameList();
             }
+            
+            // Parse optional newline
+            if (peek().getType() == TokenType.NEWLINE) {
+                advance(); // consume NEWLINE
+            }
+            
             // If no "to", it's "rename all" without new names (snake_case conversion)
+            return new RenameStatement(true, null, newNames, line, col);
         } else {
             // Parse old column names
-            parseColumnList();
+            List<ColumnName> oldNames = parseColumnNameList();
             
             // Expect TO keyword
             expectAndConsume(TokenType.TO, "Expected 'to' after old column names in rename statement");
             
             // Parse new column names
-            parseColumnList();
-        }
-        
-        // Parse optional newline
-        if (peek().getType() == TokenType.NEWLINE) {
-            advance(); // consume NEWLINE
+            List<ColumnName> newNames = parseColumnNameList();
+            
+            // Parse optional newline
+            if (peek().getType() == TokenType.NEWLINE) {
+                advance(); // consume NEWLINE
+            }
+            
+            return new RenameStatement(false, oldNames, newNames, line, col);
         }
     }
     

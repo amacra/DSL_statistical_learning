@@ -2,7 +2,7 @@ package dsl.parser;
 
 import dsl.Token;
 
-public class MissingLiteral extends Expression {
+public class MissingLiteral extends Literal {
     private final Token token;
     
     public MissingLiteral(Token token, int line, int col) {
