@@ -13,3 +13,6 @@ target/
 
 # OS files
 .DS_Store
+
+# Test output files
+test-output/

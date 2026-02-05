@@ -1,0 +1,22 @@
+package dsl.parser;
+
+import dsl.Token;
+
+public class ColumnName extends Expression {
+    private final String name;
+    private final Token token;
+    
+    public ColumnName(String name, Token token, int line, int col) {
+        super(line, col);
+        this.name = name;
+        this.token = token;
+    }
+    
+    public String getName() {
+        return name;
+    }
+    
+    public Token getToken() {
+        return token;
+    }
+}

@@ -34,10 +34,8 @@ public enum TokenType {
     OF,
     
     // Keywords - Visualizations
-    SCATTER,
-    PLOT,
-    BAR,
-    CHART,
+    SCATTERPLOT,
+    BARCHART,
     HISTOGRAM,
     VS,
     
