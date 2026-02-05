@@ -15,3 +15,14 @@ To run unit tests including output file from ParserTest.java:
 ```bash 
 mvn test -Doutput.test.results=true 
 ```
+
+if you get some weird errors, try this instead 
+
+```bash
+mvn test "-Doutput.test.results=true" 
+```
+
+or 
+```bash
+mvn test -Doutput\.test\.results=true 
+```
