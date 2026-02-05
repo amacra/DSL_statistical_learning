@@ -35,7 +35,10 @@ public class Parser {
         // Parse statements
         while (!isAtEnd()) {
             if (peek().getType() == TokenType.LOAD) {
-                parseLoadStatement();
+                Statement stmt = parseLoadStatement();
+                if (stmt != null) {
+                    statements.add(stmt);
+                }
             } else if (peek().getType() == TokenType.OUTPUT) {
                 Statement stmt = parseOutputStatement();
                 if (stmt != null) {
@@ -54,7 +57,10 @@ public class Parser {
             } else if (peek().getType() == TokenType.OTHERWISE) {
                 parseOtherwiseStatement();
             } else if (peek().getType() == TokenType.USE) {
-                parseUseColumnsStatement();
+                Statement stmt = parseUseColumnsStatement();
+                if (stmt != null) {
+                    statements.add(stmt);
+                }
             } else if (peek().getType() == TokenType.KEEP) {
                 Statement stmt = parseKeepStatement();
                 if (stmt != null) {
@@ -101,17 +107,23 @@ public class Parser {
         return new SyntaxTree(statements, 1, 1);
     }
 
-    private void parseLoadStatement() throws ParseException {
+    private LoadStatement parseLoadStatement() throws ParseException {
         // Consume LOAD
-        advance();
+        Token loadToken = advance();
+        int loadLine = loadToken.getLine();
+        int loadCol = loadToken.getColumn();
         
         // Expect and consume STRING_LITERAL (file path)
-        expectAndConsume(TokenType.STRING_LITERAL, "Expected file path in quotes after 'load'");
+        Token pathToken = expectAndConsume(TokenType.STRING_LITERAL, "Expected file path in quotes after 'load'");
+        String pathValue = (String) pathToken.getLiteral();
+        StringLiteral path = new StringLiteral(pathValue, pathToken.getLine(), pathToken.getColumn());
         
         // Parse optional newline
         if (peek().getType() == TokenType.NEWLINE) {
             advance(); // consume NEWLINE
         }
+        
+        return new LoadStatement(path, loadLine, loadCol);
     }
     
     private OutputStatement parseOutputStatement() throws ParseException {
@@ -601,7 +613,10 @@ public class Parser {
                     statements.add(stmt);
                 }
             } else if (peek().getType() == TokenType.USE) {
-                parseUseColumnsStatement();
+                Statement stmt = parseUseColumnsStatement();
+                if (stmt != null) {
+                    statements.add(stmt);
+                }
             } else if (peek().getType() == TokenType.DROP) {
                 Statement stmt = parseDropStatement();
                 if (stmt != null) {
@@ -935,19 +950,21 @@ public class Parser {
         }
     }
     
-    private void parseUseColumnsStatement() throws ParseException {
-        advance(); // consume USE
+    private Statement parseUseColumnsStatement() throws ParseException {
+        Token useToken = advance(); // consume USE
         
         // Expect COLUMNS token
         expectAndConsume(TokenType.COLUMNS, "Expected 'columns' after 'use'");
         
         // Parse column list
-        parseColumnList();
+        List<ColumnName> columnNames = parseColumnNameList();
         
         // Parse optional newline
         if (peek().getType() == TokenType.NEWLINE) {
             advance(); // consume NEWLINE
         }
+        
+        return new UseColumnsStatement(columnNames, useToken.getLine(), useToken.getColumn());
     }
     
     private Statement parseNewColumnStatement() throws ParseException {
@@ -959,16 +976,16 @@ public class Parser {
         expectAndConsume(TokenType.COLUMN, "Expected 'column' after 'new'");
         
         // Parse column name (can be COLUMN_NAME or IDENTIFIER - identifiers are allowed for function parameters)
-        ColumnName columnName;
-        if (peek().getType() == TokenType.COLUMN_NAME) {
+        Expression columnName;
+        if (peek().getType() == TokenType.COLUMN_NAME) { // for regular column names
             Token colToken = advance();
             String name = (String) colToken.getLiteral();
             columnName = new ColumnName(name, colToken, colToken.getLine(), colToken.getColumn());
-        } else if (peek().getType() == TokenType.IDENTIFIER) {
+        } else if (peek().getType() == TokenType.IDENTIFIER) { // for function parameters
             Token idToken = advance();
             String name = idToken.getOriginalString();
-            // For identifiers, we still create a ColumnName (used in function parameters)
-            columnName = new ColumnName(name, idToken, idToken.getLine(), idToken.getColumn());
+            // For identifiers, create a ParameterReference (used in function parameters)
+            columnName = new ParameterReference(name, idToken, idToken.getLine(), idToken.getColumn());
         } else {
             throw new ParseException("Expected column name (in quotes) or identifier (function parameter) after 'new column'");
         }
