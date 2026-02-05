@@ -4011,12 +4011,167 @@ public class ParserTest {
     private static int testCounter = 0;
     
     /**
+     * Returns the DSL code for a given test name.
+     * DSL code is extracted from comments in the test methods.
+     * Returns null if no DSL code is found for the test.
+     */
+    private static String getDSLCodeForTest(String testName) {
+        // Map of test names to their DSL code
+        // DSL code is stored as multi-line strings extracted from comments above test methods
+        switch (testName) {
+            case "testIfWithElseIfButNoOtherwise":
+                return "if count rows >= 10000:\n" +
+                       "    output summary of 'Revenue'\n" +
+                       "else if count rows >= 5000:\n" +
+                       "    output summary of 'Revenue', 'Costs'";
+            case "testDropColumnsSingleColumn":
+                return "drop columns 'Costs'";
+            case "testUseColumnsTwoColumns":
+                return "use columns 'Region', 'Revenue'";
+            case "testUseColumnsThreeColumns":
+                return "use columns 'storeid', 'Revenue', 'Costs'";
+            case "testIfWithOtherwise":
+                return "if mean of 'Profit' < 100000:\n" +
+                       "    output scatter plot of 'Revenue' vs 'Costs' by 'Region'\n" +
+                       "otherwise:\n" +
+                       "    output bar chart of 'Profit' by 'Region'";
+            case "testIfWithElseIfAndOtherwise":
+                return "if count rows >= 10000:\n" +
+                       "    output summary of 'Revenue'\n" +
+                       "else if count rows >= 5000:\n" +
+                       "    output summary of 'Revenue', 'Costs'\n" +
+                       "otherwise:\n" +
+                       "    output summary of 'Revenue'";
+            case "testNestedIfStatements":
+                return "if mode of 'Region' = \"BC\":\n" +
+                       "    output summary of 'Revenue'\n" +
+                       "    drop rows where 'Region' = \"BC\"\n" +
+                       "    if mode of 'Region' = \"Alberta\":\n" +
+                       "        output summary of 'Revenue'";
+            case "testIfWithMultipleElseIfClauses":
+                return "if count rows >= 10000:\n" +
+                       "    output summary of 'Revenue'\n" +
+                       "else if count rows >= 5000:\n" +
+                       "    output summary of 'Revenue', 'Costs'\n" +
+                       "else if count rows >= 1000:\n" +
+                       "    output summary of 'Profit'\n" +
+                       "otherwise:\n" +
+                       "    output summary of 'Revenue'";
+            case "testKeepRowsWhereCategoryEqualsElectronics":
+                return "keep rows where 'Category' = \"Electronics\"";
+            case "testKeepRowsWhereForecastEqualsActual":
+                return "keep rows where 'Forecast' = 'Actual'";
+            case "testKeepRowsWhereRegionEqualsBCAndPriceLessThan20":
+                return "keep rows where 'Region' = \"BC\" and 'Price' < 20";
+            case "testDropRowsWhereComplexCondition":
+                return "drop rows where ('Region' = \"BC\" and 'Price' < 20) or 'Region' = \"Alberta\"";
+            case "testKeepRowsWhereProfitGreaterThanMeanOfProfit":
+                return "keep rows where 'Profit' > mean of 'Profit'";
+            case "testDropRowsWhereRegionEqualsMissing":
+                return "drop rows where 'Region' = missing";
+            case "testFunctionDefinitionWithDifferentIndentationSpaces":
+                return "define FilterByStatus(status:text, includeNA:boolean):\n" +
+                       "  if includeNA:\n" +
+                       "     keep rows where 'Status' = status or 'Status' = missing\n" +
+                       "  otherwise:\n" +
+                       "     keep rows where 'Status' = status";
+            case "testCategorizeByThreshold":
+                return "define CategorizeByThreshold(category:text, threshold:number):\n" +
+                       "    keep rows where 'Category' = category\n" +
+                       "    new column 'AboveThreshold' as 'Value' > threshold";
+            case "testPrepareRegionData":
+                return "define PrepareRegionData(region:text, minSales:number, removeOutliers:boolean):\n" +
+                       "    keep rows where 'Region' = region\n" +
+                       "    drop rows where 'Sales' < minSales\n" +
+                       "    if removeOutliers = true:\n" +
+                       "        drop rows where 'Sales' > 1000000\n" +
+                       "        new column 'SalesNormalized' as 'Sales' / 1000";
+            case "testCreateSalesReportDefinition":
+                return "define CreateSalesReport():\n" +
+                       "    CleanColumnAndScale('Revenue', 10)\n" +
+                       "    drop rows where 'Costs' = missing\n" +
+                       "    new column 'Profit' as 'Revenue' - 'Costs'\n" +
+                       "    new column 'Margin' as 'Profit' / 'Revenue'";
+            case "testFunctionDefinitionWithNestedIfOtherwise":
+                return "define FilterByStatus(status:text, includeNA:boolean):\n" +
+                       "    if includeNA:\n" +
+                       "        keep rows where 'Status' = status or 'Status' = missing\n" +
+                       "    otherwise:\n" +
+                       "        keep rows where 'Status' = status";
+            case "testCleanColumnAndScale":
+                return "define CleanColumnAndScale(col:column, factor:number):\n" +
+                       "    drop rows where col = missing\n" +
+                       "    new column col as col * 10";
+            case "testCreateSalesReportCall":
+                return "CreateSalesReport()";
+            case "testNewColumnProfitAsRevenueMinusCosts":
+                return "new column 'Profit' as 'Revenue' - 'Costs'";
+            case "testNewColumnRevenueAsRevenueTimesTen":
+                return "new column 'Revenue' as 'Revenue' * 10";
+            case "testNewColumnCorrectForecastAsForecastEqualsActual":
+                return "new column 'correct_forecast' as 'Forecast' = 'Actual'";
+            case "testRenameSingleColumn":
+                return "rename 'Revenue' to 'Sales'";
+            case "testRenameAll":
+                return "rename all";
+            case "testRenameAllToNewNames":
+                return "rename all to 'Province', 'Sales', 'Expenses'";
+            case "testRenameMultipleColumns":
+                return "rename 'Revenue', 'Costs' to 'Sales', 'Expenses'";
+            case "testSortByRevenue":
+                return "sort by 'Revenue'";
+            case "testSortByRegionAscendingRevenueDescending":
+                return "sort by 'Region' ascending, 'Revenue' descending";
+            case "testSortByRevenueDescending":
+                return "sort by 'Revenue' descending";
+            case "testOutputStringLiteralMeanRevenue":
+                return "output \"Mean Revenue\"";
+            case "testOutputCountRowsWhereCondition":
+                return "output count rows where 'Region' = \"BC\"";
+            case "testOutputModeOfColumn":
+                return "output mode of 'Region'";
+            case "testOutputSdOfColumn":
+                return "output sd of 'Revenue'";
+            case "testOutputCountRows":
+                return "output count rows";
+            case "testOutputCountColumns":
+                return "output count columns";
+            case "testOutputMedianOfColumn":
+                return "output median of 'Revenue'";
+            case "testOutputStringLiteralAverageNetProfit":
+                return "output \"Average Net Profit?\"";
+            case "testOutputMeanComparison":
+                return "output mean of 'Revenue' > mean of 'Costs'";
+            case "testOutputMeanOfColumn":
+                return "output mean of 'Revenue'";
+            case "testOutputSummaryOfMultipleColumns":
+                return "output summary of 'Revenue', 'Costs'";
+            case "testOutputSummaryNoColumns":
+                return "output summary";
+            case "testOutputBarChartOfColumnByColumn":
+                return "output bar chart of 'Revenue' by 'Region'";
+            case "testOutputBarChartOfColumn":
+                return "output bar chart of 'Region'";
+            case "testOutputScatterPlotOfColumnVsColumn":
+                return "output scatter plot of 'Revenue' vs 'Costs'";
+            case "testOutputScatterPlotOfColumnVsColumnByColumn":
+                return "output scatter plot of 'Revenue' vs 'Costs' by 'Region'";
+            default:
+                return null; // No DSL code found for this test
+        }
+    }
+    
+    /**
      * Writes the test name and serialized expected SyntaxTree to a timestamped file.
      * Creates the "test-output" directory if it doesn't exist.
      * All test outputs are accumulated into one file per test run.
      * Only writes if the system property "output.test.results" is set (e.g., via -Doutput.test.results=true).
+     * 
+     * @param testName The name of the test
+     * @param expected The expected SyntaxTree
+     * @param dslCode Optional DSL code string to include in the output (if null, will try to look it up)
      */
-    private static void writeExpectedToFile(String testName, SyntaxTree expected) {
+    private static void writeExpectedToFile(String testName, SyntaxTree expected, String dslCode) {
         // Check if file output is enabled via system property
         String outputEnabled = System.getProperty("output.test.results");
         if (outputEnabled == null || outputEnabled.isEmpty()) {
@@ -4053,6 +4208,19 @@ public class ParserTest {
             outputFileWriter.write("Test " + testCounter + ": " + testName + "\n");
             outputFileWriter.write("=".repeat(80) + "\n\n");
             
+            // Get DSL code if not provided (try to look it up)
+            String dslToWrite = dslCode;
+            if (dslToWrite == null) {
+                dslToWrite = getDSLCodeForTest(testName);
+            }
+            
+            // Write DSL code if available
+            if (dslToWrite != null && !dslToWrite.trim().isEmpty()) {
+                outputFileWriter.write("DSL Code:\n");
+                outputFileWriter.write(dslToWrite);
+                outputFileWriter.write("\n\n");
+            }
+            
             // Write serialized program
             String serialized = serializeProgram(expected);
             outputFileWriter.write(serialized);
@@ -4065,6 +4233,13 @@ public class ParserTest {
             System.err.println("Error writing to file: " + e.getMessage());
             e.printStackTrace();
         }
+    }
+    
+    /**
+     * Overloaded method for backward compatibility - automatically looks up DSL code.
+     */
+    private static void writeExpectedToFile(String testName, SyntaxTree expected) {
+        writeExpectedToFile(testName, expected, null);
     }
 
 }
