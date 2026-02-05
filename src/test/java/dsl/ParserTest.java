@@ -4014,8 +4014,15 @@ public class ParserTest {
      * Writes the test name and serialized expected SyntaxTree to a timestamped file.
      * Creates the "test-output" directory if it doesn't exist.
      * All test outputs are accumulated into one file per test run.
+     * Only writes if the system property "output.test.results" is set (e.g., via -Doutput.test.results=true).
      */
     private static void writeExpectedToFile(String testName, SyntaxTree expected) {
+        // Check if file output is enabled via system property
+        String outputEnabled = System.getProperty("output.test.results");
+        if (outputEnabled == null || outputEnabled.isEmpty()) {
+            return; // Skip file output if property is not set
+        }
+        
         try {
             // Initialize the file writer on first call
             if (outputFileWriter == null) {
