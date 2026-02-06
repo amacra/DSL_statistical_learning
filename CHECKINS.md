@@ -298,3 +298,40 @@ We will coordinate this to ensure error handling is communicated appropriately b
 
 - Frontend only has to reasonably display what is specified in our proposal. The DSL implementation is the most important aspect of the project. 
 
+# Check-in 4
+
+## Status of Implementation
+
+**Component-wise progress**
+- **Tokenizer:** in progress
+- **Parser:** implemented
+- **AST Validator:** defined; implementation structure planned and in progress
+- **Code Generator:** implementation structure planned and in progress
+- **Frontend**: in progress
+
+#### Which tests are passing, and which not?
+- All Parser tests are passing
+
+#### Which extra tests still need to be written/made?
+- Tokenizer needs testing
+- AST Validator needs testing
+- R Code Generator needs testing
+
+#### Plans for final user study
+- We will keep the same questions from the first study to check whether prior feedback has been addressed.
+- We will add one new question to test additional functionality.
+- We will recruit new participants (different from the first study).
+
+#### Planned timeline for the remaining days
+- We are on track with the planned schedule.
+- Everyone is implementing their parts and ensuring tests are written.
+- We have time scheduled for bug-fixing after the user study next week.
+
+#### Plans for integration/end-to-end testing
+- End-to-end tests still need to be written, and will be added soon.
+- User-based testing will be included as part of validation.
+- We will test for smooth error handling as well as expected results.
+
+## Notes from the TA
+- Ensure we have a concrete plan for end-to-end testing to demonstrate the DSL works as expected.
+- Reminder to update the user study with notes from the last one and update the timeline if it shifts and .
