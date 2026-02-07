@@ -2342,6 +2342,7 @@ public class ParserTest {
 
         @Test
         // if true:
+        //     output summary
         public void testIfBooleanLiteral() {
             List<Token> tokens = new ArrayList<>();
             tokens.add(new Token(TokenType.IF, "if", null, 1, 1));
