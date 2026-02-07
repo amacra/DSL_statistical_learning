@@ -5,7 +5,6 @@ import dsl.parser.Node;
 import dsl.parser.Statement;
 import dsl.parser.Expression;
 import dsl.parser.Block;
-import dsl.Token;
 
 public class SyntaxTree extends Node {
     private final List<Statement> statements;
@@ -27,7 +26,7 @@ public class SyntaxTree extends Node {
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();
-        sb.append("Program {\n");
+        sb.append("SyntaxTree {\n");
         sb.append("    statements: [\n");
         if (statements.isEmpty()) {
             sb.append("    ]\n");
