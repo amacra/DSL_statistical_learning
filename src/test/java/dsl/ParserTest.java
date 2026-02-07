@@ -130,6 +130,27 @@ public class ParserTest {
             assertTrue(exception.getMessage().contains("Missing comma between column names. Use a comma to separate multiple columns"),
                     "Expected error message about missing comma, but got: " + exception.getMessage());
         }
+        @Test
+        // new column 'Revenue' - 'Costs' as 'Profit'
+        public void testNewColumnWithExpressionBeforeAs() {
+            List<Token> tokens = new ArrayList<>();
+            tokens.add(new Token(TokenType.NEW, "new", null, 1, 1));
+            tokens.add(new Token(TokenType.COLUMN, "column", null, 1, 5));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'Revenue'", "Revenue", 1, 12));
+            tokens.add(new Token(TokenType.MINUS, "-", null, 1, 22));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'Costs'", "Costs", 1, 24));
+            tokens.add(new Token(TokenType.AS, "as", null, 1, 32));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'Profit'", "Profit", 1, 35));
+            tokens.add(new Token(TokenType.NEWLINE, "\n", null, 1, 43));
+            tokens.add(new Token(TokenType.EOF, "", null, 2, 1));
+
+            ParseException exception = assertThrows(ParseException.class, () -> {
+                new Parser(tokens).parse();
+            });
+            
+            assertTrue(exception.getMessage().contains("Expected 'as' after column name"),
+                    "Expected error message about missing 'as' after column name, but got: " + exception.getMessage());
+        }
 
         @Test
         // keep rows where 'Revenue' + 5
