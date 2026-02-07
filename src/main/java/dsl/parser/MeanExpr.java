@@ -13,6 +13,13 @@ public class MeanExpr extends Expression {
         this.ofToken = ofToken;
         this.column = column;
     }
+
+    public MeanExpr(ColumnName column, int line, int col) {
+        super(line, col);
+        this.meanToken = null;
+        this.ofToken = null;
+        this.column = column;
+    }
     
     public Token getMeanToken() {
         return meanToken;

@@ -9,6 +9,11 @@ public class MissingLiteral extends Literal {
         super(line, col);
         this.token = token;
     }
+
+    public MissingLiteral(int line, int col) {
+        super(line, col);
+        this.token = null;
+    }
     
     public Token getToken() {
         return token;

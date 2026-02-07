@@ -1,5 +1,6 @@
 package dsl.parser;
 
+//comparisonExpr must be ComparisonExpr, BooleanLiteral, or LogicalExpr where the subexpressions are also these 3 options.
 public class ElseIfClause extends Node {
     private final Expression comparisonExpr;
     private final Block then;

@@ -11,6 +11,12 @@ public class ColumnName extends Expression {
         this.name = name;
         this.token = token;
     }
+
+    public ColumnName(String name, int line, int col) {
+        super(line, col);
+        this.name = name;
+        this.token = null;
+    }
     
     public String getName() {
         return name;

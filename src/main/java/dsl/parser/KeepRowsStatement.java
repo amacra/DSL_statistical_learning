@@ -2,6 +2,7 @@ package dsl.parser;
 
 import dsl.Token;
 
+//condition must be ComparisonExpr, BooleanLiteral, or LogicalExpr where the subexpressions are also these 3 options.
 public class KeepRowsStatement extends Statement {
     private final Token keepToken;
     private final Token rowsToken;
@@ -14,6 +15,14 @@ public class KeepRowsStatement extends Statement {
         this.keepToken = keepToken;
         this.rowsToken = rowsToken;
         this.whereToken = whereToken;
+        this.condition = condition;
+    }
+
+    public KeepRowsStatement(Expression condition, int line, int col) {
+        super(line, col);
+        this.keepToken = null;
+        this.rowsToken = null;
+        this.whereToken = null;
         this.condition = condition;
     }
     
