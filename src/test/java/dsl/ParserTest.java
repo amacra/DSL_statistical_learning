@@ -212,6 +212,35 @@ public class ParserTest {
         }
 
         @Test
+        // drop rows where ('Revenue' * 2) or ('Revenue' < 30000)
+        public void testDropRowsWhereArithmeticExprInLogicalOr() {
+            List<Token> tokens = new ArrayList<>();
+            tokens.add(new Token(TokenType.DROP, "drop", null, 1, 1));
+            tokens.add(new Token(TokenType.ROWS, "rows", null, 1, 6));
+            tokens.add(new Token(TokenType.WHERE, "where", null, 1, 11));
+            tokens.add(new Token(TokenType.LPAREN, "(", null, 1, 17));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'Revenue'", "Revenue", 1, 18));
+            tokens.add(new Token(TokenType.MULTIPLY, "*", null, 1, 28));
+            tokens.add(new Token(TokenType.NUMBER_LITERAL, "2", 2, 1, 30));
+            tokens.add(new Token(TokenType.RPAREN, ")", null, 1, 31));
+            tokens.add(new Token(TokenType.OR, "or", null, 1, 33));
+            tokens.add(new Token(TokenType.LPAREN, "(", null, 1, 36));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'Revenue'", "Revenue", 1, 37));
+            tokens.add(new Token(TokenType.LESS_THAN, "<", null, 1, 47));
+            tokens.add(new Token(TokenType.NUMBER_LITERAL, "30000", 30000, 1, 49));
+            tokens.add(new Token(TokenType.RPAREN, ")", null, 1, 54));
+            tokens.add(new Token(TokenType.NEWLINE, "\n", null, 1, 55));
+            tokens.add(new Token(TokenType.EOF, "", null, 2, 1));
+
+            ParseException exception = assertThrows(ParseException.class, () -> {
+                new Parser(tokens).parse();
+            });
+            
+            assertTrue(exception.getMessage().contains("Expected a condition (comparison, logical expression, or boolean), but found: ArithmeticExpr"),
+                    "Expected error message about invalid condition type (ArithmeticExpr in logical expression), but got: " + exception.getMessage());
+        }
+
+        @Test
         // drop rows where missing
         public void testDropRowsWhereMissingLiteral() {
             List<Token> tokens = new ArrayList<>();

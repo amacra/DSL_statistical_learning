@@ -781,8 +781,12 @@ public class Parser {
     }
     
     private void validateConditionExpression(Expression expr) throws ParseException {
-        if (!(expr instanceof ComparisonExpr) &&
-            !(expr instanceof LogicalExpr) &&
+        if (expr instanceof LogicalExpr) {
+            // Recursively validate both operands of logical expressions
+            LogicalExpr logicalExpr = (LogicalExpr) expr;
+            validateConditionExpression(logicalExpr.getLeft());
+            validateConditionExpression(logicalExpr.getRight());
+        } else if (!(expr instanceof ComparisonExpr) &&
             !(expr instanceof BooleanLiteral) &&
             !(expr instanceof ParameterReference)) {
             throw new ParseException(
