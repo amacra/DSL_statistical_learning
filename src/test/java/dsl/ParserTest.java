@@ -130,6 +130,224 @@ public class ParserTest {
             assertTrue(exception.getMessage().contains("Missing comma between column names. Use a comma to separate multiple columns"),
                     "Expected error message about missing comma, but got: " + exception.getMessage());
         }
+
+        @Test
+        // keep rows where 'Revenue' + 5
+        public void testKeepRowsWhereArithmeticExpr() {
+            List<Token> tokens = new ArrayList<>();
+            tokens.add(new Token(TokenType.KEEP, "keep", null, 1, 1));
+            tokens.add(new Token(TokenType.ROWS, "rows", null, 1, 6));
+            tokens.add(new Token(TokenType.WHERE, "where", null, 1, 11));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'Revenue'", "Revenue", 1, 17));
+            tokens.add(new Token(TokenType.PLUS, "+", null, 1, 27));
+            tokens.add(new Token(TokenType.NUMBER_LITERAL, "5", 5, 1, 29));
+            tokens.add(new Token(TokenType.NEWLINE, "\n", null, 1, 30));
+            tokens.add(new Token(TokenType.EOF, "", null, 2, 1));
+
+            ParseException exception = assertThrows(ParseException.class, () -> {
+                new Parser(tokens).parse();
+            });
+            
+            assertTrue(exception.getMessage().contains("Expected a condition (comparison, logical expression, or boolean), but found: ArithmeticExpr"),
+                    "Expected error message about invalid condition type, but got: " + exception.getMessage());
+        }
+
+        @Test
+        // keep rows where 42
+        public void testKeepRowsWhereNumberLiteral() {
+            List<Token> tokens = new ArrayList<>();
+            tokens.add(new Token(TokenType.KEEP, "keep", null, 1, 1));
+            tokens.add(new Token(TokenType.ROWS, "rows", null, 1, 6));
+            tokens.add(new Token(TokenType.WHERE, "where", null, 1, 11));
+            tokens.add(new Token(TokenType.NUMBER_LITERAL, "42", 42, 1, 17));
+            tokens.add(new Token(TokenType.NEWLINE, "\n", null, 1, 19));
+            tokens.add(new Token(TokenType.EOF, "", null, 2, 1));
+
+            ParseException exception = assertThrows(ParseException.class, () -> {
+                new Parser(tokens).parse();
+            });
+            
+            assertTrue(exception.getMessage().contains("Expected a condition (comparison, logical expression, or boolean), but found: NumberLiteral"),
+                    "Expected error message about invalid condition type, but got: " + exception.getMessage());
+        }
+
+        @Test
+        // keep rows where "hello"
+        public void testKeepRowsWhereStringLiteral() {
+            List<Token> tokens = new ArrayList<>();
+            tokens.add(new Token(TokenType.KEEP, "keep", null, 1, 1));
+            tokens.add(new Token(TokenType.ROWS, "rows", null, 1, 6));
+            tokens.add(new Token(TokenType.WHERE, "where", null, 1, 11));
+            tokens.add(new Token(TokenType.STRING_LITERAL, "\"hello\"", "hello", 1, 17));
+            tokens.add(new Token(TokenType.NEWLINE, "\n", null, 1, 24));
+            tokens.add(new Token(TokenType.EOF, "", null, 2, 1));
+
+            ParseException exception = assertThrows(ParseException.class, () -> {
+                new Parser(tokens).parse();
+            });
+            
+            assertTrue(exception.getMessage().contains("Expected a condition (comparison, logical expression, or boolean), but found: StringLiteral"),
+                    "Expected error message about invalid condition type, but got: " + exception.getMessage());
+        }
+
+        @Test
+        // drop rows where 'Revenue' * 2
+        public void testDropRowsWhereArithmeticExpr() {
+            List<Token> tokens = new ArrayList<>();
+            tokens.add(new Token(TokenType.DROP, "drop", null, 1, 1));
+            tokens.add(new Token(TokenType.ROWS, "rows", null, 1, 6));
+            tokens.add(new Token(TokenType.WHERE, "where", null, 1, 11));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'Revenue'", "Revenue", 1, 17));
+            tokens.add(new Token(TokenType.MULTIPLY, "*", null, 1, 27));
+            tokens.add(new Token(TokenType.NUMBER_LITERAL, "2", 2, 1, 29));
+            tokens.add(new Token(TokenType.NEWLINE, "\n", null, 1, 30));
+            tokens.add(new Token(TokenType.EOF, "", null, 2, 1));
+
+            ParseException exception = assertThrows(ParseException.class, () -> {
+                new Parser(tokens).parse();
+            });
+            
+            assertTrue(exception.getMessage().contains("Expected a condition (comparison, logical expression, or boolean), but found: ArithmeticExpr"),
+                    "Expected error message about invalid condition type, but got: " + exception.getMessage());
+        }
+
+        @Test
+        // drop rows where ('Revenue' * 2) or ('Revenue' < 30000)
+        public void testDropRowsWhereArithmeticExprInLogicalOr() {
+            List<Token> tokens = new ArrayList<>();
+            tokens.add(new Token(TokenType.DROP, "drop", null, 1, 1));
+            tokens.add(new Token(TokenType.ROWS, "rows", null, 1, 6));
+            tokens.add(new Token(TokenType.WHERE, "where", null, 1, 11));
+            tokens.add(new Token(TokenType.LPAREN, "(", null, 1, 17));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'Revenue'", "Revenue", 1, 18));
+            tokens.add(new Token(TokenType.MULTIPLY, "*", null, 1, 28));
+            tokens.add(new Token(TokenType.NUMBER_LITERAL, "2", 2, 1, 30));
+            tokens.add(new Token(TokenType.RPAREN, ")", null, 1, 31));
+            tokens.add(new Token(TokenType.OR, "or", null, 1, 33));
+            tokens.add(new Token(TokenType.LPAREN, "(", null, 1, 36));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'Revenue'", "Revenue", 1, 37));
+            tokens.add(new Token(TokenType.LESS_THAN, "<", null, 1, 47));
+            tokens.add(new Token(TokenType.NUMBER_LITERAL, "30000", 30000, 1, 49));
+            tokens.add(new Token(TokenType.RPAREN, ")", null, 1, 54));
+            tokens.add(new Token(TokenType.NEWLINE, "\n", null, 1, 55));
+            tokens.add(new Token(TokenType.EOF, "", null, 2, 1));
+
+            ParseException exception = assertThrows(ParseException.class, () -> {
+                new Parser(tokens).parse();
+            });
+            
+            assertTrue(exception.getMessage().contains("Expected a condition (comparison, logical expression, or boolean), but found: ArithmeticExpr"),
+                    "Expected error message about invalid condition type (ArithmeticExpr in logical expression), but got: " + exception.getMessage());
+        }
+
+        @Test
+        // drop rows where missing
+        public void testDropRowsWhereMissingLiteral() {
+            List<Token> tokens = new ArrayList<>();
+            tokens.add(new Token(TokenType.DROP, "drop", null, 1, 1));
+            tokens.add(new Token(TokenType.ROWS, "rows", null, 1, 6));
+            tokens.add(new Token(TokenType.WHERE, "where", null, 1, 11));
+            tokens.add(new Token(TokenType.MISSING, "missing", null, 1, 17));
+            tokens.add(new Token(TokenType.NEWLINE, "\n", null, 1, 24));
+            tokens.add(new Token(TokenType.EOF, "", null, 2, 1));
+
+            ParseException exception = assertThrows(ParseException.class, () -> {
+                new Parser(tokens).parse();
+            });
+            
+            assertTrue(exception.getMessage().contains("Expected a condition (comparison, logical expression, or boolean), but found: MissingLiteral"),
+                    "Expected error message about invalid condition type, but got: " + exception.getMessage());
+        }
+
+        @Test
+        // if 'Revenue' + 5:
+        public void testIfArithmeticExpr() {
+            List<Token> tokens = new ArrayList<>();
+            tokens.add(new Token(TokenType.IF, "if", null, 1, 1));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'Revenue'", "Revenue", 1, 4));
+            tokens.add(new Token(TokenType.PLUS, "+", null, 1, 14));
+            tokens.add(new Token(TokenType.NUMBER_LITERAL, "5", 5, 1, 16));
+            tokens.add(new Token(TokenType.COLON, ":", null, 1, 17));
+            tokens.add(new Token(TokenType.NEWLINE, "\n", null, 1, 18));
+            tokens.add(new Token(TokenType.EOF, "", null, 2, 1));
+
+            ParseException exception = assertThrows(ParseException.class, () -> {
+                new Parser(tokens).parse();
+            });
+            
+            assertTrue(exception.getMessage().contains("Expected a condition (comparison, logical expression, or boolean), but found: ArithmeticExpr"),
+                    "Expected error message about invalid condition type, but got: " + exception.getMessage());
+        }
+
+        @Test
+        // if 42:
+        public void testIfNumberLiteral() {
+            List<Token> tokens = new ArrayList<>();
+            tokens.add(new Token(TokenType.IF, "if", null, 1, 1));
+            tokens.add(new Token(TokenType.NUMBER_LITERAL, "42", 42, 1, 4));
+            tokens.add(new Token(TokenType.COLON, ":", null, 1, 6));
+            tokens.add(new Token(TokenType.NEWLINE, "\n", null, 1, 7));
+            tokens.add(new Token(TokenType.EOF, "", null, 2, 1));
+
+            ParseException exception = assertThrows(ParseException.class, () -> {
+                new Parser(tokens).parse();
+            });
+            
+            assertTrue(exception.getMessage().contains("Expected a condition (comparison, logical expression, or boolean), but found: NumberLiteral"),
+                    "Expected error message about invalid condition type, but got: " + exception.getMessage());
+        }
+
+        @Test
+        // else if 'Revenue' - 3:
+        public void testElseIfArithmeticExpr() {
+            List<Token> tokens = new ArrayList<>();
+            tokens.add(new Token(TokenType.IF, "if", null, 1, 1));
+            tokens.add(new Token(TokenType.TRUE, "true", null, 1, 4));
+            tokens.add(new Token(TokenType.COLON, ":", null, 1, 8));
+            tokens.add(new Token(TokenType.NEWLINE, "\n", null, 1, 9));
+            tokens.add(new Token(TokenType.INDENT, "    ", null, 2, 1));
+            tokens.add(new Token(TokenType.OUTPUT, "output", null, 2, 5));
+            tokens.add(new Token(TokenType.SUMMARY, "summary", null, 2, 12));
+            tokens.add(new Token(TokenType.NEWLINE, "\n", null, 2, 19));
+            tokens.add(new Token(TokenType.DEDENT, "", null, 3, 1));
+            tokens.add(new Token(TokenType.ELSE, "else", null, 3, 1));
+            tokens.add(new Token(TokenType.IF, "if", null, 3, 6));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'Revenue'", "Revenue", 3, 9));
+            tokens.add(new Token(TokenType.MINUS, "-", null, 3, 19));
+            tokens.add(new Token(TokenType.NUMBER_LITERAL, "3", 3, 3, 21));
+            tokens.add(new Token(TokenType.COLON, ":", null, 3, 22));
+            tokens.add(new Token(TokenType.NEWLINE, "\n", null, 3, 23));
+            tokens.add(new Token(TokenType.EOF, "", null, 4, 1));
+
+            ParseException exception = assertThrows(ParseException.class, () -> {
+                new Parser(tokens).parse();
+            });
+            
+            assertTrue(exception.getMessage().contains("Expected a condition (comparison, logical expression, or boolean), but found: ArithmeticExpr"),
+                    "Expected error message about invalid condition type, but got: " + exception.getMessage());
+        }
+
+        @Test
+        // count rows where 'Revenue' / 2
+        public void testCountRowsWhereArithmeticExpr() {
+            List<Token> tokens = new ArrayList<>();
+            tokens.add(new Token(TokenType.OUTPUT, "output", null, 1, 1));
+            tokens.add(new Token(TokenType.COUNT, "count", null, 1, 8));
+            tokens.add(new Token(TokenType.ROWS, "rows", null, 1, 14));
+            tokens.add(new Token(TokenType.WHERE, "where", null, 1, 19));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'Revenue'", "Revenue", 1, 25));
+            tokens.add(new Token(TokenType.DIVIDE, "/", null, 1, 35));
+            tokens.add(new Token(TokenType.NUMBER_LITERAL, "2", 2, 1, 37));
+            tokens.add(new Token(TokenType.NEWLINE, "\n", null, 1, 38));
+            tokens.add(new Token(TokenType.EOF, "", null, 2, 1));
+
+            ParseException exception = assertThrows(ParseException.class, () -> {
+                new Parser(tokens).parse();
+            });
+            
+            assertTrue(exception.getMessage().contains("Expected a condition (comparison, logical expression, or boolean), but found: ArithmeticExpr"),
+                    "Expected error message about invalid condition type, but got: " + exception.getMessage());
+        }
     }
     /** End Code Generated by [Composer 1] on [2026-01-31] */
 
@@ -2103,6 +2321,99 @@ public class ParserTest {
             writeExpectedToFile("testIfWithElseIfButNoOtherwise", expected);
             assertProgramsEqual(expected, result);
         }
+
+        @Test
+        // if includeNA:
+        //     output summary
+        public void testIfParameterReference() {
+            List<Token> tokens = new ArrayList<>();
+            tokens.add(new Token(TokenType.IF, "if", null, 1, 1));
+            tokens.add(new Token(TokenType.IDENTIFIER, "includeNA", null, 1, 4));
+            tokens.add(new Token(TokenType.COLON, ":", null, 1, 13));
+            tokens.add(new Token(TokenType.NEWLINE, "\n", null, 1, 14));
+            tokens.add(new Token(TokenType.INDENT, "    ", null, 2, 1));
+            tokens.add(new Token(TokenType.OUTPUT, "output", null, 2, 5));
+            tokens.add(new Token(TokenType.SUMMARY, "summary", null, 2, 12));
+            tokens.add(new Token(TokenType.NEWLINE, "\n", null, 2, 19));
+            tokens.add(new Token(TokenType.DEDENT, "", null, 3, 1));
+            tokens.add(new Token(TokenType.EOF, "", null, 3, 1));
+
+            SyntaxTree result = assertDoesNotThrow(() -> {
+                return new Parser(tokens).parse();
+            }, "If statement with ParameterReference condition should parse successfully");
+            
+            assertNotNull(result, "Parser should return a SyntaxTree");
+            
+            // Build expected SyntaxTree structure
+            Token ifToken = new Token(TokenType.IF, "if", null, 1, 1);
+            
+            // Condition: ParameterReference "includeNA"
+            Token includeNAToken = new Token(TokenType.IDENTIFIER, "includeNA", null, 1, 4);
+            ParameterReference condition = new ParameterReference("includeNA", includeNAToken, 1, 4);
+            
+            // Then block: output summary
+            SummaryExpr summaryExpr = new SummaryExpr(new ArrayList<>(), 2, 12);
+            OutputStatement outputStmt = new OutputStatement(summaryExpr, 2, 5);
+            List<Statement> thenStatements = new ArrayList<>();
+            thenStatements.add(outputStmt);
+            Block thenBlock = new Block(thenStatements, 2, 1);
+            
+            // IfStatement with no else-if clauses and no otherwise
+            IfStatement ifStmt = new IfStatement(ifToken, condition, thenBlock, new ArrayList<>(), null, null, 1, 1);
+            List<Statement> statements = new ArrayList<>();
+            statements.add(ifStmt);
+            SyntaxTree expected = new SyntaxTree(statements, 1, 1);
+            
+            // Assert deep equality
+            writeExpectedToFile("testIfParameterReference", expected);
+            assertProgramsEqual(expected, result);
+        }
+
+        @Test
+        // if true:
+        //     output summary
+        public void testIfBooleanLiteral() {
+            List<Token> tokens = new ArrayList<>();
+            tokens.add(new Token(TokenType.IF, "if", null, 1, 1));
+            tokens.add(new Token(TokenType.TRUE, "true", null, 1, 4));
+            tokens.add(new Token(TokenType.COLON, ":", null, 1, 8));
+            tokens.add(new Token(TokenType.NEWLINE, "\n", null, 1, 9));
+            tokens.add(new Token(TokenType.INDENT, "    ", null, 2, 1));
+            tokens.add(new Token(TokenType.OUTPUT, "output", null, 2, 5));
+            tokens.add(new Token(TokenType.SUMMARY, "summary", null, 2, 12));
+            tokens.add(new Token(TokenType.NEWLINE, "\n", null, 2, 19));
+            tokens.add(new Token(TokenType.DEDENT, "", null, 3, 1));
+            tokens.add(new Token(TokenType.EOF, "", null, 3, 1));
+
+            SyntaxTree result = assertDoesNotThrow(() -> {
+                return new Parser(tokens).parse();
+            }, "If statement with BooleanLiteral condition should parse successfully");
+            
+            assertNotNull(result, "Parser should return a SyntaxTree");
+            
+            // Build expected SyntaxTree structure
+            Token ifToken = new Token(TokenType.IF, "if", null, 1, 1);
+            
+            // Condition: BooleanLiteral true
+            BooleanLiteral condition = new BooleanLiteral(true, 1, 4);
+            
+            // Then block: output summary
+            SummaryExpr summaryExpr = new SummaryExpr(new ArrayList<>(), 2, 12);
+            OutputStatement outputStmt = new OutputStatement(summaryExpr, 2, 5);
+            List<Statement> thenStatements = new ArrayList<>();
+            thenStatements.add(outputStmt);
+            Block thenBlock = new Block(thenStatements, 2, 1);
+            
+            // IfStatement with no else-if clauses and no otherwise
+            IfStatement ifStmt = new IfStatement(ifToken, condition, thenBlock, new ArrayList<>(), null, null, 1, 1);
+            List<Statement> statements = new ArrayList<>();
+            statements.add(ifStmt);
+            SyntaxTree expected = new SyntaxTree(statements, 1, 1);
+            
+            // Assert deep equality
+            writeExpectedToFile("testIfBooleanLiteral", expected);
+            assertProgramsEqual(expected, result);
+        }
     }
     /** End Code Generated by [Composer 1] on [2026-02-02] */
 
@@ -2566,6 +2877,108 @@ public class ParserTest {
             
             // Assert deep equality
             writeExpectedToFile("testDropRowsWhereRegionEqualsMissing", expected);
+            assertProgramsEqual(expected, result);
+        }
+
+        @Test
+        // keep rows where 'Revenue' > 100
+        public void testKeepRowsWhereRevenueGreaterThan100() {
+            List<Token> tokens = new ArrayList<>();
+            tokens.add(new Token(TokenType.KEEP, "keep", null, 1, 1));
+            tokens.add(new Token(TokenType.ROWS, "rows", null, 1, 6));
+            tokens.add(new Token(TokenType.WHERE, "where", null, 1, 11));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'Revenue'", "Revenue", 1, 17));
+            tokens.add(new Token(TokenType.GREATER_THAN, ">", null, 1, 27));
+            tokens.add(new Token(TokenType.NUMBER_LITERAL, "100", 100, 1, 29));
+            tokens.add(new Token(TokenType.NEWLINE, "\n", null, 1, 32));
+            tokens.add(new Token(TokenType.EOF, "", null, 2, 1));
+
+            SyntaxTree result = assertDoesNotThrow(() -> {
+                return new Parser(tokens).parse();
+            }, "Keep rows where Revenue greater than 100 should parse successfully");
+            
+            assertNotNull(result, "Parser should return a SyntaxTree");
+            
+            // Build expected SyntaxTree structure
+            Token keepToken = new Token(TokenType.KEEP, "keep", null, 1, 1);
+            Token rowsToken = new Token(TokenType.ROWS, "rows", null, 1, 6);
+            Token whereToken = new Token(TokenType.WHERE, "where", null, 1, 11);
+            
+            // Left side: ColumnName 'Revenue'
+            Token revenueColToken = new Token(TokenType.COLUMN_NAME, "'Revenue'", "Revenue", 1, 17);
+            ColumnName revenueCol = new ColumnName("Revenue", revenueColToken, 1, 17);
+            
+            // Right side: NumberLiteral 100
+            NumberLiteral hundredLiteral = new NumberLiteral(100.0f, 1, 29);
+            
+            // ComparisonExpr: 'Revenue' > 100
+            Token greaterThanToken = new Token(TokenType.GREATER_THAN, ">", null, 1, 27);
+            ComparisonExpr condition = new ComparisonExpr(revenueCol, greaterThanToken, hundredLiteral, 1, 17);
+            
+            KeepRowsStatement keepRowsStmt = new KeepRowsStatement(keepToken, rowsToken, whereToken, condition, 1, 1);
+            List<Statement> statements = new ArrayList<>();
+            statements.add(keepRowsStmt);
+            SyntaxTree expected = new SyntaxTree(statements, 1, 1);
+            
+            // Assert deep equality
+            writeExpectedToFile("testKeepRowsWhereRevenueGreaterThan100", expected);
+            assertProgramsEqual(expected, result);
+        }
+
+        @Test
+        // drop rows where 'A' > 1 and 'B' < 2
+        public void testDropRowsWhereAAndBLogicalExpr() {
+            List<Token> tokens = new ArrayList<>();
+            tokens.add(new Token(TokenType.DROP, "drop", null, 1, 1));
+            tokens.add(new Token(TokenType.ROWS, "rows", null, 1, 6));
+            tokens.add(new Token(TokenType.WHERE, "where", null, 1, 11));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'A'", "A", 1, 17));
+            tokens.add(new Token(TokenType.GREATER_THAN, ">", null, 1, 21));
+            tokens.add(new Token(TokenType.NUMBER_LITERAL, "1", 1, 1, 23));
+            tokens.add(new Token(TokenType.AND, "and", null, 1, 25));
+            tokens.add(new Token(TokenType.COLUMN_NAME, "'B'", "B", 1, 29));
+            tokens.add(new Token(TokenType.LESS_THAN, "<", null, 1, 33));
+            tokens.add(new Token(TokenType.NUMBER_LITERAL, "2", 2, 1, 35));
+            tokens.add(new Token(TokenType.NEWLINE, "\n", null, 1, 36));
+            tokens.add(new Token(TokenType.EOF, "", null, 2, 1));
+
+            SyntaxTree result = assertDoesNotThrow(() -> {
+                return new Parser(tokens).parse();
+            }, "Drop rows where A > 1 and B < 2 should parse successfully");
+            
+            assertNotNull(result, "Parser should return a SyntaxTree");
+            
+            // Build expected SyntaxTree structure
+            Token dropToken = new Token(TokenType.DROP, "drop", null, 1, 1);
+            Token rowsToken = new Token(TokenType.ROWS, "rows", null, 1, 6);
+            Token whereToken = new Token(TokenType.WHERE, "where", null, 1, 11);
+            
+            // Left side: ComparisonExpr with ColumnName "A" (1,17) GREATER_THAN NumberLiteral 1 (1,23)
+            Token aColToken = new Token(TokenType.COLUMN_NAME, "'A'", "A", 1, 17);
+            ColumnName aCol = new ColumnName("A", aColToken, 1, 17);
+            Token greaterThanToken = new Token(TokenType.GREATER_THAN, ">", null, 1, 21);
+            NumberLiteral oneLiteral = new NumberLiteral(1.0f, 1, 23);
+            ComparisonExpr aGreaterThan1 = new ComparisonExpr(aCol, greaterThanToken, oneLiteral, 1, 17);
+            
+            // Right side: ComparisonExpr with ColumnName "B" (1,29) LESS_THAN NumberLiteral 2 (1,35)
+            Token bColToken = new Token(TokenType.COLUMN_NAME, "'B'", "B", 1, 29);
+            ColumnName bCol = new ColumnName("B", bColToken, 1, 29);
+            Token lessThanToken = new Token(TokenType.LESS_THAN, "<", null, 1, 33);
+            NumberLiteral twoLiteral = new NumberLiteral(2.0f, 1, 35);
+            ComparisonExpr bLessThan2 = new ComparisonExpr(bCol, lessThanToken, twoLiteral, 1, 29);
+            
+            // Combine with LogicalExpr using AND operator (token at 1,25)
+            Token andToken = new Token(TokenType.AND, "and", null, 1, 25);
+            LogicalExpr logicalExpr = new LogicalExpr(aGreaterThan1, andToken, bLessThan2, 1, 17);
+            
+            // Create DropRowsStatement with this logical expression
+            DropRowsStatement dropRowsStmt = new DropRowsStatement(dropToken, rowsToken, whereToken, logicalExpr, 1, 1);
+            List<Statement> statements = new ArrayList<>();
+            statements.add(dropRowsStmt);
+            SyntaxTree expected = new SyntaxTree(statements, 1, 1);
+            
+            // Assert deep equality
+            writeExpectedToFile("testDropRowsWhereAAndBLogicalExpr", expected);
             assertProgramsEqual(expected, result);
         }
     }
