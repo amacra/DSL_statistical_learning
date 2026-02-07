@@ -721,7 +721,9 @@ public class Parser {
     
     private Expression parseCondition() throws ParseException {
         // Parse complex conditions using parseLogicalOr (which handles comparisons, logical operators, etc.)
-        return parseLogicalOr();
+        Expression expr = parseLogicalOr();
+        validateConditionExpression(expr);
+        return expr;
     }
     
     private void parseOtherwiseStatement() throws ParseException {
@@ -773,7 +775,20 @@ public class Parser {
     private Expression parseWhereCondition() throws ParseException {
         // Parse WHERE condition using recursive descent
         // Grammar: expression -> logicalOr
-        return parseLogicalOr();
+        Expression expr = parseLogicalOr();
+        validateConditionExpression(expr);
+        return expr;
+    }
+    
+    private void validateConditionExpression(Expression expr) throws ParseException {
+        if (!(expr instanceof ComparisonExpr) &&
+            !(expr instanceof LogicalExpr) &&
+            !(expr instanceof BooleanLiteral) &&
+            !(expr instanceof ParameterReference)) {
+            throw new ParseException(
+                "Expected a condition (comparison, logical expression, or boolean), but found: "
+                + expr.getClass().getSimpleName());
+        }
     }
     
     private Expression parseLogicalOr() throws ParseException {
