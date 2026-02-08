@@ -2,6 +2,7 @@ package dsl.parser;
 
 import dsl.Token;
 
+//condition must be ComparisonExpr, BooleanLiteral, or LogicalExpr where the subexpressions are also these 3 options.
 public class DropRowsStatement extends Statement {
     private final Token dropToken;
     private final Token rowsToken;
@@ -14,6 +15,14 @@ public class DropRowsStatement extends Statement {
         this.dropToken = dropToken;
         this.rowsToken = rowsToken;
         this.whereToken = whereToken;
+        this.condition = condition;
+    }
+
+    public DropRowsStatement(Expression condition, int line, int col) {
+        super(line, col);
+        this.dropToken = null;
+        this.rowsToken = null;
+        this.whereToken = null;
         this.condition = condition;
     }
     

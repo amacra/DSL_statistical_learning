@@ -1,8 +1,10 @@
 package dsl.parser;
 
-import java.util.List;
 import dsl.Token;
 
+import java.util.List;
+
+//condition must be ComparisonExpr, BooleanLiteral, or LogicalExpr where the subexpressions are also these 3 options.
 public class IfStatement extends Statement {
     private final Token ifToken;
     private final Expression condition;
@@ -20,6 +22,18 @@ public class IfStatement extends Statement {
         this.thenBlock = thenBlock;
         this.elseIfClauses = elseIfClauses;
         this.otherwiseToken = otherwiseToken;
+        this.otherwiseBlock = otherwiseBlock;
+    }
+
+    public IfStatement(Expression condition, Block thenBlock,
+                       List<ElseIfClause> elseIfClauses,
+                       Block otherwiseBlock, int line, int col) {
+        super(line, col);
+        this.ifToken = null;
+        this.condition = condition;
+        this.thenBlock = thenBlock;
+        this.elseIfClauses = elseIfClauses;
+        this.otherwiseToken = null;
         this.otherwiseBlock = otherwiseBlock;
     }
     

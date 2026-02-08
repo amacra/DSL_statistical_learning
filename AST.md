@@ -101,10 +101,11 @@ public class DropColumnsStatement extends Statement {
 ### KeepRowsStatement
 
 ```java
+//condition must be ComparisonExpr, BooleanLiteral, or LogicalExpr where the subexpressions are also these 3 options.
 public class KeepRowsStatement extends Statement {
-    ComparisonExpr condition;
+    Expression condition;
     
-    public KeepRowsStatement(ComparisonExpr condition, int line, int col) {
+    public KeepRowsStatement(Expression condition, int line, int col) {
         this.condition = condition;
         super(line, col);
     }
@@ -114,10 +115,11 @@ public class KeepRowsStatement extends Statement {
 
 ### DropRowsStatement
 ```java
+//condition must be ComparisonExpr, BooleanLiteral, or LogicalExpr where the subexpressions are also these 3 options.
 public class DropRowsStatement extends Statement {
-    ComparisonExpr condition;
+    Expression condition;
     
-    public DropRowsStatement(ComparisonExpr condition, int line, int col) {
+    public DropRowsStatement(Expression condition, int line, int col) {
         this.condition = condition;
         super(line, col);
     }
@@ -128,10 +130,10 @@ public class DropRowsStatement extends Statement {
 ### NewColumnStatement
 ```java
 public class NewColumnStatement extends Statement {
-    ColumnName name;
-    ArithmeticExpr expr;
+    Expression name;
+    Expression expr;
     
-    public NewColumnStatement(ColumnName name, ArithmeticExpr expr, int line, int col) {
+    public NewColumnStatement(Expression name, Expression expr, int line, int col) {
         this.name = name;
         this.expr = expr;
         super(line, col);
@@ -186,13 +188,14 @@ public class OutputStatement extends Statement {
 
 ### IfStatement
 ```java
+//condition must be ComparisonExpr, BooleanLiteral, or LogicalExpr where the subexpressions are also these 3 options.
 public class IfStatement extends Statement {
-    ComparisonExpr comparisonExpr;
+    Expressoin condition;
     Block then; 
     List<ElseIfClause> elifs; 
     Block otherwise;
     
-    public IfStatement(ComparisonExpr comparisonExpr, Block then, List<ElseIfClause> elifs, Block otherwise, int line, int col) {
+    public IfStatement(Expression condition, Block then, List<ElseIfClause> elifs, Block otherwise, int line, int col) {
         this.comparisonExpr = comparisonExpr;
         this.then = then;
         this.elifs = elifs;
@@ -205,11 +208,12 @@ public class IfStatement extends Statement {
 
 ### ElseIfClause
 ```java
+//condition must be ComparisonExpr, BooleanLiteral, or LogicalExpr where the subexpressions are also these 3 options.
 public class ElseIfClause extends Node {
-    ComparisonExpr comparisonExpr;
+    Expression condition;
     Block then;
     
-    public ElseIfClause(ComparisonExpr comparisonExpr, Block then, int line, int col) {
+    public ElseIfClause(Expression condition, Block then, int line, int col) {
         this.comparisonExpr = comparisonExpr;
         this.then = then;
         super(line, col);
@@ -235,12 +239,12 @@ public class Block extends Node {
 
 ```java
 public class FunctionDefinition extends Statement {
-    String name;
+    String stringName;
     List<Parameter> params;
     Block statements;
 
-    public FunctionDefinition(String name, List<Parameter> params, Block statements, int line, int col) {
-        this.name = name;
+    public FunctionDefinition(String stringName, List<Parameter> params, Block statements, int line, int col) {
+        this.stringName = stringName;
         this.params = params;
         this.statements = statements;
         super(line, col);
@@ -289,10 +293,10 @@ public abstract class Literal extends Expression {
 }
 ```
 
-### ColumnLiteral
+### ColumnName
 
 ```java
-public class ColumnLiteral extends Literal {
+public class ColumnName extends Literal {
     String name;
     public ColumnLiteral(String name, int line, int col) {
         this.name = name;
@@ -563,15 +567,30 @@ public class SortSpec extends Node {
 
 ```java
 public class Parameter extends Node {
-    String name;
-    ParamType type;
-    public Parameter(String name, ParamType type, int line, int col) {
-        this.name = name;
-        this.type = type;
+    String stringName;
+    ParamType paramType;
+    public Parameter(String stringName, ParamType paramType, int line, int col) {
+        this.stringName = stringName;
+        this.paramType = paramType;
         super(line, col);
     }
 
 }
+```
+
+### ParameterReference
+
+```java
+public class ParameterReference extends Expression {
+    String name;
+
+    public ParameterReference(String name, int line, int col) {
+        super(line, col);
+        this.name = name;
+    }
+}
+
+
 ```
 
 ### Argument
@@ -580,12 +599,52 @@ public class Parameter extends Node {
 public class Argument extends Node {
     String name;
     Literal value;
-    public Parameter(String name, Litearl value, int line, int col) {
+    public Argument(String name, Litearl value, int line, int col) {
         this.name = name;
         this.value = value;
         super(line, col);
     }
 
+}
+```
+
+### NumOperator
+```java
+public enum NumOperator {
+    PLUS,
+    MINUS,
+    MULTIPLY,
+    DIVIDE
+}
+```
+
+### CompOperator
+```java
+public enum CompOperator {
+    EQUALS,
+    NOT_EQUALS,
+    GREATER_THAN,
+    GREATER_EQUAL,
+    LESS_THAN,
+    LESS_EQUAL
+}
+```
+
+### LogicalOperator
+```java
+public enum LogicalOperator {
+    AND,
+    OR
+}
+```
+
+### ParamType
+```java
+public enum ParamType {
+    COLUMN,
+    NUMBER,
+    TEXT,
+    BOOLEAN
 }
 ```
 
@@ -811,10 +870,7 @@ Program (
                     1,
                     17
                 ),
-                Equals(
-                    1,
-                    28
-                ),
+                CompOperator.EQUALS,
                 StringLiteral(
                     "Electronics",
                     1,
@@ -873,10 +929,7 @@ Program (
                     1, 
                     17
                 ),
-                Equals(
-                    1, 
-                    26
-                ),
+                CompOperator.EQUALS,
                 MissingLiteral(
                     1, 
                     28
@@ -945,10 +998,7 @@ Program (
                     1, 
                     24
                 ),
-                Minus(
-                    1,
-                    34
-                ),
+                NumOperator.MINUS,
                 ColumnName(
                     "Costs",
                     1, 
@@ -1287,10 +1337,7 @@ Program (
                 1,
                 4
                 ),
-                LessThan(
-                    1, 
-                    21
-                ),
+                CompOperator.LESS_THAN,
                 NumberLiteral(
                     100000,
                     1, 
@@ -1396,7 +1443,7 @@ IfStatement(
         ElseIfClause(
             ComparisonExpr(
                 CountRowsExpr ( ... ),
-                GreaterThanEquals(3, 21),
+                CompOperator.GREATER_EQUAL,
                 NumberLiteral(5000, ... )
             ),
             block: Block ( ... )
@@ -1495,11 +1542,11 @@ Program(
             [
                 Parameter(
                     "col",
-                    ColumnType
+                    ParamType.COLUMN
                 ),
                 Parameter(
                     "factor",
-                    NumberType
+                    ParamType.NUMBER
                 )
             ],
             Block(
@@ -1511,7 +1558,7 @@ Program(
                                 2, 
                                 21
                             ),
-                            Equals(2, 25),
+                            CompOperator.EQUALS,
                             MissingLiteral(2, 27)
                         )
                     ),
@@ -1527,7 +1574,7 @@ Program(
                                 3, 
                                 23
                             ),
-                            MultiplyOp(3, 27),
+                            NumOperator.MULTIPLY,
                             ParameterReference( 
                                 "factor",
                                 3, 

@@ -1,11 +1,13 @@
 package dsl.parser;
 
-import java.util.List;
 import dsl.Token;
+
+import java.util.List;
 
 public class FunctionDefinition extends Statement {
     private final Token defineToken;
     private final Token name;
+    private final String stringName;
     private final Token leftParen;
     private final List<Parameter> parameters;
     private final Token rightParen;
@@ -18,10 +20,24 @@ public class FunctionDefinition extends Statement {
         super(line, col);
         this.defineToken = defineToken;
         this.name = name;
+        this.stringName = name.getOriginalString();
         this.leftParen = leftParen;
         this.parameters = parameters;
         this.rightParen = rightParen;
         this.colonToken = colonToken;
+        this.body = body;
+    }
+
+    public FunctionDefinition(String stringName,
+                              List<Parameter> parameters, Block body, int line, int col) {
+        super(line, col);
+        this.defineToken = null;
+        this.name = null;
+        this.stringName = stringName;
+        this.leftParen = null;
+        this.parameters = parameters;
+        this.rightParen = null;
+        this.colonToken = null;
         this.body = body;
     }
     
@@ -31,6 +47,10 @@ public class FunctionDefinition extends Statement {
     
     public Token getName() {
         return name;
+    }
+
+    public String getStringName() {
+        return stringName;
     }
     
     public Token getLeftParen() {
