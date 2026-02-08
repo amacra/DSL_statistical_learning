@@ -57,7 +57,7 @@ public class ValidatorTest {
     }
 
     @Test
-    void simpleASTBad() {
+    void meanTextColumn() {
         ColumnName cn = new ColumnName("Region", 1, 13);
         MeanExpr mean = new MeanExpr(cn, 1, 8);
         OutputStatement out = new OutputStatement(mean, 1, 1);
@@ -73,5 +73,46 @@ public class ValidatorTest {
         }
 
     }
+
+    @Test
+    void noSuchColumn() {
+        ColumnName cn = new ColumnName("Profits", 1, 14);
+        List<ColumnName> names = new ArrayList<>();
+        names.add(cn);
+        SummaryExpr summary = new SummaryExpr(names, 1, 8);
+        OutputStatement out = new OutputStatement(summary, 1, 1);
+        List<Statement> statements = new ArrayList<>();
+        statements.add(out);
+        Program p = new Program(statements, 0, 0);
+        Validator v = new Validator(p);
+        try {
+            ValidatedAST result = v.validate();
+            fail("Should have thrown error");
+        } catch (ValidateException error) {
+            assertEquals("Column name 'Profits' does not exist, line 1 col 14", error.getMessage());
+        }
+
+    }
+
+    @Test
+    void multiplyNonNumeric() {
+        ColumnName combined = new ColumnName("Combined", 1, 12);
+        ColumnName region = new ColumnName("Region", 1, 25);
+        ColumnName category = new ColumnName("Category", 1, 36);
+        ArithmeticExpr mult = new ArithmeticExpr(region, NumOperator.MULTIPLY, category, 1, 25);
+        NewColumnStatement ncs = new NewColumnStatement(combined, mult, 1, 1);
+        List<Statement> statements = new ArrayList<>();
+        statements.add(ncs);
+        Program p = new Program(statements, 0, 0);
+        Validator v = new Validator(p);
+        try {
+            ValidatedAST result = v.validate();
+            fail("Should have thrown error");
+        } catch (ValidateException error) {
+            assertEquals("Multiplying requires 2 numeric columns, found 'Region' on line 1 col 25", error.getMessage());
+        }
+
+    }
+
 
 }

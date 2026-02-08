@@ -130,10 +130,10 @@ public class DropRowsStatement extends Statement {
 ### NewColumnStatement
 ```java
 public class NewColumnStatement extends Statement {
-    ColumnName name;
-    ArithmeticExpr expr;
+    Expression name;
+    Expression expr;
     
-    public NewColumnStatement(ColumnName name, ArithmeticExpr expr, int line, int col) {
+    public NewColumnStatement(Expression name, Expression expr, int line, int col) {
         this.name = name;
         this.expr = expr;
         super(line, col);
@@ -567,11 +567,11 @@ public class SortSpec extends Node {
 
 ```java
 public class Parameter extends Node {
-    String name;
-    ParamType type;
-    public Parameter(String name, ParamType type, int line, int col) {
-        this.name = name;
-        this.type = type;
+    String stringName;
+    ParamType paramType;
+    public Parameter(String stringName, ParamType paramType, int line, int col) {
+        this.stringName = stringName;
+        this.paramType = paramType;
         super(line, col);
     }
 
@@ -599,7 +599,7 @@ public class ParameterReference extends Expression {
 public class Argument extends Node {
     String name;
     Literal value;
-    public Parameter(String name, Litearl value, int line, int col) {
+    public Argument(String name, Litearl value, int line, int col) {
         this.name = name;
         this.value = value;
         super(line, col);
@@ -1542,11 +1542,11 @@ Program(
             [
                 Parameter(
                     "col",
-                    ColumnType
+                    ParamType.COLUMN
                 ),
                 Parameter(
                     "factor",
-                    NumberType
+                    ParamType.NUMBER
                 )
             ],
             Block(
