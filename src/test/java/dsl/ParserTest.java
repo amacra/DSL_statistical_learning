@@ -1312,6 +1312,113 @@ public class ParserTest {
             assertProgramsEqual(expected, result);
             /** End Code Updated by [Composer 1] on [2026-02-03] */
         }
+
+        @Test
+        // Test valid parameter types: column, number, text, boolean
+        public void testValidParameterTypes() {
+            // Test with column type
+            List<Token> tokens1 = new ArrayList<>();
+            tokens1.add(new Token(TokenType.DEFINE, "define", null, 1, 1));
+            tokens1.add(new Token(TokenType.IDENTIFIER, "TestFunc", null, 1, 8));
+            tokens1.add(new Token(TokenType.LPAREN, "(", null, 1, 16));
+            tokens1.add(new Token(TokenType.IDENTIFIER, "col", null, 1, 17));
+            tokens1.add(new Token(TokenType.COLON, ":", null, 1, 20));
+            tokens1.add(new Token(TokenType.IDENTIFIER, "column", null, 1, 21));
+            tokens1.add(new Token(TokenType.RPAREN, ")", null, 1, 27));
+            tokens1.add(new Token(TokenType.COLON, ":", null, 1, 28));
+            tokens1.add(new Token(TokenType.NEWLINE, "\n", null, 1, 29));
+            tokens1.add(new Token(TokenType.INDENT, "    ", null, 2, 1));
+            tokens1.add(new Token(TokenType.DEDENT, "", null, 2, 1));
+            tokens1.add(new Token(TokenType.EOF, "", null, 2, 1));
+            
+            assertDoesNotThrow(() -> {
+                new Parser(tokens1).parse();
+            }, "Function with 'column' parameter type should parse successfully");
+
+            // Test with number type
+            List<Token> tokens2 = new ArrayList<>();
+            tokens2.add(new Token(TokenType.DEFINE, "define", null, 1, 1));
+            tokens2.add(new Token(TokenType.IDENTIFIER, "TestFunc", null, 1, 8));
+            tokens2.add(new Token(TokenType.LPAREN, "(", null, 1, 16));
+            tokens2.add(new Token(TokenType.IDENTIFIER, "num", null, 1, 17));
+            tokens2.add(new Token(TokenType.COLON, ":", null, 1, 20));
+            tokens2.add(new Token(TokenType.IDENTIFIER, "number", null, 1, 21));
+            tokens2.add(new Token(TokenType.RPAREN, ")", null, 1, 27));
+            tokens2.add(new Token(TokenType.COLON, ":", null, 1, 28));
+            tokens2.add(new Token(TokenType.NEWLINE, "\n", null, 1, 29));
+            tokens2.add(new Token(TokenType.INDENT, "    ", null, 2, 1));
+            tokens2.add(new Token(TokenType.DEDENT, "", null, 2, 1));
+            tokens2.add(new Token(TokenType.EOF, "", null, 2, 1));
+            
+            assertDoesNotThrow(() -> {
+                new Parser(tokens2).parse();
+            }, "Function with 'number' parameter type should parse successfully");
+
+            // Test with text type
+            List<Token> tokens3 = new ArrayList<>();
+            tokens3.add(new Token(TokenType.DEFINE, "define", null, 1, 1));
+            tokens3.add(new Token(TokenType.IDENTIFIER, "TestFunc", null, 1, 8));
+            tokens3.add(new Token(TokenType.LPAREN, "(", null, 1, 16));
+            tokens3.add(new Token(TokenType.IDENTIFIER, "str", null, 1, 17));
+            tokens3.add(new Token(TokenType.COLON, ":", null, 1, 20));
+            tokens3.add(new Token(TokenType.IDENTIFIER, "text", null, 1, 21));
+            tokens3.add(new Token(TokenType.RPAREN, ")", null, 1, 25));
+            tokens3.add(new Token(TokenType.COLON, ":", null, 1, 26));
+            tokens3.add(new Token(TokenType.NEWLINE, "\n", null, 1, 27));
+            tokens3.add(new Token(TokenType.INDENT, "    ", null, 2, 1));
+            tokens3.add(new Token(TokenType.DEDENT, "", null, 2, 1));
+            tokens3.add(new Token(TokenType.EOF, "", null, 2, 1));
+            
+            assertDoesNotThrow(() -> {
+                new Parser(tokens3).parse();
+            }, "Function with 'text' parameter type should parse successfully");
+
+            // Test with boolean type
+            List<Token> tokens4 = new ArrayList<>();
+            tokens4.add(new Token(TokenType.DEFINE, "define", null, 1, 1));
+            tokens4.add(new Token(TokenType.IDENTIFIER, "TestFunc", null, 1, 8));
+            tokens4.add(new Token(TokenType.LPAREN, "(", null, 1, 16));
+            tokens4.add(new Token(TokenType.IDENTIFIER, "flag", null, 1, 17));
+            tokens4.add(new Token(TokenType.COLON, ":", null, 1, 21));
+            tokens4.add(new Token(TokenType.IDENTIFIER, "boolean", null, 1, 22));
+            tokens4.add(new Token(TokenType.RPAREN, ")", null, 1, 29));
+            tokens4.add(new Token(TokenType.COLON, ":", null, 1, 30));
+            tokens4.add(new Token(TokenType.NEWLINE, "\n", null, 1, 31));
+            tokens4.add(new Token(TokenType.INDENT, "    ", null, 2, 1));
+            tokens4.add(new Token(TokenType.DEDENT, "", null, 2, 1));
+            tokens4.add(new Token(TokenType.EOF, "", null, 2, 1));
+            
+            assertDoesNotThrow(() -> {
+                new Parser(tokens4).parse();
+            }, "Function with 'boolean' parameter type should parse successfully");
+        }
+
+        @Test
+        // Test invalid parameter type
+        public void testInvalidParameterType() {
+            List<Token> tokens = new ArrayList<>();
+            tokens.add(new Token(TokenType.DEFINE, "define", null, 1, 1));
+            tokens.add(new Token(TokenType.IDENTIFIER, "TestFunc", null, 1, 8));
+            tokens.add(new Token(TokenType.LPAREN, "(", null, 1, 16));
+            tokens.add(new Token(TokenType.IDENTIFIER, "param", null, 1, 17));
+            tokens.add(new Token(TokenType.COLON, ":", null, 1, 22));
+            tokens.add(new Token(TokenType.IDENTIFIER, "banana", null, 1, 23));
+            tokens.add(new Token(TokenType.RPAREN, ")", null, 1, 29));
+            tokens.add(new Token(TokenType.COLON, ":", null, 1, 30));
+            tokens.add(new Token(TokenType.NEWLINE, "\n", null, 1, 31));
+            tokens.add(new Token(TokenType.INDENT, "    ", null, 2, 1));
+            tokens.add(new Token(TokenType.DEDENT, "", null, 2, 1));
+            tokens.add(new Token(TokenType.EOF, "", null, 2, 1));
+
+            ParseException exception = assertThrows(ParseException.class, () -> {
+                new Parser(tokens).parse();
+            });
+            
+            assertTrue(exception.getMessage().contains("Invalid parameter type 'banana'"),
+                    "Expected error message about invalid parameter type 'banana', but got: " + exception.getMessage());
+            assertTrue(exception.getMessage().contains("Expected one of: column, number, text, boolean"),
+                    "Expected error message to list valid types, but got: " + exception.getMessage());
+        }
     }
     /** End Code Generated by [Composer 1] on [2026-02-02] */
 

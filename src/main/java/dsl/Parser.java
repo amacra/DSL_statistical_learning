@@ -554,6 +554,13 @@ public class Parser {
             Token colonToken = expectAndConsume(TokenType.COLON, "Expected ':' after parameter name");
             Token typeToken = expectAndConsume(TokenType.IDENTIFIER, "Expected parameter type");
             
+            // Validate parameter type
+            String typeString = typeToken.getOriginalString();
+            if (!typeString.equals("column") && !typeString.equals("number") && 
+                !typeString.equals("text") && !typeString.equals("boolean")) {
+                throw new ParseException("Invalid parameter type '" + typeString + "'. Expected one of: column, number, text, boolean");
+            }
+            
             parameters.add(new Parameter(nameToken, colonToken, typeToken, nameToken.getLine(), nameToken.getColumn()));
             
             firstParam = false;
