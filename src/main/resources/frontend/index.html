@@ -1,20 +1,26 @@
 <!DOCTYPE html>
+
 <html lang="en">
     <head>
         <title>DSL Frontend Testing!</title>
     </head>
     
     <body>
-        <h1>It works! 🎉</h1>
+        <h1>Parsing Test</h1>
 
         <div>
+            <input type="file" id="csvFile" accept=".csv" />
+            <button onclick=uploadCSV()>Upload CSV</button>
+            <pre id="uploadStatus"></pre>
+            <br>
             <textarea id="dsl_input" rows="20" cols="50" placeholder="Type your DSL here..."></textarea>
             <br>
-            <button id="dsl_parse">Parse</button>
+            <button id="parse_button" onclick=parseDSL()>Parse</button>
             <pre id="result"></pre>
         </div>
 
         <script src="/script.js"></script>
+
     </body>
 
 </html>
