@@ -4,16 +4,16 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 
 public class RootHandler implements HttpHandler {
 
     @Override
     public void handle(HttpExchange exchange) throws IOException {
+
+        // System.out.println("RootHandler got: " + exchange.getRequestURI().getPath());
 
         InputStream is = getClass().getResourceAsStream("/frontend/index.html");
         if (is == null) throw new RuntimeException("Missing /frontend/index.html");

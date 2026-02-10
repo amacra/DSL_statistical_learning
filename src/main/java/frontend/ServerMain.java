@@ -12,7 +12,10 @@ public class ServerMain {
 
         HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
 
+        server.createContext("/script.js", new StaticFileHandler("/frontend/script.js", "application/javascript"));
         server.createContext("/", new RootHandler());
+        server.createContext("/parse", new ParseHandler());
+        server.createContext("/uploadText", new UploadTextHandler());
 
         server.setExecutor(null);
         server.start();

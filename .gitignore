@@ -16,3 +16,6 @@ target/
 
 # Test output files
 test-output/
+
+# User-uploaded CSV files
+uploads/
