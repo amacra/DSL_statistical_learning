@@ -65,7 +65,7 @@ public class IfStatement extends Statement {
 
     @Override
     public void validate(Map<String, String> data) throws ValidateException {
-        if (!((condition instanceof ComparisonExpr) || (condition instanceof LogicalExpr) || (condition instanceof BooleanLiteral))) {
+        if (!((condition instanceof ComparisonExpr) || (condition instanceof LogicalExpr) || (condition instanceof BooleanLiteral) || (condition instanceof ParameterReference))) {
             throw new ValidateException("Invalid If condition, line " + condition.getLine() + " col " + condition.getCol());
         }
         condition.validate(data);

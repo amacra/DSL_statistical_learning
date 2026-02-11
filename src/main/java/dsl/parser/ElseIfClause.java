@@ -24,7 +24,7 @@ public class ElseIfClause extends Node {
     }
 
     public void validate(Map<String, String> data) throws ValidateException {
-        if (!((comparisonExpr instanceof ComparisonExpr) || (comparisonExpr instanceof LogicalExpr) || (comparisonExpr instanceof BooleanLiteral))) {
+        if (!((comparisonExpr instanceof ComparisonExpr) || (comparisonExpr instanceof LogicalExpr) || (comparisonExpr instanceof BooleanLiteral) ||(comparisonExpr instanceof ParameterReference))) {
             throw new ValidateException("Invalid If condition, line " + comparisonExpr.getLine() + " col " + comparisonExpr.getCol());
         }
         comparisonExpr.validate(data);

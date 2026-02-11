@@ -122,7 +122,7 @@ public class ComparisonExpr extends Operation {
                 }
             }
 
-        } else if (!(((this.getLeft() instanceof NumberLiteral) && (this.getRight() instanceof NumberLiteral)) || ((this.getLeft() instanceof StringLiteral) && (this.getRight() instanceof StringLiteral)) || ((this.getLeft() instanceof BooleanLiteral) && (this.getRight() instanceof BooleanLiteral)) || (this.getRight() instanceof PlaceholderExpression))) {
+        } else if (!(((this.getLeft() instanceof NumberLiteral) && (this.getRight() instanceof NumberLiteral)) || ((this.getLeft() instanceof StringLiteral) && (this.getRight() instanceof StringLiteral)) || ((this.getLeft() instanceof BooleanLiteral) && (this.getRight() instanceof BooleanLiteral)) || (this.getRight() instanceof PlaceholderExpression) || (this.getLeft() instanceof ParameterReference) || (this.getRight() instanceof ParameterReference))) {
             throw new ValidateException("Incompatible types in comparison expression, line " + this.getLine() + " col " + this.getCol());
         } else if ((this.getLeft() instanceof StringLiteral) && (this.getRight() instanceof StringLiteral)) {
             if (!((op == CompOperator.EQUALS) || (op == CompOperator.NOT_EQUALS))) {
