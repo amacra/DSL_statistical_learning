@@ -1,8 +1,10 @@
 package dsl.parser;
 
 import dsl.Token;
+import dsl.ValidateException;
 
 import java.util.List;
+import java.util.Map;
 
 public class FunctionDefinition extends Statement {
     private final Token defineToken;
@@ -71,5 +73,11 @@ public class FunctionDefinition extends Statement {
     
     public Block getBody() {
         return body;
+    }
+
+    @Override
+    public void validate(Map<String, String> data) throws ValidateException {
+        body.validate(data);
+
     }
 }

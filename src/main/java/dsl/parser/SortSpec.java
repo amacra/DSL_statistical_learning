@@ -1,5 +1,9 @@
 package dsl.parser;
 
+import dsl.ValidateException;
+
+import java.util.Map;
+
 public class SortSpec extends Node {
     private final ColumnName column;
     private final boolean ascending;
@@ -16,5 +20,10 @@ public class SortSpec extends Node {
     
     public boolean isAscending() {
         return ascending;
+    }
+
+    public void validate(Map<String, String> data) throws ValidateException {
+        column.validate(data);
+
     }
 }

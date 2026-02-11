@@ -1,6 +1,9 @@
 package dsl.parser;
 
+import dsl.ValidateException;
+
 import java.util.List;
+import java.util.Map;
 
 public class Block extends Node {
     private final List<Statement> statements;
@@ -12,5 +15,11 @@ public class Block extends Node {
     
     public List<Statement> getStatements() {
         return statements;
+    }
+
+    public void validate(Map<String, String> data) throws ValidateException {
+        for (Statement s : statements) {
+            s.validate(data);
+        }
     }
 }

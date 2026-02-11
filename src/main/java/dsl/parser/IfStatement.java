@@ -1,8 +1,10 @@
 package dsl.parser;
 
 import dsl.Token;
+import dsl.ValidateException;
 
 import java.util.List;
+import java.util.Map;
 
 //condition must be ComparisonExpr, BooleanLiteral, or LogicalExpr where the subexpressions are also these 3 options.
 public class IfStatement extends Statement {
@@ -59,5 +61,19 @@ public class IfStatement extends Statement {
     
     public Block getOtherwiseBlock() {
         return otherwiseBlock;
+    }
+
+    @Override
+    public void validate(Map<String, String> data) throws ValidateException {
+        if (!((condition instanceof ComparisonExpr) || (condition instanceof LogicalExpr) || (condition instanceof BooleanLiteral))) {
+            throw new ValidateException("Invalid If condition, line " + condition.getLine() + " col " + condition.getCol());
+        }
+        condition.validate(data);
+        thenBlock.validate(data);
+        for (ElseIfClause e : elseIfClauses) {
+            e.validate(data);
+        }
+        otherwiseBlock.validate(data);
+
     }
 }
