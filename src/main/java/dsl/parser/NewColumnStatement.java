@@ -32,4 +32,32 @@ public class NewColumnStatement extends Statement {
         }
 
     }
+
+    public Map<String, String> addCol(Map<String, String> data) {
+        if (name instanceof ColumnName) {
+            if ((expr instanceof ArithmeticExpr) || (expr instanceof NumberLiteral)) {
+                data.put(((ColumnName) name).getName(), "Num");
+            } else if (expr instanceof ComparisonExpr) {
+                if ((((ComparisonExpr) expr).getOp() == CompOperator.LESS_THAN) || (((ComparisonExpr) expr).getOp() == CompOperator.LESS_EQUAL) || (((ComparisonExpr) expr).getOp() == CompOperator.GREATER_THAN) || (((ComparisonExpr) expr).getOp() == CompOperator.GREATER_EQUAL)) {
+                    data.put(((ColumnName) name).getName(), "Num");
+                } else {
+                    if ((((ComparisonExpr) expr).getLeft() instanceof NumberLiteral) || (((ComparisonExpr) expr).getRight() instanceof NumberLiteral) || (((ComparisonExpr) expr).getLeft() instanceof MeanExpr) || (((ComparisonExpr) expr).getRight() instanceof MeanExpr) || (((ComparisonExpr) expr).getLeft() instanceof MedianExpr) || (((ComparisonExpr) expr).getRight() instanceof MedianExpr) || (((ComparisonExpr) expr).getLeft() instanceof SdExpr) || (((ComparisonExpr) expr).getRight() instanceof SdExpr)) {
+                        data.put(((ColumnName) name).getName(), "Num");
+                    } else if ((((ComparisonExpr) expr).getLeft() instanceof StringLiteral) || (((ComparisonExpr) expr).getRight() instanceof StringLiteral)) {
+                        data.put(((ColumnName) name).getName(), "Text");
+                    } else {
+                        if ((((ComparisonExpr) expr).getLeft() instanceof ColumnName)) {
+                            data.put(((ColumnName) name).getName(), data.get(((ColumnName) ((ComparisonExpr) expr).getLeft()).getName()));
+                        } else {
+                            data.put(((ColumnName) name).getName(), data.get(((ColumnName) ((ComparisonExpr) expr).getRight()).getName()));
+                        }
+                    }
+                }
+
+            } else {
+                data.put(((ColumnName) name).getName(), "Text");
+            }
+        }
+        return data;
+    }
 }

@@ -28,7 +28,10 @@ public class ElseIfClause extends Node {
             throw new ValidateException("Invalid If condition, line " + comparisonExpr.getLine() + " col " + comparisonExpr.getCol());
         }
         comparisonExpr.validate(data);
-        then.validate(data);
+        if (then != null) {
+            then.validate(data);
+        }
+
 
     }
 }

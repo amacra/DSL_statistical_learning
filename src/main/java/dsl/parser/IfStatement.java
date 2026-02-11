@@ -69,11 +69,17 @@ public class IfStatement extends Statement {
             throw new ValidateException("Invalid If condition, line " + condition.getLine() + " col " + condition.getCol());
         }
         condition.validate(data);
-        thenBlock.validate(data);
+        if (thenBlock != null) {
+            thenBlock.validate(data);
+        }
+
         for (ElseIfClause e : elseIfClauses) {
             e.validate(data);
         }
-        otherwiseBlock.validate(data);
+        if (otherwiseBlock != null) {
+            otherwiseBlock.validate(data);
+        }
+
 
     }
 }

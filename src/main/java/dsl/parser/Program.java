@@ -20,6 +20,9 @@ public class Program extends Node {
     public void validate(Map<String, String> data) throws ValidateException {
         for(Statement s : statements) {
             s.validate(data);
+            if (s instanceof NewColumnStatement) {
+                data = ((NewColumnStatement) s).addCol(data);
+            }
         }
     }
 }

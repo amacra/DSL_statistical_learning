@@ -77,7 +77,10 @@ public class FunctionDefinition extends Statement {
 
     @Override
     public void validate(Map<String, String> data) throws ValidateException {
-        body.validate(data);
+        if (body != null) {
+            body.validate(data);
+        }
+
 
     }
 }

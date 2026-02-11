@@ -31,7 +31,10 @@ public class FunctionCall extends Statement {
 
     @Override
     public void validate(Map<String, String> data) throws ValidateException {
-        statements.validate(data);
+        if (statements != null) {
+            statements.validate(data);
+        }
+
 
     }
 }
