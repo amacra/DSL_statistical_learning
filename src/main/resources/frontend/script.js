@@ -1,7 +1,7 @@
 async function uploadCSV() {
-    const file = document.getElementById('csvFile').files[0];
+    const file = document.getElementById('csv-file').files[0];
     if (!file) {
-        document.getElementById("uploadStatus").textContent = "Pick a CSV first.";
+        document.getElementById("upload-status").textContent = "Pick a CSV first.";
     }
     const content = await file.text();
 
@@ -11,13 +11,11 @@ async function uploadCSV() {
         body: JSON.stringify({ filename: file.name, content })
     });
 
-    document.getElementById("uploadStatus").textContent = await resp.text();
+    document.getElementById("upload-status").textContent = await resp.text();
 }
 
-
-
 async function parseDSL() {
-    const DSL_input = document.getElementById("dsl_input").value;
+    const DSL_input = document.getElementById("dsl-input").value;
 
     const resp = await fetch("/parse", {
         method: "POST",
@@ -26,8 +24,19 @@ async function parseDSL() {
     })
 
     const DSL_result = await resp.text();
-
     document.getElementById("result").innerText = DSL_result;
+
+    await generateAndRender();
+}
+
+async function generateAndRender() {
+   const DSL_text = document.getElementById("dsl-input").value;
+
+    const resp = await fetch('/generateMarkdown', {method: "POST", body: DSL_text});
+    const md = await resp.text();
+
+    const html = await Promise.resolve(marked.parse(md)); // don't do the suggestion or it breaks
+    document.getElementById("output-results").innerHTML = html;
 }
 
 

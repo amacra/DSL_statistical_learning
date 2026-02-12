@@ -3,24 +3,34 @@
 <html lang="en">
     <head>
         <title>DSL Frontend Testing!</title>
+        <link rel="stylesheet" href="styles.css">
     </head>
     
     <body>
-        <h1>Parsing Test</h1>
+        <header>
+            <h1>DSL Frontend Testing!</h1>
+        </header>
+        <main class="container">
+            <div id="input-container">
+                <h2>DSL Entry</h2>
+                <input type="file" id="csv-file" accept=".csv" />
+                <button onclick=uploadCSV()>Upload CSV</button>
+                <pre id="upload-status"></pre>
+                <br>
+                <textarea id="dsl-input" rows="20" cols="50" placeholder="Type your DSL here..."></textarea>
+                <br>
+                <button id="parse_button" onclick=parseDSL()>Parse</button>
+                <pre id="result"></pre>
+            </div>
 
-        <div>
-            <input type="file" id="csvFile" accept=".csv" />
-            <button onclick=uploadCSV()>Upload CSV</button>
-            <pre id="uploadStatus"></pre>
-            <br>
-            <textarea id="dsl_input" rows="20" cols="50" placeholder="Type your DSL here..."></textarea>
-            <br>
-            <button id="parse_button" onclick=parseDSL()>Parse</button>
-            <pre id="result"></pre>
-        </div>
+            <div id="output-container">
+                <h2>Output</h2>
+                <div id="output-results"> </div>
+            </div>
 
-        <script src="/script.js"></script>
+        </main>
 
+        <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+        <script src="script.js"></script>
     </body>
-
 </html>

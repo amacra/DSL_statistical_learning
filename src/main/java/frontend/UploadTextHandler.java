@@ -23,6 +23,7 @@ public class UploadTextHandler implements HttpHandler {
         // Read JSON body as text
         String body = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
 
+        // TODO check over -- does it work without this
         // Very small "JSON parsing" (no deps) - expects:
         // {"filename":"X.csv","content":"..."}
         String filename = extractJsonString(body, "filename");
