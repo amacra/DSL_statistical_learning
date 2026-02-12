@@ -666,5 +666,55 @@ public class ValidatorTest {
         }
     }
 
+    @Test
+    void nestedLogicComparison() {
+        ColumnName rev = new ColumnName("Revenue", 1, 25);
+        ColumnName cost = new ColumnName("Cost", 1, 36);
+        ComparisonExpr ge = new ComparisonExpr(rev, CompOperator.GREATER_EQUAL, cost, 1, 25);
+        NumberLiteral num = new NumberLiteral(100, 1, 10);
+        ComparisonExpr eq = new ComparisonExpr(rev, CompOperator.EQUALS, num, 1, 25);
+        LogicalExpr and = new LogicalExpr(ge, LogicalOperator.AND, eq, 1, 1);
+        ColumnName cat = new ColumnName("Category", 1, 50);
+        StringLiteral s = new StringLiteral("Hi", 1, 90);
+        ComparisonExpr ne = new ComparisonExpr(cat, CompOperator.NOT_EQUALS, s, 1, 1);
+        LogicalExpr or = new LogicalExpr(and, LogicalOperator.OR, ne, 1, 1);
+        OutputStatement os = new OutputStatement(or, 1, 1);
+        List<Statement> statements = new ArrayList<>();
+        statements.add(os);
+        Program p = new Program(statements, 0, 0);
+        Validator v = new Validator(p);
+        try {
+            ValidatedAST result = v.validate();
+            assertEquals(result.getProgram(), p);
+        } catch (ValidateException error) {
+            fail(error.getMessage());
+        }
+    }
+
+    @Test
+    void nestedLogicComparisonInvalid() {
+        ColumnName rev = new ColumnName("Revenue", 1, 25);
+        ColumnName cost = new ColumnName("Cost", 1, 36);
+        ComparisonExpr ge = new ComparisonExpr(rev, CompOperator.GREATER_EQUAL, cost, 1, 25);
+        NumberLiteral num = new NumberLiteral(100, 1, 10);
+        ComparisonExpr eq = new ComparisonExpr(rev, CompOperator.EQUALS, num, 1, 25);
+        LogicalExpr and = new LogicalExpr(ge, LogicalOperator.AND, eq, 1, 1);
+        ColumnName cat = new ColumnName("Category", 1, 50);
+        StringLiteral s = new StringLiteral("Hi", 1, 90);
+        ComparisonExpr ne = new ComparisonExpr(cost, CompOperator.NOT_EQUALS, s, 1, 1);
+        LogicalExpr or = new LogicalExpr(and, LogicalOperator.OR, ne, 1, 1);
+        OutputStatement os = new OutputStatement(or, 1, 1);
+        List<Statement> statements = new ArrayList<>();
+        statements.add(os);
+        Program p = new Program(statements, 0, 0);
+        Validator v = new Validator(p);
+        try {
+            ValidatedAST result = v.validate();
+            fail("Should have thrown error");
+        } catch (ValidateException error) {
+            assertEquals("Comparing a column to a string requires a non-numeric column, found 'Cost', line 1 col 36", error.getMessage());
+        }
+    }
+
 
 }
