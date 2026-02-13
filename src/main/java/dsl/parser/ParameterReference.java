@@ -1,6 +1,9 @@
 package dsl.parser;
 
 import dsl.Token;
+import dsl.ValidateException;
+
+import java.util.Map;
 
 public class ParameterReference extends Expression {
     private final String name;
@@ -24,5 +27,10 @@ public class ParameterReference extends Expression {
     
     public Token getToken() {
         return token;
+    }
+
+    @Override
+    public void validate(Map<String, String> data) throws ValidateException {
+
     }
 }

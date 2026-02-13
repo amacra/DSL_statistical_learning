@@ -1,5 +1,9 @@
 package dsl.parser;
 
+import dsl.ValidateException;
+
+import java.util.Map;
+
 public class LoadStatement extends Statement {
     private final StringLiteral path;
     
@@ -10,5 +14,10 @@ public class LoadStatement extends Statement {
     
     public StringLiteral getPath() {
         return path;
+    }
+
+    @Override
+    public void validate(Map<String, String> data) throws ValidateException {
+
     }
 }

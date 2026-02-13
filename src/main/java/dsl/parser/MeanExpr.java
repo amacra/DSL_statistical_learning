@@ -1,6 +1,9 @@
 package dsl.parser;
 
 import dsl.Token;
+import dsl.ValidateException;
+
+import java.util.Map;
 
 public class MeanExpr extends Statistics {
     private final Token meanToken;
@@ -31,5 +34,14 @@ public class MeanExpr extends Statistics {
     
     public ColumnName getColumn() {
         return column;
+    }
+
+    @Override
+    public void validate(Map<String, String> data) throws ValidateException {
+        column.validate(data);
+        if(data.get(column.getName()) != "Num") {
+            throw new ValidateException("Can only find mean of numeric columns, found '" + column.getName() + "' on line " + column.getLine() + " col " + column.getCol());
+        }
+
     }
 }

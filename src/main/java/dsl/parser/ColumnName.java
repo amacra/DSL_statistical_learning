@@ -1,6 +1,9 @@
 package dsl.parser;
 
 import dsl.Token;
+import dsl.ValidateException;
+
+import java.util.Map;
 
 public class ColumnName extends Expression {
     private final String name;
@@ -24,5 +27,12 @@ public class ColumnName extends Expression {
     
     public Token getToken() {
         return token;
+    }
+
+    @Override
+    public void validate(Map<String, String> data) throws ValidateException {
+        if (!(data.containsKey(name))) {
+            throw new ValidateException("Column name '" + name + "' does not exist, line " + this.getLine() + " col " + this.getCol());
+        }
     }
 }

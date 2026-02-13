@@ -1,5 +1,9 @@
 package dsl.parser;
 
+import dsl.ValidateException;
+
+import java.util.Map;
+
 public class OutputStatement extends Statement {
     private final Expression out;
     
@@ -10,5 +14,11 @@ public class OutputStatement extends Statement {
     
     public Expression getOut() {
         return out;
+    }
+
+    @Override
+    public void validate(Map<String, String> data) throws ValidateException {
+        out.validate(data);
+
     }
 }

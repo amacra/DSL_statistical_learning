@@ -1,6 +1,9 @@
 package dsl.parser;
 
+import dsl.ValidateException;
+
 import java.util.List;
+import java.util.Map;
 
 public class FunctionCall extends Statement {
     private final String name;
@@ -24,5 +27,14 @@ public class FunctionCall extends Statement {
     
     public Block getStatements() {
         return statements;
+    }
+
+    @Override
+    public void validate(Map<String, String> data) throws ValidateException {
+        if (statements != null) {
+            statements.validate(data);
+        }
+
+
     }
 }

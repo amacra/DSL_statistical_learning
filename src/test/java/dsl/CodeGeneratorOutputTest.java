@@ -1,6 +1,9 @@
 package dsl;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import dsl.parser.*;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -11,18 +14,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.junit.jupiter.api.Assumptions;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
-import dsl.parser.ColumnName;
-import dsl.parser.LoadStatement;
-import dsl.parser.OutputStatement;
-import dsl.parser.ScatterPlotExpr;
-import dsl.parser.Statement;
-import dsl.parser.StringLiteral;
-import dsl.parser.SummaryExpr;
-import dsl.parser.UseColumnsStatement;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class CodeGeneratorOutputTest {
 
