@@ -1,6 +1,9 @@
 package dsl.parser;
 
 import dsl.Token;
+import dsl.ValidateException;
+
+import java.util.Map;
 
 //condition must be ComparisonExpr, BooleanLiteral, or LogicalExpr where the subexpressions are also these 3 options.
 public class KeepRowsStatement extends Statement {
@@ -40,5 +43,13 @@ public class KeepRowsStatement extends Statement {
     
     public Expression getCondition() {
         return condition;
+    }
+
+    @Override
+    public void validate(Map<String, String> data) throws ValidateException {
+        if (!((condition instanceof ComparisonExpr) || (condition instanceof LogicalExpr))) {
+            throw new ValidateException("Invalid Keep condition, line " + this.getLine() + " col " + this.getCol());
+        }
+        condition.validate(data);
     }
 }

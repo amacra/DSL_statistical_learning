@@ -185,8 +185,8 @@ Each person will test the component they’re in charge of (writing tests before
 | Conduct user study #1 | Thursday Jan 29th |
 | Check-in 3 | Friday Jan 30th |
 | Check-in 4 | Friday Feb 6th |
-| Build + test each component | Tuesday Feb 10th |
-| Conduct user study #2 | Friday Feb 13th |
+| Build + test each component | Sunday Feb 8th |
+| Conduct user study #2 | Thursday Feb 12th |
 | Check-in 5 | Friday Feb 13th |
 | Make code changes + test based on feedback | Thursday Feb 19th |
 | Video | Saturday Feb 21st |
@@ -280,6 +280,20 @@ Overall, we found our user study to be insightful. For our final study, we would
 ## Any changes to your project timeline/plan that you need to make?
 We are pushing back our initial implementation and user study #2 deadlines by a couple of days. Overall, we are mostly on track, but feel like the extra days will be useful to have, while still giving us time to complete everything needed for each of the check-ins.
 
+**New roadmap:**
+|Task | Due Date |
+|-----|----------|
+| Define DSL syntax | Monday Jan 26th |
+| Make mockup docs for the first user study | Tuesday Jan 27th |
+| Conduct user study #1 | Thursday Jan 29th |
+| Check-in 3 | Friday Jan 30th |
+| Check-in 4 | Friday Feb 6th |
+| Build + test each component | **Tuesday Feb 10th** |
+| Conduct user study #2 | **Friday Feb 13th** |
+| Check-in 5 | Friday Feb 13th |
+| Make code changes + test based on feedback | Thursday Feb 19th |
+| Video | Saturday Feb 21st |
+| Final project submission | Sunday Feb 22nd |
 
 
 ## Are there new tests you can write now, based on your current project status?
@@ -297,6 +311,7 @@ We will coordinate this to ensure error handling is communicated appropriately b
 - From the proposal alone, it’s hard to understand the idea for our DSL. Recommended creating an example script that uses all of our features, and include it as an example in our proposal. Adding code examples would strengthen the proposal and better communicate our idea.
 
 - Frontend only has to reasonably display what is specified in our proposal. The DSL implementation is the most important aspect of the project. 
+
 
 # Check-in 4
 

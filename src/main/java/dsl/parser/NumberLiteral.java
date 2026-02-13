@@ -1,5 +1,9 @@
 package dsl.parser;
 
+import dsl.ValidateException;
+
+import java.util.Map;
+
 public class NumberLiteral extends Literal {
     private final float num;
     
@@ -10,5 +14,10 @@ public class NumberLiteral extends Literal {
     
     public float getNum() {
         return num;
+    }
+
+    @Override
+    public void validate(Map<String, String> data) throws ValidateException {
+
     }
 }

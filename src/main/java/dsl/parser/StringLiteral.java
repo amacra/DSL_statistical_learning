@@ -1,5 +1,9 @@
 package dsl.parser;
 
+import dsl.ValidateException;
+
+import java.util.Map;
+
 public class StringLiteral extends Literal {
     private final String string;
     
@@ -10,5 +14,10 @@ public class StringLiteral extends Literal {
     
     public String getString() {
         return string;
+    }
+
+    @Override
+    public void validate(Map<String, String> data) throws ValidateException {
+
     }
 }
