@@ -23,4 +23,11 @@ public class DropColumnsStatement extends Statement {
             cn.validate(data);
         }
     }
+
+    public Map<String, String> dropCol(Map<String, String> data) {
+        for (ColumnName cn : names) {
+            data.remove(cn.getName());
+        }
+        return data;
+    }
 }

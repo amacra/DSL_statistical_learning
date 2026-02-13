@@ -22,6 +22,10 @@ public class Block extends Node {
             s.validate(data);
             if (s instanceof NewColumnStatement) {
                 data = ((NewColumnStatement) s).addCol(data);
+            } else if (s instanceof RenameStatement) {
+                data = ((RenameStatement) s).renameCol(data);
+            } else if (s instanceof DropColumnsStatement) {
+                data = ((DropColumnsStatement) s).dropCol(data);
             }
         }
     }

@@ -48,4 +48,14 @@ public class RenameStatement extends Statement {
         }
 
     }
+
+    public Map<String, String> renameCol(Map<String, String> data) {
+        if (!all) {
+            for (int i = 0; i < oldNames.size(); i++) {
+                data.put(newNames.get(i).getName(), data.get(oldNames.get(i).getName()));
+                data.remove(oldNames.get(i).getName());
+            }
+        }
+        return data;
+    }
 }
