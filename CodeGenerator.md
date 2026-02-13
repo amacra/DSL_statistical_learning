@@ -6,7 +6,7 @@ This document outlines the implementation plan for the Code Generator component,
 
 The Code Generator is a new class that traverses the AST hierarchy defined in `AST.md` and produces R code strings. It focuses on:
 
-- Translating DSL statements into R pipeline operations using the `|>` operator
+- Translating DSL statements into R pipeline operations using the `%>%` operator
 - Handling expressions, conditions, and control flow
 - Generating output for summaries, plots, and modified CSV files
 - Ensuring the generated R code is executable
@@ -34,11 +34,11 @@ Located in `src/main/java/dsl/CodeGenerator.java`
 Each AST statement type gets its own generator method, mirroring the hierarchy in `AST.md`:
 
 - `LoadStatement` → `data <- read_csv("path")`
-- `UseColumnsStatement` → `|> select(col1, col2, ...)`
-- `DropColumnsStatement` → `|> select(-col1, -col2, ...)`
-- `KeepRowsStatement` → `|> filter(condition)`
-- `DropRowsStatement` → `|> filter(!condition)`
-- `DeriveStatement` → `|> mutate(new_col = expression)`
+- `UseColumnsStatement` → `%>% select(col1, col2, ...)`
+- `DropColumnsStatement` → `%>% select(-col1, -col2, ...)`
+- `KeepRowsStatement` → `%>% filter(condition)`
+- `DropRowsStatement` → `%>% filter(!condition)`
+- `DeriveStatement` → `%>% mutate(new_col = expression)`
 - `OutputStatement` → Summary statistics or plot generation
 - `IfStatement` → R `if-else` blocks
 - `FunctionDefinition` → R function definitions

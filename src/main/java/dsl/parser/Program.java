@@ -5,8 +5,8 @@ import java.util.List;
 public class Program extends Node {
     private final List<Statement> statements;
 
-    public Program(List<Statement> statements, int line, int column) {
-        super(line, column);
+    public Program(List<Statement> statements, int line, int col) {
+        super(line, col);
         this.statements = statements;
     }
 
