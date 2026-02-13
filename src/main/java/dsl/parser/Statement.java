@@ -9,5 +9,7 @@ public abstract class Statement extends Node {
         super(line, col);
     }
 
-    public abstract void validate(Map<String, String> data) throws ValidateException;
+    public void validate(Map<String, String> data) throws ValidateException {
+        throw new ValidateException("Unspecified Statement type");
+    }
 }

@@ -5,7 +5,7 @@ import dsl.ValidateException;
 
 import java.util.Map;
 
-public class MeanExpr extends Expression {
+public class MeanExpr extends Statistics {
     private final Token meanToken;
     private final Token ofToken;
     private final ColumnName column;
