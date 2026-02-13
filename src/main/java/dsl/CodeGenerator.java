@@ -11,11 +11,7 @@ public class CodeGenerator {
 
     public String generate(Program program) {
         StringBuilder sb = new StringBuilder();
-        // sb.append("library(tidyverse)\n");
-        // TODO fixing error with tidyverse
-        sb.append("library(readr)\n");
-        sb.append("library(dplyr)\n");
-        sb.append("library(ggplot2)\n");
+        sb.append("library(tidyverse)\n");
         outputsInitialized = false;
 
         if (program == null || program.getStatements() == null || program.getStatements().isEmpty()) {
@@ -91,7 +87,7 @@ public class CodeGenerator {
             throw new UnsupportedOperationException("Load statement file not found: " + path);
         }
 
-        return "data <- read_csv(\"" + path + "\")";
+        return "data <- read.csv(\"" + path + "\", stringsAsFactors = FALSE)";
     }
 
     private String generateUseColumns(UseColumnsStatement stmt) {
@@ -876,7 +872,7 @@ public class CodeGenerator {
     @SuppressWarnings("unused")
     private String generateRWithAppendString(StringBuilder sb, String outputDataPath, String resultsPath) {
         sb.append("if (!dir.exists(\"src/test/testData\")) dir.create(\"src/test/testData\", recursive = TRUE)\n");
-        sb.append("write_csv(data, \"").append(outputDataPath).append("\")\n");
+        sb.append("write.csv(data, \"").append(outputDataPath).append("\", row.names = FALSE)\n");
         sb.append("if (file.exists(\"").append(resultsPath).append("\")) file.remove(\"").append(resultsPath).append("\")\n");
         sb.append("file.create(\"").append(resultsPath).append("\")\n");
         sb.append("for (i in seq_along(outputs)) {\n");
@@ -903,7 +899,7 @@ public class CodeGenerator {
         sb.append("if (!dir.exists(plots_dir)) dir.create(plots_dir, recursive = TRUE)\n");
 
         // Save the final transformed dataset (CSV) to outputDataPath
-        sb.append("write_csv(data, \"").append(outputDataPath).append("\")\n");
+        sb.append("write.csv(data, \"").append(outputDataPath).append("\", row.names = FALSE)\n");
 
         // Create / reset the markdown results file at resultsPath
         sb.append("if (file.exists(\"").append(resultsPath).append("\")) file.remove(\"").append(resultsPath).append("\")\n");

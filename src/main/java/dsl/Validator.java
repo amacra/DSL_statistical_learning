@@ -7,6 +7,8 @@ import dsl.parser.Program;
 
 import java.io.FileReader;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.*;
 
 public class Validator {
@@ -28,8 +30,13 @@ public class Validator {
         try {
             FileReader reader = new FileReader(path);
             CSVReader csv = new CSVReader(reader);
-            List<String> cols = Arrays.stream(csv.readNext()).toList();
-            List<String> vals = new ArrayList<>(Arrays.stream(csv.readNext()).toList());
+            String[] header = csv.readNext();
+            String[] firstRow = csv.readNext();
+            if (header == null || firstRow == null) {
+                return new LinkedHashMap<>();
+            }
+            List<String> cols = Arrays.stream(header).toList();
+            List<String> vals = new ArrayList<>(Arrays.stream(firstRow).toList());
             Map<String, String> data = new LinkedHashMap<>();
             while (vals.contains("")) {
                 String[] next = csv.readNext();
@@ -37,7 +44,7 @@ public class Validator {
                     break;
                 }
                 for (int i = 0; i < vals.size(); i++) {
-                    if (vals.get(i) == "") {
+                    if ("".equals(vals.get(i))) {
                         vals.set(i, next[i]);
                     }
                 }
@@ -47,7 +54,7 @@ public class Validator {
                     Float.valueOf(vals.get(j));
                     data.put(cols.get(j), "Num");
                 } catch (NumberFormatException e) {
-                    if (vals.get(j) == "") {
+                    if ("".equals(vals.get(j))) {
                         data.put(cols.get(j), "Na");
                     } else {
                         data.put(cols.get(j), "Text");
@@ -67,7 +74,15 @@ public class Validator {
         if (program.getStatements().get(0) instanceof LoadStatement) {
             path = "output/uploads/" + ((LoadStatement) program.getStatements().get(0)).getPath().getString();
         } else {
-            path = "output/uploads/testCSV/test.csv";
+            Path testFixturePath = Path.of("src/test/testData/data.csv");
+            Path testUploadPath = Path.of("output/uploads/testData/data.csv");
+            if (Files.exists(testFixturePath)) {
+                path = testFixturePath.toString();
+            } else if (Files.exists(testUploadPath)) {
+                path = testUploadPath.toString();
+            } else {
+                path = "data.csv";
+            }
         }
         try {
             Map<String, String> data = getColsAndType(path);
