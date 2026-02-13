@@ -20,6 +20,10 @@ public class Validator {
         this.program = program;
     }
 
+    public Program getProgram() {
+        return program;
+    }
+
     public Map<String, String> getColsAndType(String path) throws Error {
         try {
             FileReader reader = new FileReader(path);
@@ -61,7 +65,7 @@ public class Validator {
     public ValidatedAST validate() throws ValidateException {
         String path;
         if (program.getStatements().get(0) instanceof LoadStatement) {
-            path = "output/" + ((LoadStatement) program.getStatements().get(0)).getPath().getString();
+            path = "output/uploads/" + ((LoadStatement) program.getStatements().get(0)).getPath().getString();
         } else {
             path = "src/test/testCSV/test.csv";
         }

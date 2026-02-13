@@ -14,12 +14,13 @@ public class ServerMain {
 
         server.createContext("/script.js", new StaticFileHandler("/frontend/script.js", "application/javascript"));
         server.createContext("/styles.css", new StaticFileHandler("/frontend/styles.css", "text/css"));
+        server.createContext("/output/", new DirectoryHandler("output/public"));
         server.createContext("/", new RootHandler());
-        server.createContext("/parse", new ParseHandler());
+        server.createContext("/parse", new ParseHandler()); // Just for testing & debugging
         server.createContext("/uploadText", new UploadTextHandler());
-        server.createContext("/generateMarkdown", new MarkdownHandler());
+        server.createContext("/generate", new GenerateHandler());
 
-        server.setExecutor(null);
+        server.setExecutor(java.util.concurrent.Executors.newFixedThreadPool(8));
         server.start();
 
         System.out.println("Server running at http://localhost:" + port);

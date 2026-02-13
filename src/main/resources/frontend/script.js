@@ -14,25 +14,31 @@ async function uploadCSV() {
     document.getElementById("upload-status").textContent = await resp.text();
 }
 
-async function parseDSL() {
+// This function is just for testing. Actual parsing is done in the PipelineService
+/*async function parseDSL() {
     const DSL_input = document.getElementById("dsl-input").value;
 
     const resp = await fetch("/parse", {
         method: "POST",
         headers: { "Content-Type": "text/plain; charset=utf-8" },
         body: DSL_input
-    })
+    });
 
     const DSL_result = await resp.text();
     document.getElementById("result").innerText = DSL_result;
 
     await generateAndRender();
-}
+}*/
 
 async function generateAndRender() {
    const DSL_text = document.getElementById("dsl-input").value;
 
-    const resp = await fetch('/generateMarkdown', {method: "POST", body: DSL_text});
+    const resp = await fetch('/generate', {
+        method: "POST",
+        headers: { "Content-Type": "text/plain; charset=utf-8" },
+        body: DSL_text
+    });
+
     const md = await resp.text();
 
     const html = await Promise.resolve(marked.parse(md)); // don't do the suggestion or it breaks

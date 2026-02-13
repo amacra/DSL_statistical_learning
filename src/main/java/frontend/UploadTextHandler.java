@@ -40,8 +40,8 @@ public class UploadTextHandler implements HttpHandler {
             return;
         }
 
-        // Create ./uploads if missing
-        Path uploadDir = Paths.get("uploads");
+        // Create ./output/uploads if missing
+        Path uploadDir = Paths.get("output/uploads");
         Files.createDirectories(uploadDir);
 
         // Save file
