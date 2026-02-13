@@ -716,5 +716,33 @@ public class ValidatorTest {
         }
     }
 
+    @Test
+    void renameAll() {
+        ColumnName cn1 = new ColumnName("Revenues", 1, 14);
+        ColumnName cn2 = new ColumnName("Costs", 1, 14);
+        ColumnName cn3 = new ColumnName("Profits", 1, 14);
+        ColumnName cn4 = new ColumnName("Regions", 1, 14);
+        ColumnName cn5 = new ColumnName("Categories", 1, 14);
+        List<ColumnName> oldNames = new ArrayList<>();
+        List<ColumnName> newNames = new ArrayList<>();
+        newNames.add(cn1);
+        newNames.add(cn2);
+        newNames.add(cn3);
+        newNames.add(cn4);
+        newNames.add(cn5);
+        RenameStatement rename = new RenameStatement(true, oldNames, newNames, 1, 8);
+        List<Statement> statements = new ArrayList<>();
+        statements.add(rename);
+        Program p = new Program(statements, 0, 0);
+        Validator v = new Validator(p);
+        try {
+            ValidatedAST result = v.validate();
+            assertEquals(result.getProgram(), p);
+        } catch (ValidateException error) {
+            fail("Should not have thrown error");
+        }
+
+    }
+
 
 }

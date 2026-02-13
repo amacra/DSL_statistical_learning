@@ -26,7 +26,7 @@ public class Validator {
             CSVReader csv = new CSVReader(reader);
             List<String> cols = Arrays.stream(csv.readNext()).toList();
             List<String> vals = new ArrayList<>(Arrays.stream(csv.readNext()).toList());
-            Map<String, String> data = new HashMap<>();
+            Map<String, String> data = new LinkedHashMap<>();
             while (vals.contains("")) {
                 String[] next = csv.readNext();
                 if (next == null) {

@@ -40,7 +40,12 @@ public class RenameStatement extends Statement {
                 cn.validate(data);
             }
 
+        } else {
+            if (newNames.size() != data.size()) {
+                throw new ValidateException("List of new names must have the same number of elements as number of columns, line " + this.getLine() + " col " + this.getCol());
+            }
         }
+
         for (ColumnName cn : newNames) {
             if (data.containsKey(cn.getName())) {
                 throw new ValidateException("New name '" + cn.getName() + "' is already an existing column's name, line " + cn.getLine() + " col " + cn.getCol());
@@ -55,7 +60,16 @@ public class RenameStatement extends Statement {
                 data.put(newNames.get(i).getName(), data.get(oldNames.get(i).getName()));
                 data.remove(oldNames.get(i).getName());
             }
+        } else {
+            List<Map.Entry<String, String>> vals = data.entrySet().stream().toList();
+            for (int i = 0; i < newNames.size(); i++) {
+                data.put(newNames.get(i).getName(), vals.get(i).getValue());
+                data.remove(vals.get(i).getKey());
+            }
+
+
         }
+
         return data;
     }
 }
