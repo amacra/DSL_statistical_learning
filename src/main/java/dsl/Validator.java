@@ -67,7 +67,7 @@ public class Validator {
         if (program.getStatements().get(0) instanceof LoadStatement) {
             path = "output/uploads/" + ((LoadStatement) program.getStatements().get(0)).getPath().getString();
         } else {
-            path = "src/test/testCSV/test.csv";
+            path = "output/uploads/testCSV/test.csv";
         }
         try {
             Map<String, String> data = getColsAndType(path);

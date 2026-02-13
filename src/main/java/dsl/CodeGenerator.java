@@ -87,6 +87,7 @@ public class CodeGenerator {
 
         String path = "output/uploads/" + stmt.getPath().getString();
         if (Files.notExists(Paths.get(path))) {
+            System.out.println(Paths.get(path));
             throw new UnsupportedOperationException("Load statement file not found: " + path);
         }
 
