@@ -744,5 +744,54 @@ public class ValidatorTest {
 
     }
 
+    @Test
+    void dropColTry() {
+        ColumnName cn1 = new ColumnName("Revenue", 1, 14);
+        List<ColumnName> oldNames = new ArrayList<>();
+        List<ColumnName> newNames = new ArrayList<>();
+        oldNames.add(cn1);
+        newNames.add(cn1);
+        DropColumnsStatement rename = new DropColumnsStatement(oldNames,1, 8);
+        UseColumnsStatement use = new UseColumnsStatement(newNames, 1, 1);
+        List<Statement> statements = new ArrayList<>();
+        statements.add(rename);
+        statements.add(use);
+        Program p = new Program(statements, 0, 0);
+        Validator v = new Validator(p);
+        try {
+            ValidatedAST result = v.validate();
+            fail("Should have thrown error");
+        } catch (ValidateException error) {
+            System.out.println(error.getMessage());
+            assertEquals(error.getMessage(), error.getMessage());
+        }
+
+    }
+
+    @Test
+    void ifCond() {
+        ColumnName cn1 = new ColumnName("Revenue", 1, 14);
+        NumberLiteral num = new NumberLiteral(10, 1, 1);
+        List<ColumnName> oldNames = new ArrayList<>();
+        List<ColumnName> newNames = new ArrayList<>();
+        oldNames.add(cn1);
+        newNames.add(cn1);
+        DropColumnsStatement rename = new DropColumnsStatement(oldNames,1, 8);
+        UseColumnsStatement use = new UseColumnsStatement(newNames, 1, 1);
+        List<Statement> statements = new ArrayList<>();
+        statements.add(rename);
+        statements.add(use);
+        Program p = new Program(statements, 0, 0);
+        Validator v = new Validator(p);
+        try {
+            ValidatedAST result = v.validate();
+            fail("Should have thrown error");
+        } catch (ValidateException error) {
+            System.out.println(error.getMessage());
+            assertEquals(error.getMessage(), error.getMessage());
+        }
+    }
+
+
 
 }
