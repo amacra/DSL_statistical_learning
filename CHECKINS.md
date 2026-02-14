@@ -351,12 +351,13 @@ We will coordinate this to ensure error handling is communicated appropriately b
 - Ensure we have a concrete plan for end-to-end testing to demonstrate the DSL works as expected.
 - Reminder to update the user study with notes from the last one and update the timeline if it shifts and .
 
+
 # Check-in 5
 
 ## Status of Implementation
 
-**All core components of the project have been implemented**  
-However, we encountered issues when integrating everything with the frontend. In particular:
+**All core components of the project have been implemented**  .
+However, we encountered issues when integrating compoments. In particular:
 - Problems combining backend logic with the frontend interface
 - Issues when running the R code from within the application environment
 
@@ -364,25 +365,24 @@ Due to these integration and environment issues, we have **postponed the user st
 
 ## User Study Plan (To Be Completed This Week)
 
-Once integration is stable, we will:
-- Conduct user testing sessions over the weekend
+Once the app is is stable, we will:
+- Conduct user studies over the weekend
 - Observe how users navigate the app
 - Collect qualitative feedback
-- Identify technical or UX confusion.
-
-We will update this section after the study.
+- Identify technical or UX confusion
 
 ## Final Video Plans
 
 ### Draft Structure
 1. Problem overview & motivation
-2. System walkthrough (frontend + backend + R integration)
-3. Live demo of key features
-4. Explanation of design decisions
-5. Discussion of user study feedback & improvements
-6. Conclusion
+2. Key features
+3. Live demo
+4. System walkthrough (frontend + backend + R integration)
+6. Explanation of design decisions
+7. Discussion of user study feedback & improvements
+8. Conclusion
 
-Responsibilities relating to making the videos will be decided after the fixes to the frontend are made
+Responsibilities relating to making the videos will be decided after the fixes to the frontend are made.
 
 We will:
 - Check video length requirements.
@@ -391,27 +391,22 @@ We will:
 
 ## Planned Timeline (Remaining Days)
 
-**Before Weekend**
+**Before Weekend:**
 - Resolve frontend/backend integration issues.
 - Ensure full pipeline runs smoothly.
 
-**Weekend**
+**Weekend:**
 - Conduct user studies.
 - Collect and summarize feedback.
 - Implement quick fixes based on feedback.
 
-**Early Next Week**
+**Early Next Week:**
+- Refactor code and improve frontend.
 - Finalize README.
 - Record and edit final video.
 - Perform final system testing.
 
-## TA Notes
+## Notes from TA Check-in
 
-- We will include a comprehensive README with:
-  - Clear setup instructions
-  - Architecture explanation
-
-- In the next update, we will clearly document:
-  - Results from the user study
-  - Specific changes implemented based on feedback
-
+- We need to include a comprehensive README with clear setup instructions and an explanation of the architecture
+- We need to create a file documenting the user studies from both this week and Check-in 3, including results and specific changes based on the feedback.
