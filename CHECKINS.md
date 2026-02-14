@@ -365,7 +365,7 @@ Due to these integration and environment issues, we have **postponed the user st
 
 ## User Study Plan (To Be Completed This Week)
 
-Once the app is is stable, we will:
+Now that the app is stable, we will:
 - Conduct user studies over the weekend
 - Observe how users navigate the app
 - Collect qualitative feedback
