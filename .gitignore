@@ -19,3 +19,6 @@ test-output/
 
 # User-uploaded CSV files
 uploads/
+
+# Generated output files
+output/

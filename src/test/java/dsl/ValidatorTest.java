@@ -31,7 +31,7 @@ public class ValidatorTest {
         MeanExpr mean = new MeanExpr(cn, 1, 8);
         OutputStatement out = new OutputStatement(mean, 1, 1);
         List<Statement> statements = new ArrayList<>();
-        LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testCSV/test.csv", 1, 1), 1, 1);
+        LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testData/data.csv", 1, 1), 1, 1);
         statements.add(ls);
         statements.add(out);
         Program p = new Program(statements, 0, 0);
@@ -46,7 +46,7 @@ public class ValidatorTest {
         MeanExpr mean = new MeanExpr(cn, 1, 8);
         OutputStatement out = new OutputStatement(mean, 1, 1);
         List<Statement> statements = new ArrayList<>();
-        LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testCSV/test.csv", 1, 1), 1, 1);
+        LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testData/data.csv", 1, 1), 1, 1);
         statements.add(ls);
         statements.add(out);
         Program p = new Program(statements, 0, 0);
@@ -67,7 +67,7 @@ public class ValidatorTest {
         MeanExpr mean = new MeanExpr(cn, 1, 8);
         OutputStatement out = new OutputStatement(mean, 1, 1);
         List<Statement> statements = new ArrayList<>();
-        LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testCSV/test.csv", 1, 1), 1, 1);
+        LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testData/data.csv", 1, 1), 1, 1);
         statements.add(ls);
         statements.add(out);
         Program p = new Program(statements, 0, 0);
@@ -89,7 +89,7 @@ public class ValidatorTest {
         SummaryExpr summary = new SummaryExpr(names, 1, 8);
         OutputStatement out = new OutputStatement(summary, 1, 1);
         List<Statement> statements = new ArrayList<>();
-        LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testCSV/test.csv", 1, 1), 1, 1);
+        LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testData/data.csv", 1, 1), 1, 1);
         statements.add(ls);
         statements.add(out);
         Program p = new Program(statements, 0, 0);
@@ -112,7 +112,7 @@ public class ValidatorTest {
             names.add(cn);
             DropColumnsStatement drop = new DropColumnsStatement(names, 1, 8);
             List<Statement> statements = new ArrayList<>();
-            LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testCSV/test.csv", 1, 1), 1, 1);
+            LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testData/data.csv", 1, 1), 1, 1);
             statements.add(ls);
             statements.add(drop);
             Program p = new Program(statements, 0, 0);
@@ -137,7 +137,7 @@ public class ValidatorTest {
             names.add(cn3);
             DropColumnsStatement drop = new DropColumnsStatement(names, 1, 8);
             List<Statement> statements = new ArrayList<>();
-            LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testCSV/test.csv", 1, 1), 1, 1);
+            LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testData/data.csv", 1, 1), 1, 1);
             statements.add(ls);
             statements.add(drop);
             Program p = new Program(statements, 0, 0);
@@ -158,7 +158,7 @@ public class ValidatorTest {
             names.add(cn);
             DropColumnsStatement drop = new DropColumnsStatement(names, 1, 8);
             List<Statement> statements = new ArrayList<>();
-            LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testCSV/test.csv", 1, 1), 1, 1);
+            LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testData/data.csv", 1, 1), 1, 1);
             statements.add(ls);
             statements.add(drop);
             Program p = new Program(statements, 0, 0);
@@ -183,7 +183,7 @@ public class ValidatorTest {
             names.add(cn3);
             DropColumnsStatement drop = new DropColumnsStatement(names, 1, 8);
             List<Statement> statements = new ArrayList<>();
-            LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testCSV/test.csv", 1, 1), 1, 1);
+            LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testData/data.csv", 1, 1), 1, 1);
             statements.add(ls);
             statements.add(drop);
             Program p = new Program(statements, 0, 0);
@@ -210,7 +210,7 @@ public class ValidatorTest {
             newNames.add(cn2);
             RenameStatement rename = new RenameStatement(false, oldNames, newNames, 1, 1);
             List<Statement> statements = new ArrayList<>();
-            LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testCSV/test.csv", 1, 1), 1, 1);
+            LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testData/data.csv", 1, 1), 1, 1);
             statements.add(ls);
             statements.add(rename);
             Program p = new Program(statements, 0, 0);
@@ -242,7 +242,7 @@ public class ValidatorTest {
             newNames.add(cn6);
             RenameStatement rename = new RenameStatement(false, oldNames, newNames, 1, 1);
             List<Statement> statements = new ArrayList<>();
-            LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testCSV/test.csv", 1, 1), 1, 1);
+            LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testData/data.csv", 1, 1), 1, 1);
             statements.add(ls);
             statements.add(rename);
             Program p = new Program(statements, 0, 0);
@@ -266,7 +266,7 @@ public class ValidatorTest {
             newNames.add(cn2);
             RenameStatement rename = new RenameStatement(false, oldNames, newNames, 1, 1);
             List<Statement> statements = new ArrayList<>();
-            LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testCSV/test.csv", 1, 1), 1, 1);
+            LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testData/data.csv", 1, 1), 1, 1);
             statements.add(ls);
             statements.add(rename);
             Program p = new Program(statements, 0, 0);
@@ -298,7 +298,7 @@ public class ValidatorTest {
             newNames.add(cn6);
             RenameStatement rename = new RenameStatement(false, oldNames, newNames, 1, 1);
             List<Statement> statements = new ArrayList<>();
-            LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testCSV/test.csv", 1, 1), 1, 1);
+            LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testData/data.csv", 1, 1), 1, 1);
             statements.add(ls);
             statements.add(rename);
             Program p = new Program(statements, 0, 0);
@@ -328,7 +328,7 @@ public class ValidatorTest {
             newNames.add(cn5);
             RenameStatement rename = new RenameStatement(false, oldNames, newNames, 1, 1);
             List<Statement> statements = new ArrayList<>();
-            LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testCSV/test.csv", 1, 1), 1, 1);
+            LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testData/data.csv", 1, 1), 1, 1);
             statements.add(ls);
             statements.add(rename);
             Program p = new Program(statements, 0, 0);
@@ -352,7 +352,7 @@ public class ValidatorTest {
             names.add(cn);
             UseColumnsStatement use = new UseColumnsStatement(names, 1, 1);
             List<Statement> statements = new ArrayList<>();
-            LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testCSV/test.csv", 1, 1), 1, 1);
+            LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testData/data.csv", 1, 1), 1, 1);
             statements.add(ls);
             statements.add(use);
             Program p = new Program(statements, 0, 0);
@@ -377,7 +377,7 @@ public class ValidatorTest {
             names.add(cn3);
             UseColumnsStatement use = new UseColumnsStatement(names, 1, 1);
             List<Statement> statements = new ArrayList<>();
-            LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testCSV/test.csv", 1, 1), 1, 1);
+            LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testData/data.csv", 1, 1), 1, 1);
             statements.add(ls);
             statements.add(use);
             Program p = new Program(statements, 0, 0);
@@ -398,7 +398,7 @@ public class ValidatorTest {
             names.add(cn);
             UseColumnsStatement use = new UseColumnsStatement(names, 1, 1);
             List<Statement> statements = new ArrayList<>();
-            LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testCSV/test.csv", 1, 1), 1, 1);
+            LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testData/data.csv", 1, 1), 1, 1);
             statements.add(ls);
             statements.add(use);
             Program p = new Program(statements, 0, 0);
@@ -423,7 +423,7 @@ public class ValidatorTest {
             names.add(cn3);
             UseColumnsStatement use = new UseColumnsStatement(names, 1, 1);
             List<Statement> statements = new ArrayList<>();
-            LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testCSV/test.csv", 1, 1), 1, 1);
+            LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testData/data.csv", 1, 1), 1, 1);
             statements.add(ls);
             statements.add(use);
             Program p = new Program(statements, 0, 0);
@@ -447,7 +447,7 @@ public class ValidatorTest {
         ArithmeticExpr mult = new ArithmeticExpr(region, NumOperator.MULTIPLY, category, 1, 25);
         OutputStatement os = new OutputStatement(mult, 1, 1);
         List<Statement> statements = new ArrayList<>();
-        LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testCSV/test.csv", 1, 1), 1, 1);
+        LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testData/data.csv", 1, 1), 1, 1);
         statements.add(ls);
         statements.add(os);
         Program p = new Program(statements, 0, 0);
@@ -468,7 +468,7 @@ public class ValidatorTest {
         ArithmeticExpr sub = new ArithmeticExpr(rev, NumOperator.MINUS, cost, 1, 25);
         OutputStatement os = new OutputStatement(sub, 1, 1);
         List<Statement> statements = new ArrayList<>();
-        LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testCSV/test.csv", 1, 1), 1, 1);
+        LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testData/data.csv", 1, 1), 1, 1);
         statements.add(ls);
         statements.add(os);
         Program p = new Program(statements, 0, 0);
@@ -491,7 +491,7 @@ public class ValidatorTest {
         ArithmeticExpr mult = new ArithmeticExpr(sub, NumOperator.MULTIPLY, num, 1, 25);
         OutputStatement os = new OutputStatement(mult, 1, 1);
         List<Statement> statements = new ArrayList<>();
-        LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testCSV/test.csv", 1, 1), 1, 1);
+        LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testData/data.csv", 1, 1), 1, 1);
         statements.add(ls);
         statements.add(os);
         Program p = new Program(statements, 0, 0);
@@ -514,7 +514,7 @@ public class ValidatorTest {
         ArithmeticExpr mult = new ArithmeticExpr(sub, NumOperator.MULTIPLY, num, 1, 25);
         OutputStatement os = new OutputStatement(mult, 1, 1);
         List<Statement> statements = new ArrayList<>();
-        LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testCSV/test.csv", 1, 1), 1, 1);
+        LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testData/data.csv", 1, 1), 1, 1);
         statements.add(ls);
         statements.add(os);
         Program p = new Program(statements, 0, 0);
@@ -547,7 +547,7 @@ public class ValidatorTest {
         /** End Code Generated by [Composer 1] on [2026-02-02] */
 
         List<Statement> statements = tree.getStatements();
-        LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testCSV/test.csv", 1, 1), 1, 1);
+        LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testData/data.csv", 1, 1), 1, 1);
         statements.add(0, ls);
         Program p = new Program(statements, 0, 0);
 
@@ -625,7 +625,7 @@ public class ValidatorTest {
         /** End Code Generated by [Composer 1] on [2026-02-03] */
 
         List<Statement> statements = tree.getStatements();
-        LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testCSV/test.csv", 1, 1), 1, 1);
+        LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testData/data.csv", 1, 1), 1, 1);
         statements.add(0, ls);
         Program p = new Program(statements, 0, 0);
 
@@ -710,7 +710,7 @@ public class ValidatorTest {
         /** End Code Generated by [Composer 1] on [2026-02-03] */
 
         List<Statement> statements = tree.getStatements();
-        LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testCSV/test.csv", 1, 1), 1, 1);
+        LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testData/data.csv", 1, 1), 1, 1);
         statements.add(0, ls);
         Program p = new Program(statements, 0, 0);
 
@@ -737,7 +737,7 @@ public class ValidatorTest {
         LogicalExpr or = new LogicalExpr(and, LogicalOperator.OR, ne, 1, 1);
         OutputStatement os = new OutputStatement(or, 1, 1);
         List<Statement> statements = new ArrayList<>();
-        LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testCSV/test.csv", 1, 1), 1, 1);
+        LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testData/data.csv", 1, 1), 1, 1);
         statements.add(ls);
         statements.add(os);
         Program p = new Program(statements, 0, 0);
@@ -764,7 +764,7 @@ public class ValidatorTest {
         LogicalExpr or = new LogicalExpr(and, LogicalOperator.OR, ne, 1, 1);
         OutputStatement os = new OutputStatement(or, 1, 1);
         List<Statement> statements = new ArrayList<>();
-        LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testCSV/test.csv", 1, 1), 1, 1);
+        LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testData/data.csv", 1, 1), 1, 1);
         statements.add(ls);
         statements.add(os);
         Program p = new Program(statements, 0, 0);
@@ -793,7 +793,7 @@ public class ValidatorTest {
         newNames.add(cn5);
         RenameStatement rename = new RenameStatement(true, oldNames, newNames, 1, 8);
         List<Statement> statements = new ArrayList<>();
-        LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testCSV/test.csv", 1, 1), 1, 1);
+        LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testData/data.csv", 1, 1), 1, 1);
         statements.add(ls);
         statements.add(rename);
         Program p = new Program(statements, 0, 0);
@@ -817,7 +817,7 @@ public class ValidatorTest {
         DropColumnsStatement rename = new DropColumnsStatement(oldNames,1, 8);
         UseColumnsStatement use = new UseColumnsStatement(newNames, 1, 1);
         List<Statement> statements = new ArrayList<>();
-        LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testCSV/test.csv", 1, 1), 1, 1);
+        LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testData/data.csv", 1, 1), 1, 1);
         statements.add(ls);
         statements.add(rename);
         statements.add(use);
@@ -844,7 +844,7 @@ public class ValidatorTest {
         DropColumnsStatement rename = new DropColumnsStatement(oldNames,1, 8);
         UseColumnsStatement use = new UseColumnsStatement(newNames, 1, 1);
         List<Statement> statements = new ArrayList<>();
-        LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testCSV/test.csv", 1, 1), 1, 1);
+        LoadStatement ls = new LoadStatement(new StringLiteral("src/test/testData/data.csv", 1, 1), 1, 1);
         statements.add(ls);
         statements.add(rename);
         statements.add(use);
