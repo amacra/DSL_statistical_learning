@@ -549,10 +549,15 @@ public class Parser {
                 expectAndConsume(TokenType.COMMA, "Expected ',' between parameters");
             }
             
-            // Parse parameter: identifier:identifier
+            // Parse parameter: identifier:type
             Token nameToken = expectAndConsume(TokenType.IDENTIFIER, "Expected parameter name");
             Token colonToken = expectAndConsume(TokenType.COLON, "Expected ':' after parameter name");
-            Token typeToken = expectAndConsume(TokenType.IDENTIFIER, "Expected parameter type");
+            Token typeToken;
+            if (peek().getType() == TokenType.IDENTIFIER || peek().getType() == TokenType.COLUMN) {
+                typeToken = advance();
+            } else {
+                throw new ParseException("Expected parameter type");
+            }
             
             // Validate parameter type
             String typeString = typeToken.getOriginalString();
@@ -591,13 +596,7 @@ public class Parser {
                     }
                 }
                 advance(); // consume DEDENT
-                // Check if we're back at top level (multiple DEDENTs)
-                if (peek().getType() == TokenType.DEDENT || peek().getType() == TokenType.EOF) {
-                    if (peek().getType() == TokenType.DEDENT) {
-                        advance(); // consume second DEDENT
-                    }
-                    break;
-                }
+                break;
             } else if (peek().getType() == TokenType.IF) {
                 Statement stmt = parseIfStatement();
                 if (stmt != null) {

@@ -122,6 +122,10 @@ async function generateAndRender() {
 
         // Display the output
         generatorOutput.innerHTML  = await Promise.resolve(marked.parse(md)); // don't change or it breaks
+        // Cache-bust plot images so the browser fetches fresh versions
+        generatorOutput.querySelectorAll('img').forEach(img => {
+            img.src = img.src.split('?')[0] + '?t=' + Date.now();
+        });
         lastMarkdown = md;
         setStatus("done");
         setLastRun();

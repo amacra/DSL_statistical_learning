@@ -1231,7 +1231,6 @@ public class ParserTest {
             ComparisonExpr ifCondition = new ComparisonExpr(removeOutliersRef, equalsToken, trueLit, 4, 8);
             
             // Then block: drop rows where 'Sales' > 1000000
-            // Note: The parser incorrectly includes newColStmt in the thenBlock due to DEDENT handling
             Token dropToken2 = new Token(TokenType.DROP, "drop", null, 5, 9);
             Token rowsToken3 = new Token(TokenType.ROWS, "rows", null, 5, 14);
             Token whereToken3 = new Token(TokenType.WHERE, "where", null, 5, 19);
@@ -1243,7 +1242,6 @@ public class ParserTest {
             DropRowsStatement dropRowsStmt2 = new DropRowsStatement(dropToken2, rowsToken3, whereToken3, dropCondition2, 5, 9);
             
             // NewColumnStatement: new column 'SalesNormalized' as 'Sales' / 1000
-            // This is incorrectly parsed as part of the thenBlock due to parser DEDENT handling
             Token salesNormalizedColToken = new Token(TokenType.COLUMN_NAME, "'SalesNormalized'", "SalesNormalized", 6, 16);
             ColumnName salesNormalizedCol = new ColumnName("SalesNormalized", salesNormalizedColToken, 6, 16);
             Token salesColToken3 = new Token(TokenType.COLUMN_NAME, "'Sales'", "Sales", 6, 35);
@@ -1255,19 +1253,16 @@ public class ParserTest {
             
             List<Statement> thenStatements = new ArrayList<>();
             thenStatements.add(dropRowsStmt2);
-            thenStatements.add(newColStmt); // Parser incorrectly includes this in thenBlock
             Block thenBlock = new Block(thenStatements, 5, 1);
             
             List<ElseIfClause> elseIfClauses = new ArrayList<>();
             IfStatement ifStmt = new IfStatement(ifToken, ifCondition, thenBlock, elseIfClauses, null, null, 4, 5);
             
-            // Build body block
-            // The parser produces 3 statements: keepRowsStmt, dropRowsStmt1, ifStmt
-            // The newColStmt is incorrectly included in the IfStatement's thenBlock
             List<Statement> bodyStatements = new ArrayList<>();
             bodyStatements.add(keepRowsStmt);
             bodyStatements.add(dropRowsStmt1);
             bodyStatements.add(ifStmt);
+            bodyStatements.add(newColStmt);
             Block body = new Block(bodyStatements, 2, 1);
             
             // FunctionDefinition

@@ -1,11 +1,11 @@
 
-Here are DSL snippets you can copy and run. Use `load "output/uploads/data.csv"` if you upload `data.csv` (or change the path to match your file).
+Here are DSL snippets you can copy and run. Use `load "data.csv"` if you upload `data.csv` (or change the path to match your file).
 
 ---
 
 **1. Load + summary**
 ```
-load "output/uploads/data.csv"
+load "data.csv"
 output summary
 ```
 
@@ -13,7 +13,7 @@ output summary
 
 **2. Select columns**
 ```
-load "output/uploads/data.csv"
+load "data.csv"
 use columns 'Region', 'Revenue'
 output summary of 'Revenue'
 ```
@@ -22,7 +22,7 @@ output summary of 'Revenue'
 
 **3. Drop columns**
 ```
-load "output/uploads/data.csv"
+load "data.csv"
 drop columns 'Category'
 output summary
 ```
@@ -31,7 +31,7 @@ output summary
 
 **4. Filter rows (keep)**
 ```
-load "output/uploads/data.csv"
+load "data.csv"
 keep rows where 'Region' = "BC"
 output summary of 'Revenue'
 ```
@@ -40,7 +40,7 @@ output summary of 'Revenue'
 
 **5. Filter rows (drop)**
 ```
-load "output/uploads/data.csv"
+load "data.csv"
 drop rows where 'Region' = "Alberta"
 output summary
 ```
@@ -49,7 +49,7 @@ output summary
 
 **6. Filter with compound condition**
 ```
-load "output/uploads/data.csv"
+load "data.csv"
 keep rows where 'Region' = "BC" and 'Revenue' > 1000
 output summary of 'Revenue'
 ```
@@ -58,7 +58,7 @@ output summary of 'Revenue'
 
 **7. New column (arithmetic)**
 ```
-load "output/uploads/data.csv"
+load "data.csv"
 new column 'Margin' as 'Profit' / 'Revenue'
 output summary of 'Margin'
 ```
@@ -67,7 +67,7 @@ output summary of 'Margin'
 
 **8. New column (boolean)**
 ```
-load "output/uploads/data.csv"
+load "data.csv"
 new column 'Profitable' as 'Profit' > 0
 output summary of 'Profitable'
 ```
@@ -76,7 +76,7 @@ output summary of 'Profitable'
 
 **9. Rename column**
 ```
-load "output/uploads/data.csv"
+load "data.csv"
 rename 'Revenue' to 'Sales'
 output summary of 'Sales'
 ```
@@ -85,7 +85,7 @@ output summary of 'Sales'
 
 **10. Sort rows**
 ```
-load "output/uploads/data.csv"
+load "data.csv"
 sort by 'Revenue':descending
 output summary of 'Revenue'
 ```
@@ -94,7 +94,7 @@ output summary of 'Revenue'
 
 **11. Statistics in condition**
 ```
-load "output/uploads/data.csv"
+load "data.csv"
 keep rows where 'Profit' > mean of 'Profit'
 output summary of 'Profit'
 ```
@@ -103,7 +103,7 @@ output summary of 'Profit'
 
 **12. Scatter plot**
 ```
-load "output/uploads/data.csv"
+load "data.csv"
 output scatter plot of 'Revenue' vs 'Cost'
 ```
 
@@ -111,7 +111,7 @@ output scatter plot of 'Revenue' vs 'Cost'
 
 **13. Bar chart**
 ```
-load "output/uploads/data.csv"
+load "data.csv"
 output bar chart of 'Region'
 ```
 
@@ -119,7 +119,7 @@ output bar chart of 'Region'
 
 **14. Histogram**
 ```
-load "output/uploads/data.csv"
+load "data.csv"
 output histogram of 'Revenue'
 ```
 
@@ -127,7 +127,7 @@ output histogram of 'Revenue'
 
 **15. Conditional branching**
 ```
-load "output/uploads/data.csv"
+load "data.csv"
 if count rows >= 3:
     output summary of 'Revenue'
 otherwise:
@@ -138,7 +138,7 @@ otherwise:
 
 **16. Function**
 ```
-load "output/uploads/data.csv"
+load "data.csv"
 define FilterRegion(region:text):
     keep rows where 'Region' = region
     output summary of 'Revenue'
@@ -149,7 +149,7 @@ FilterRegion("BC")
 
 **17. Output text and number**
 ```
-load "output/uploads/data.csv"
+load "data.csv"
 output "Mean Revenue:"
 output mean of 'Revenue'
 ```
@@ -158,7 +158,7 @@ output mean of 'Revenue'
 
 **18. Count rows**
 ```
-load "output/uploads/data.csv"
+load "data.csv"
 output "Total rows:"
 output count rows
 output "BC rows:"
@@ -167,4 +167,229 @@ output count rows where 'Region' = "BC"
 
 ---
 
-These assume a CSV with columns `Revenue`, `Cost`, `Profit`, `Region`, `Category` (e.g. `data.csv`).
+**19. Multi-step pipeline (filter + new column + sort + summary)**
+```
+load "data.csv"
+keep rows where 'Revenue' > 1000
+new column 'Margin' as 'Profit' / 'Revenue'
+sort by 'Margin':descending
+output summary of 'Revenue', 'Profit', 'Margin'
+```
+
+---
+
+**20. Compound filter with `or`**
+```
+load "data.csv"
+keep rows where ('Region' = "BC" and 'Revenue' > 1000) or 'Region' = "Ontario"
+output summary of 'Revenue'
+```
+
+---
+
+**21. Coloured scatter plot**
+```
+load "data.csv"
+output scatter plot of 'Revenue' vs 'Costs' by 'Region'
+```
+
+---
+
+**22. Coloured bar chart**
+```
+load "data.csv"
+output bar chart of 'Category' by 'Region'
+```
+
+---
+
+**23. Nested conditionals**
+```
+load "data.csv"
+if mean of 'Profit' > 0:
+    output "Overall profitable"
+    if count rows where 'Profit' < 0:
+        output "But some rows are unprofitable:"
+        keep rows where 'Profit' < 0
+        output summary of 'Profit'
+    otherwise:
+        output "Every row is profitable"
+otherwise:
+    output "Overall unprofitable"
+    output summary of 'Costs'
+```
+
+---
+
+**24. else if chain**
+```
+load "data.csv"
+if count rows >= 10:
+    output "Large dataset"
+    output summary
+else if count rows >= 3:
+    output "Medium dataset"
+    output summary of 'Revenue', 'Profit'
+otherwise:
+    output "Small dataset"
+    output summary of 'Revenue'
+```
+
+---
+
+**25. Function with multiple parameters**
+```
+load "data.csv"
+define AnalyzeRegion(region:text, minRevenue:number):
+    keep rows where 'Region' = region and 'Revenue' > minRevenue
+    new column 'Margin' as 'Profit' / 'Revenue'
+    sort by 'Revenue':descending
+    output summary of 'Revenue', 'Margin'
+AnalyzeRegion("BC", 1000)
+```
+
+---
+
+**26. Function with conditional logic**
+```
+load "data.csv"
+define RegionReport(region:text, showPlot:boolean):
+    keep rows where 'Region' = region
+    output summary of 'Revenue', 'Profit'
+    if showPlot:
+        output scatter plot of 'Revenue' vs 'Costs'
+    otherwise:
+        output "Plot skipped"
+RegionReport("BC", true)
+```
+
+---
+
+**27. Function calling another function**
+```
+load "data.csv"
+define CleanData(col:column):
+    drop rows where col = missing
+define FullReport(region:text):
+    CleanData('Revenue')
+    keep rows where 'Region' = region
+    new column 'Margin' as 'Profit' / 'Revenue'
+    output summary of 'Revenue', 'Margin'
+FullReport("BC")
+```
+
+---
+
+**28. Multi-column sort**
+```
+load "data.csv"
+sort by 'Region':ascending, 'Revenue':descending
+output summary of 'Region', 'Revenue'
+```
+
+---
+
+**29. Rename multiple columns**
+```
+load "data.csv"
+rename 'Revenue', 'Costs' to 'Sales', 'Expenses'
+new column 'Net' as 'Sales' - 'Expenses'
+output summary of 'Sales', 'Expenses', 'Net'
+```
+
+---
+
+**30. Statistics as condition operands**
+```
+load "data.csv"
+keep rows where 'Revenue' > mean of 'Revenue'
+output "Rows above average revenue:"
+output count rows
+output "Their median profit:"
+output median of 'Profit'
+output summary of 'Revenue', 'Profit'
+```
+
+---
+
+**31. Drop missing values then analyze**
+```
+load "data.csv"
+drop rows where 'Revenue' = missing
+drop rows where 'Costs' = missing
+new column 'Profit_Recalc' as 'Revenue' - 'Costs'
+keep rows where 'Profit_Recalc' > 0
+sort by 'Profit_Recalc':descending
+output summary of 'Profit_Recalc'
+```
+
+---
+
+**32. Multiple outputs (text + stats + plot)**
+```
+load "data.csv"
+output "=== Revenue Analysis ==="
+output "Mean:"
+output mean of 'Revenue'
+output "Median:"
+output median of 'Revenue'
+output "Std Dev:"
+output sd of 'Revenue'
+output histogram of 'Revenue'
+```
+
+---
+
+**33. Boolean column + filter on it**
+```
+load "data.csv"
+new column 'HighRevenue' as 'Revenue' > mean of 'Revenue'
+new column 'LowCost' as 'Costs' < median of 'Costs'
+output summary of 'HighRevenue', 'LowCost'
+output bar chart of 'HighRevenue'
+```
+
+---
+
+**34. Full pipeline: rename, compute, filter, sort, visualize**
+```
+load "data.csv"
+rename 'Revenue' to 'Sales'
+new column 'Margin' as 'Profit' / 'Sales'
+keep rows where 'Margin' > 0
+sort by 'Margin':descending
+output summary of 'Sales', 'Profit', 'Margin'
+output scatter plot of 'Sales' vs 'Profit' by 'Region'
+```
+
+---
+
+**35. Conditional output with count rows where**
+```
+load "data.csv"
+output "BC rows:"
+output count rows where 'Region' = "BC"
+output "High-revenue rows:"
+output count rows where 'Revenue' > 1000
+if count rows where 'Revenue' > 1000 >= 2:
+    output "Multiple high-revenue entries found"
+    keep rows where 'Revenue' > 1000
+    output summary of 'Revenue'
+otherwise:
+    output "Few high-revenue entries"
+```
+
+---
+
+**36. Column arithmetic with multiple operations**
+```
+load "data.csv"
+new column 'CostRatio' as 'Costs' / 'Revenue'
+new column 'ForecastError' as 'Forecast' - 'Actual'
+new column 'PricePerUnit' as 'Revenue' / 'Sales'
+output summary of 'CostRatio', 'ForecastError', 'PricePerUnit'
+```
+
+---
+
+These assume a CSV with columns `Region`, `Revenue`, `Costs`, `Category`, `Price`, `Forecast`, `Actual`, `Profit`, `Status`, `Sales`, `Value` (e.g. `data.csv`).

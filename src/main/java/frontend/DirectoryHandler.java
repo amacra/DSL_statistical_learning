@@ -45,6 +45,7 @@ public class DirectoryHandler implements HttpHandler {
         byte[] bytes = Files.readAllBytes(target);
 
         exchange.getResponseHeaders().set("Content-Type", contentType);
+        exchange.getResponseHeaders().set("Cache-Control", "no-store");
         exchange.sendResponseHeaders(200, bytes.length);
         exchange.getResponseBody().write(bytes);
         exchange.getResponseBody().close();

@@ -210,7 +210,7 @@ public class CodeGeneratorTest {
         LoadStatement load = new LoadStatement(stringLiteral(TEST_DATA_PATH, 1, 6), 1, 1);
         statements.add(load);
 
-        String expected = "library(tidyverse)\n" +
+        String expected = "library(tidyverse)\noutputs <- list()\n" +
             "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n";
 
         assertEquals(expected, generator.generate(program));
@@ -225,7 +225,7 @@ public class CodeGeneratorTest {
         statements.add(load);
         statements.add(use);
 
-        String expected = "library(tidyverse)\n" +
+        String expected = "library(tidyverse)\noutputs <- list()\n" +
             "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
             "data <- data %>% select(Revenue, Profit)\n";
 
@@ -250,7 +250,7 @@ public class CodeGeneratorTest {
     @Test
     public void testUserLoadExample() throws Exception {
         Program program = programWithLoad(TEST_DATA_PATH);
-        String expected = "library(tidyverse)\n" +
+        String expected = "library(tidyverse)\noutputs <- list()\n" +
                 "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n";
         assertEquals(expected, generator.generate(program));
     }
@@ -259,7 +259,7 @@ public class CodeGeneratorTest {
     public void testUserUseColumnsExample() throws Exception {
         UseColumnsStatement use = new UseColumnsStatement(List.of(column("Region", 2, 1), column("Revenue", 2, 10)), 2, 1);
         Program program = programWithLoad(TEST_DATA_PATH, use);
-        String expected = "library(tidyverse)\n" +
+        String expected = "library(tidyverse)\noutputs <- list()\n" +
                 "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
             "data <- data %>% select(Region, Revenue)\n";
         assertEquals(expected, generator.generate(program));
@@ -269,7 +269,7 @@ public class CodeGeneratorTest {
     public void testUserUseColumnsMultiExample() throws Exception {
                 UseColumnsStatement use = new UseColumnsStatement(List.of(column("storeid", 2, 1), column("Revenue", 2, 12), column("Costs", 2, 22)), 2, 1);
                 Program program = programWithLoad(TEST_DATA_PATH, use);
-            String expected = "library(tidyverse)\n" +
+            String expected = "library(tidyverse)\noutputs <- list()\n" +
                 "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
                 "data <- data %>% select(storeid, Revenue, Costs)\n";
                 assertEquals(expected, generator.generate(program));
@@ -279,7 +279,7 @@ public class CodeGeneratorTest {
     public void testUserDropColumnsExample() throws Exception {
                 DropColumnsStatement drop = new DropColumnsStatement(List.of(column("Costs", 2, 1)), 2, 1);
                 Program program = programWithLoad(TEST_DATA_PATH, drop);
-            String expected = "library(tidyverse)\n" +
+            String expected = "library(tidyverse)\noutputs <- list()\n" +
                 "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
                 "data <- data %>% select(-Costs)\n";
                 assertEquals(expected, generator.generate(program));
@@ -290,7 +290,7 @@ public class CodeGeneratorTest {
         KeepRowsStatement keep = new KeepRowsStatement(token(TokenType.KEEP, "keep", 2, 1), token(TokenType.ROWS, "rows", 2, 6), token(TokenType.WHERE, "where", 2, 11),
                 comparison(column("Category", 2, 20), TokenType.EQUALS, stringLiteral("Electronics", 2, 32)), 2, 1);
         Program program = programWithLoad(TEST_DATA_PATH, keep);
-        String expected = "library(tidyverse)\n" +
+        String expected = "library(tidyverse)\noutputs <- list()\n" +
             "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
             "data <- data %>% filter(Category == \"Electronics\")\n";
         assertEquals(expected, generator.generate(program));
@@ -305,7 +305,7 @@ public class CodeGeneratorTest {
                         comparison(column("Price", 2, 40), TokenType.LESS_THAN, numberLiteral(20, 2, 50))),
                 2, 1);
         Program program = programWithLoad(TEST_DATA_PATH, keep);
-        String expected = "library(tidyverse)\n" +
+        String expected = "library(tidyverse)\noutputs <- list()\n" +
             "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
             "data <- data %>% filter(Region == \"BC\" & Price < 20)\n";
         assertEquals(expected, generator.generate(program));
@@ -316,7 +316,7 @@ public class CodeGeneratorTest {
         KeepRowsStatement keep = new KeepRowsStatement(token(TokenType.KEEP, "keep", 2, 1), token(TokenType.ROWS, "rows", 2, 6), token(TokenType.WHERE, "where", 2, 11),
                 comparison(column("Forecast", 2, 20), TokenType.EQUALS, column("Actual", 2, 35)), 2, 1);
         Program program = programWithLoad(TEST_DATA_PATH, keep);
-        String expected = "library(tidyverse)\n" +
+        String expected = "library(tidyverse)\noutputs <- list()\n" +
             "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
             "data <- data %>% filter(Forecast == Actual)\n";
         assertEquals(expected, generator.generate(program));
@@ -327,9 +327,9 @@ public class CodeGeneratorTest {
         KeepRowsStatement keep = new KeepRowsStatement(token(TokenType.KEEP, "keep", 2, 1), token(TokenType.ROWS, "rows", 2, 6), token(TokenType.WHERE, "where", 2, 11),
                 comparison(column("Profit", 2, 20), TokenType.GREATER_THAN, meanExpr(column("Profit", 2, 40))), 2, 1);
         Program program = programWithLoad(TEST_DATA_PATH, keep);
-        String expected = "library(tidyverse)\n" +
+        String expected = "library(tidyverse)\noutputs <- list()\n" +
             "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
-            "data <- data %>% filter(Profit > mean(Profit))\n";
+            "data <- data %>% filter(Profit > mean(pull(data, Profit)))\n";
         assertEquals(expected, generator.generate(program));
     }
 
@@ -345,7 +345,7 @@ public class CodeGeneratorTest {
                         comparison(column("Region", 2, 60), TokenType.EQUALS, stringLiteral("Alberta", 2, 72))),
                 2, 1);
         Program program = programWithLoad(TEST_DATA_PATH, drop);
-        String expected = "library(tidyverse)\n" +
+        String expected = "library(tidyverse)\noutputs <- list()\n" +
             "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
             "data <- data %>% filter(!((Region == \"BC\" & Price < 20) | Region == \"Alberta\"))\n";
         assertEquals(expected, generator.generate(program));
@@ -356,7 +356,7 @@ public class CodeGeneratorTest {
         DropRowsStatement drop = new DropRowsStatement(token(TokenType.DROP, "drop", 2, 1), token(TokenType.ROWS, "rows", 2, 6), token(TokenType.WHERE, "where", 2, 11),
                 comparison(column("Region", 2, 20), TokenType.EQUALS, missingLiteral(2, 30)), 2, 1);
         Program program = programWithLoad(TEST_DATA_PATH, drop);
-        String expected = "library(tidyverse)\n" +
+        String expected = "library(tidyverse)\noutputs <- list()\n" +
             "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
             "data <- data %>% filter(!is.na(Region))\n";
         assertEquals(expected, generator.generate(program));
@@ -367,7 +367,7 @@ public class CodeGeneratorTest {
         DropRowsStatement drop = new DropRowsStatement(token(TokenType.DROP, "drop", 2, 1), token(TokenType.ROWS, "rows", 2, 6), token(TokenType.WHERE, "where", 2, 11),
                 comparison(column("Region", 2, 20), TokenType.NOT_EQUALS, missingLiteral(2, 30)), 2, 1);
         Program program = programWithLoad(TEST_DATA_PATH, drop);
-        String expected = "library(tidyverse)\n" +
+        String expected = "library(tidyverse)\noutputs <- list()\n" +
             "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
             "data <- data %>% filter(is.na(Region))\n";
         assertEquals(expected, generator.generate(program));
@@ -378,7 +378,7 @@ public class CodeGeneratorTest {
         KeepRowsStatement keep = new KeepRowsStatement(token(TokenType.KEEP, "keep", 2, 1), token(TokenType.ROWS, "rows", 2, 6), token(TokenType.WHERE, "where", 2, 11),
                 booleanLiteral(true, 2, 20), 2, 1);
         Program program = programWithLoad(TEST_DATA_PATH, keep);
-        String expected = "library(tidyverse)\n" +
+        String expected = "library(tidyverse)\noutputs <- list()\n" +
             "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
             "data <- data %>% filter(TRUE)\n";
         assertEquals(expected, generator.generate(program));
@@ -396,7 +396,7 @@ public class CodeGeneratorTest {
                         comparison(column("Category", 2, 60), TokenType.EQUALS, stringLiteral("Electronics", 2, 75))),
                 2, 1);
         Program program = programWithLoad(TEST_DATA_PATH, keep);
-        String expected = "library(tidyverse)\n" +
+        String expected = "library(tidyverse)\noutputs <- list()\n" +
             "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
             "data <- data %>% filter((Region == \"BC\" & Price > 20) | Category == \"Electronics\")\n";
         assertEquals(expected, generator.generate(program));
@@ -407,7 +407,7 @@ public class CodeGeneratorTest {
         KeepRowsStatement keep = new KeepRowsStatement(token(TokenType.KEEP, "keep", 2, 1), token(TokenType.ROWS, "rows", 2, 6), token(TokenType.WHERE, "where", 2, 11),
                 comparison(column("Price", 2, 20), TokenType.GREATER_THAN, numberLiteral(2.5f, 2, 30)), 2, 1);
         Program program = programWithLoad(TEST_DATA_PATH, keep);
-        String expected = "library(tidyverse)\n" +
+        String expected = "library(tidyverse)\noutputs <- list()\n" +
             "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
             "data <- data %>% filter(Price > 2.5)\n";
         assertEquals(expected, generator.generate(program));
@@ -418,7 +418,7 @@ public class CodeGeneratorTest {
         KeepRowsStatement keep = new KeepRowsStatement(token(TokenType.KEEP, "keep", 2, 1), token(TokenType.ROWS, "rows", 2, 6), token(TokenType.WHERE, "where", 2, 11),
                 comparison(column("Status", 2, 20), TokenType.EQUALS, paramRef("status", 2, 30)), 2, 1);
         Program program = programWithLoad(TEST_DATA_PATH, keep);
-        String expected = "library(tidyverse)\n" +
+        String expected = "library(tidyverse)\noutputs <- list()\n" +
             "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
             "data <- data %>% filter(Status == status)\n";
         assertEquals(expected, generator.generate(program));
@@ -429,7 +429,7 @@ public class CodeGeneratorTest {
         KeepRowsStatement keep = new KeepRowsStatement(token(TokenType.KEEP, "keep", 2, 1), token(TokenType.ROWS, "rows", 2, 6), token(TokenType.WHERE, "where", 2, 11),
                 comparison(missingLiteral(2, 20), TokenType.EQUALS, column("Region", 2, 30)), 2, 1);
         Program program = programWithLoad(TEST_DATA_PATH, keep);
-        String expected = "library(tidyverse)\n" +
+        String expected = "library(tidyverse)\noutputs <- list()\n" +
             "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
             "data <- data %>% filter(is.na(Region))\n";
         assertEquals(expected, generator.generate(program));
@@ -450,7 +450,7 @@ public class CodeGeneratorTest {
         NewColumnStatement stmt = new NewColumnStatement(column("Profit", 2, 1),
                 arithmetic(column("Revenue", 2, 15), TokenType.MINUS, column("Costs", 2, 30)), 2, 1);
         Program program = programWithLoad(TEST_DATA_PATH, stmt);
-        String expected = "library(tidyverse)\n" +
+        String expected = "library(tidyverse)\noutputs <- list()\n" +
             "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
             "data <- data %>% mutate(Profit = Revenue - Costs)\n";
         assertEquals(expected, generator.generate(program));
@@ -461,7 +461,7 @@ public class CodeGeneratorTest {
         NewColumnStatement stmt = new NewColumnStatement(column("Revenue", 2, 1),
                 arithmetic(column("Revenue", 2, 18), TokenType.MULTIPLY, numberLiteral(10, 2, 30)), 2, 1);
         Program program = programWithLoad(TEST_DATA_PATH, stmt);
-        String expected = "library(tidyverse)\n" +
+        String expected = "library(tidyverse)\noutputs <- list()\n" +
             "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
             "data <- data %>% mutate(Revenue = Revenue * 10)\n";
         assertEquals(expected, generator.generate(program));
@@ -472,7 +472,7 @@ public class CodeGeneratorTest {
         NewColumnStatement stmt = new NewColumnStatement(column("correct_forecast", 2, 1),
                 comparison(column("Forecast", 2, 25), TokenType.EQUALS, column("Actual", 2, 40)), 2, 1);
         Program program = programWithLoad(TEST_DATA_PATH, stmt);
-        String expected = "library(tidyverse)\n" +
+        String expected = "library(tidyverse)\noutputs <- list()\n" +
             "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
             "data <- data %>% mutate(correct_forecast = Forecast == Actual)\n";
         assertEquals(expected, generator.generate(program));
@@ -487,7 +487,7 @@ public class CodeGeneratorTest {
                         comparison(column("Costs", 2, 45), TokenType.GREATER_THAN, numberLiteral(0, 2, 55))),
                 2, 1);
         Program program = programWithLoad(TEST_DATA_PATH, stmt);
-        String expected = "library(tidyverse)\n" +
+        String expected = "library(tidyverse)\noutputs <- list()\n" +
             "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
             "data <- data %>% mutate(is_low = (Revenue < Costs & Costs > 0))\n";
         assertEquals(expected, generator.generate(program));
@@ -498,9 +498,9 @@ public class CodeGeneratorTest {
         NewColumnStatement stmt = new NewColumnStatement(column("AvgProfit", 2, 1),
                 meanExpr(column("Profit", 2, 15)), 2, 1);
         Program program = programWithLoad(TEST_DATA_PATH, stmt);
-        String expected = "library(tidyverse)\n" +
+        String expected = "library(tidyverse)\noutputs <- list()\n" +
             "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
-            "data <- data %>% mutate(AvgProfit = mean(Profit))\n";
+            "data <- data %>% mutate(AvgProfit = mean(pull(data, Profit)))\n";
         assertEquals(expected, generator.generate(program));
     }
 
@@ -508,7 +508,7 @@ public class CodeGeneratorTest {
     public void testUserRenameSingleExample() throws Exception {
                 RenameStatement rename = new RenameStatement(false, List.of(column("Revenue", 2, 1)), List.of(column("Sales", 2, 20)), 2, 1);
                 Program program = programWithLoad(TEST_DATA_PATH, rename);
-            String expected = "library(tidyverse)\n" +
+            String expected = "library(tidyverse)\noutputs <- list()\n" +
                 "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
                 "data <- data %>% rename(Sales = Revenue)\n";
                 assertEquals(expected, generator.generate(program));
@@ -518,7 +518,7 @@ public class CodeGeneratorTest {
     public void testUserRenameMultipleExample() throws Exception {
                 RenameStatement rename = new RenameStatement(false, List.of(column("Revenue", 2, 1), column("Costs", 2, 12)), List.of(column("Sales", 2, 25), column("Expenses", 2, 35)), 2, 1);
                 Program program = programWithLoad(TEST_DATA_PATH, rename);
-            String expected = "library(tidyverse)\n" +
+            String expected = "library(tidyverse)\noutputs <- list()\n" +
                 "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
                 "data <- data %>% rename(Sales = Revenue, Expenses = Costs)\n";
                 assertEquals(expected, generator.generate(program));
@@ -528,7 +528,7 @@ public class CodeGeneratorTest {
     public void testUserRenameAllToExample() throws Exception {
                 RenameStatement rename = new RenameStatement(true, null, List.of(column("Province", 2, 1), column("Sales", 2, 12), column("Expenses", 2, 20)), 2, 1);
                 Program program = programWithLoad(TEST_DATA_PATH, rename);
-            String expected = "library(tidyverse)\n" +
+            String expected = "library(tidyverse)\noutputs <- list()\n" +
                 "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
                 "data <- data %>% setNames(c(\"Province\", \"Sales\", \"Expenses\"))\n";
                 assertEquals(expected, generator.generate(program));
@@ -538,7 +538,7 @@ public class CodeGeneratorTest {
     public void testUserRenameAllExample() throws Exception {
                 RenameStatement rename = new RenameStatement(true, null, null, 2, 1);
                 Program program = programWithLoad(TEST_DATA_PATH, rename);
-            String expected = "library(tidyverse)\n" +
+            String expected = "library(tidyverse)\noutputs <- list()\n" +
                 "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
                 "data <- data %>% rename_with(~ tolower(gsub(\" \", \"_\", .x)))\n";
                 assertEquals(expected, generator.generate(program));
@@ -574,7 +574,7 @@ public class CodeGeneratorTest {
     public void testUserSortDefaultExample() throws Exception {
                 SortStatement sort = new SortStatement(List.of(sortSpec(column("Revenue", 2, 1), true)), 2, 1);
                 Program program = programWithLoad(TEST_DATA_PATH, sort);
-            String expected = "library(tidyverse)\n" +
+            String expected = "library(tidyverse)\noutputs <- list()\n" +
                 "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
                 "data <- data %>% arrange(Revenue)\n";
                 assertEquals(expected, generator.generate(program));
@@ -584,7 +584,7 @@ public class CodeGeneratorTest {
     public void testUserSortDescendingExample() throws Exception {
                 SortStatement sort = new SortStatement(List.of(sortSpec(column("Revenue", 2, 1), false)), 2, 1);
                 Program program = programWithLoad(TEST_DATA_PATH, sort);
-            String expected = "library(tidyverse)\n" +
+            String expected = "library(tidyverse)\noutputs <- list()\n" +
                 "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
                 "data <- data %>% arrange(desc(Revenue))\n";
                 assertEquals(expected, generator.generate(program));
@@ -594,7 +594,7 @@ public class CodeGeneratorTest {
     public void testUserSortMultiExample() throws Exception {
                 SortStatement sort = new SortStatement(List.of(sortSpec(column("Region", 2, 1), true), sortSpec(column("Revenue", 2, 15), false)), 2, 1);
                 Program program = programWithLoad(TEST_DATA_PATH, sort);
-            String expected = "library(tidyverse)\n" +
+            String expected = "library(tidyverse)\noutputs <- list()\n" +
                 "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
                 "data <- data %>% arrange(Region, desc(Revenue))\n";
                 assertEquals(expected, generator.generate(program));
@@ -604,10 +604,9 @@ public class CodeGeneratorTest {
     public void testUserStatisticMeanExample() throws Exception {
                 OutputStatement output = new OutputStatement(meanExpr(column("Revenue", 2, 1)), 2, 1);
                 Program program = programWithLoad(TEST_DATA_PATH, output);
-            String expected = "library(tidyverse)\n" +
+            String expected = "library(tidyverse)\noutputs <- list()\n" +
                 "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
-                "outputs <- list()\n" +
-                "outputs[[length(outputs) + 1]] <- mean(Revenue)\n";
+                "outputs[[length(outputs) + 1]] <- mean(pull(data, Revenue))\n";
                 assertEquals(expected, generator.generate(program));
     }
 
@@ -615,9 +614,8 @@ public class CodeGeneratorTest {
     public void testUserCountRowsNoConditionExample() throws Exception {
                 OutputStatement output = new OutputStatement(new CountRowsExpr(null, 2, 1), 2, 1);
                 Program program = programWithLoad(TEST_DATA_PATH, output);
-            String expected = "library(tidyverse)\n" +
+            String expected = "library(tidyverse)\noutputs <- list()\n" +
                 "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
-                "outputs <- list()\n" +
                 "outputs[[length(outputs) + 1]] <- nrow(data)\n";
                 assertEquals(expected, generator.generate(program));
     }
@@ -626,9 +624,8 @@ public class CodeGeneratorTest {
     public void testUserCountColumnsExample() throws Exception {
                 OutputStatement output = new OutputStatement(new CountColumnsExpr(2, 1), 2, 1);
                 Program program = programWithLoad(TEST_DATA_PATH, output);
-            String expected = "library(tidyverse)\n" +
+            String expected = "library(tidyverse)\noutputs <- list()\n" +
                 "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
-                "outputs <- list()\n" +
                 "outputs[[length(outputs) + 1]] <- ncol(data)\n";
                 assertEquals(expected, generator.generate(program));
     }
@@ -637,10 +634,9 @@ public class CodeGeneratorTest {
     public void testUserMedianExample() throws Exception {
                 OutputStatement output = new OutputStatement(new MedianExpr(column("Revenue", 2, 1), 2, 1), 2, 1);
                 Program program = programWithLoad(TEST_DATA_PATH, output);
-            String expected = "library(tidyverse)\n" +
+            String expected = "library(tidyverse)\noutputs <- list()\n" +
                 "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
-                "outputs <- list()\n" +
-                "outputs[[length(outputs) + 1]] <- median(Revenue)\n";
+                "outputs[[length(outputs) + 1]] <- median(pull(data, Revenue))\n";
                 assertEquals(expected, generator.generate(program));
     }
 
@@ -648,10 +644,9 @@ public class CodeGeneratorTest {
     public void testUserModeExample() throws Exception {
                 OutputStatement output = new OutputStatement(new ModeExpr(column("Region", 2, 1), 2, 1), 2, 1);
                 Program program = programWithLoad(TEST_DATA_PATH, output);
-            String expected = "library(tidyverse)\n" +
+            String expected = "library(tidyverse)\noutputs <- list()\n" +
                 "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
-                "outputs <- list()\n" +
-                "outputs[[length(outputs) + 1]] <- mode(Region)\n";
+                "outputs[[length(outputs) + 1]] <- mode(pull(data, Region))\n";
                 assertEquals(expected, generator.generate(program));
     }
 
@@ -659,10 +654,9 @@ public class CodeGeneratorTest {
     public void testUserStandardDeviationExample() throws Exception {
                 OutputStatement output = new OutputStatement(new SdExpr(column("Revenue", 2, 1), 2, 1), 2, 1);
                 Program program = programWithLoad(TEST_DATA_PATH, output);
-            String expected = "library(tidyverse)\n" +
+            String expected = "library(tidyverse)\noutputs <- list()\n" +
                 "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
-                "outputs <- list()\n" +
-                "outputs[[length(outputs) + 1]] <- sd(Revenue)\n";
+                "outputs[[length(outputs) + 1]] <- sd(pull(data, Revenue))\n";
                 assertEquals(expected, generator.generate(program));
     }
 
@@ -670,9 +664,8 @@ public class CodeGeneratorTest {
     public void testUserCountRowsWhereExample() throws Exception {
                 OutputStatement output = new OutputStatement(new CountRowsExpr(comparison(column("Region", 2, 1), TokenType.EQUALS, stringLiteral("BC", 2, 12)), 2, 1), 2, 1);
                 Program program = programWithLoad(TEST_DATA_PATH, output);
-            String expected = "library(tidyverse)\n" +
+            String expected = "library(tidyverse)\noutputs <- list()\n" +
                 "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
-                "outputs <- list()\n" +
                 "outputs[[length(outputs) + 1]] <- nrow(data %>% filter(Region == \"BC\"))\n";
                 assertEquals(expected, generator.generate(program));
     }
@@ -681,10 +674,9 @@ public class CodeGeneratorTest {
     public void testUserSummaryColumnsExample() throws Exception {
                 OutputStatement output = new OutputStatement(new SummaryExpr(List.of(column("Revenue", 2, 1)), 2, 1), 2, 1);
                 Program program = programWithLoad(TEST_DATA_PATH, output);
-            String expected = "library(tidyverse)\n" +
+            String expected = "library(tidyverse)\noutputs <- list()\n" +
                 "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
-                "outputs <- list()\n" +
-                "outputs[[length(outputs) + 1]] <- summary(data %>% select(Revenue))\n";
+                "outputs[[length(outputs) + 1]] <- summary(data %>% select(Revenue) %>% mutate(across(where(is.character), as.factor)))\n";
                 assertEquals(expected, generator.generate(program));
     }
 
@@ -692,10 +684,9 @@ public class CodeGeneratorTest {
     public void testUserSummaryMultipleExample() throws Exception {
                 OutputStatement output = new OutputStatement(new SummaryExpr(List.of(column("Revenue", 2, 1), column("Costs", 2, 12)), 2, 1), 2, 1);
                 Program program = programWithLoad(TEST_DATA_PATH, output);
-            String expected = "library(tidyverse)\n" +
+            String expected = "library(tidyverse)\noutputs <- list()\n" +
                 "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
-                "outputs <- list()\n" +
-                "outputs[[length(outputs) + 1]] <- summary(data %>% select(Revenue, Costs))\n";
+                "outputs[[length(outputs) + 1]] <- summary(data %>% select(Revenue, Costs) %>% mutate(across(where(is.character), as.factor)))\n";
                 assertEquals(expected, generator.generate(program));
     }
 
@@ -703,10 +694,9 @@ public class CodeGeneratorTest {
     public void testUserSummaryAllExample() throws Exception {
                 OutputStatement output = new OutputStatement(new SummaryExpr(null, 2, 1), 2, 1);
                 Program program = programWithLoad(TEST_DATA_PATH, output);
-            String expected = "library(tidyverse)\n" +
+            String expected = "library(tidyverse)\noutputs <- list()\n" +
                 "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
-                "outputs <- list()\n" +
-                "outputs[[length(outputs) + 1]] <- summary(data)\n";
+                "outputs[[length(outputs) + 1]] <- summary(data %>% mutate(across(where(is.character), as.factor)))\n";
                 assertEquals(expected, generator.generate(program));
     }
 
@@ -714,9 +704,8 @@ public class CodeGeneratorTest {
     public void testUserScatterPlotExample() throws Exception {
                 OutputStatement output = new OutputStatement(new ScatterPlotExpr(column("Revenue", 2, 1), column("Costs", 2, 12), null, 2, 1), 2, 1);
                 Program program = programWithLoad(TEST_DATA_PATH, output);
-            String expected = "library(tidyverse)\n" +
+            String expected = "library(tidyverse)\noutputs <- list()\n" +
                 "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
-                "outputs <- list()\n" +
                 "outputs[[length(outputs) + 1]] <- ggplot(data, aes(x = Revenue, y = Costs)) + geom_point()\n";
                 assertEquals(expected, generator.generate(program));
     }
@@ -725,9 +714,8 @@ public class CodeGeneratorTest {
     public void testUserScatterPlotByExample() throws Exception {
                 OutputStatement output = new OutputStatement(new ScatterPlotExpr(column("Revenue", 2, 1), column("Costs", 2, 12), column("Region", 2, 25), 2, 1), 2, 1);
                 Program program = programWithLoad(TEST_DATA_PATH, output);
-            String expected = "library(tidyverse)\n" +
+            String expected = "library(tidyverse)\noutputs <- list()\n" +
                 "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
-                "outputs <- list()\n" +
                 "outputs[[length(outputs) + 1]] <- ggplot(data, aes(x = Revenue, y = Costs, color = Region)) + geom_point()\n";
                 assertEquals(expected, generator.generate(program));
     }
@@ -736,9 +724,8 @@ public class CodeGeneratorTest {
     public void testUserBarChartExample() throws Exception {
                 OutputStatement output = new OutputStatement(new BarPlotExpr(column("Region", 2, 1), null, 2, 1), 2, 1);
                 Program program = programWithLoad(TEST_DATA_PATH, output);
-            String expected = "library(tidyverse)\n" +
+            String expected = "library(tidyverse)\noutputs <- list()\n" +
                 "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
-                "outputs <- list()\n" +
                 "outputs[[length(outputs) + 1]] <- ggplot(data, aes(x = Region)) + geom_bar()\n";
                 assertEquals(expected, generator.generate(program));
     }
@@ -747,9 +734,8 @@ public class CodeGeneratorTest {
     public void testUserBarChartByExample() throws Exception {
                 OutputStatement output = new OutputStatement(new BarPlotExpr(column("Revenue", 2, 1), column("Region", 2, 15), 2, 1), 2, 1);
                 Program program = programWithLoad(TEST_DATA_PATH, output);
-            String expected = "library(tidyverse)\n" +
+            String expected = "library(tidyverse)\noutputs <- list()\n" +
                 "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
-                "outputs <- list()\n" +
                 "outputs[[length(outputs) + 1]] <- ggplot(data, aes(x = Region, y = Revenue, fill = Region)) + geom_bar(stat = \"identity\")\n";
                 assertEquals(expected, generator.generate(program));
     }
@@ -758,9 +744,8 @@ public class CodeGeneratorTest {
     public void testUserHistogramExample() throws Exception {
                 OutputStatement output = new OutputStatement(new HistogramExpr(column("Revenue", 2, 1), 2, 1), 2, 1);
                 Program program = programWithLoad(TEST_DATA_PATH, output);
-            String expected = "library(tidyverse)\n" +
+            String expected = "library(tidyverse)\noutputs <- list()\n" +
                 "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
-                "outputs <- list()\n" +
                 "outputs[[length(outputs) + 1]] <- ggplot(data, aes(x = Revenue)) + geom_histogram()\n";
                 assertEquals(expected, generator.generate(program));
     }
@@ -773,10 +758,9 @@ public class CodeGeneratorTest {
         Block otherwiseBlock = block(new OutputStatement(new BarPlotExpr(column("Profit", 4, 1), column("Region", 4, 15), 4, 1), 4, 1));
         IfStatement ifStmt = new IfStatement(token(TokenType.IF, "if", 2, 1), meanProfitLess, thenBlock, List.of(), token(TokenType.OTHERWISE, "otherwise", 4, 1), otherwiseBlock, 2, 1);
         Program program = programWithLoad(TEST_DATA_PATH, ifStmt);
-        String expected = "library(tidyverse)\n" +
+        String expected = "library(tidyverse)\noutputs <- list()\n" +
             "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
-            "outputs <- list()\n" +
-            "if (mean(Profit) < 100000) {\n" +
+            "if (mean(pull(data, Profit)) < 100000) {\n" +
             "  outputs[[length(outputs) + 1]] <- ggplot(data, aes(x = Revenue, y = Costs, color = Region)) + geom_point()\n" +
             "} else {\n" +
             "  outputs[[length(outputs) + 1]] <- ggplot(data, aes(x = Region, y = Profit, fill = Region)) + geom_bar(stat = \"identity\")\n" +
@@ -795,14 +779,13 @@ public class CodeGeneratorTest {
         nestedThen.getStatements().add(new IfStatement(token(TokenType.IF, "if", 5, 1), modeRegionIsAlberta, innerThen, List.of(), null, null, 5, 1));
         IfStatement ifStmt = new IfStatement(token(TokenType.IF, "if", 2, 1), modeRegionIsBC, nestedThen, List.of(), null, null, 2, 1);
         Program program = programWithLoad(TEST_DATA_PATH, ifStmt);
-        String expected = "library(tidyverse)\n" +
+        String expected = "library(tidyverse)\noutputs <- list()\n" +
             "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
-            "outputs <- list()\n" +
-            "if (mode(Region) == \"BC\") {\n" +
-            "  outputs[[length(outputs) + 1]] <- summary(data %>% select(Revenue))\n" +
+            "if (mode(pull(data, Region)) == \"BC\") {\n" +
+            "  outputs[[length(outputs) + 1]] <- summary(data %>% select(Revenue) %>% mutate(across(where(is.character), as.factor)))\n" +
             "  data <- data %>% filter(Region != \"BC\")\n" +
-            "  if (mode(Region) == \"Alberta\") {\n" +
-            "    outputs[[length(outputs) + 1]] <- summary(data %>% select(Revenue))\n" +
+            "  if (mode(pull(data, Region)) == \"Alberta\") {\n" +
+            "    outputs[[length(outputs) + 1]] <- summary(data %>% select(Revenue) %>% mutate(across(where(is.character), as.factor)))\n" +
             "  }\n" +
             "}\n";
         assertEquals(expected, generator.generate(program));
@@ -818,15 +801,14 @@ public class CodeGeneratorTest {
         Block otherwiseSummary = block(new OutputStatement(new SummaryExpr(null, 6, 1), 6, 1));
         IfStatement ifStmt = new IfStatement(token(TokenType.IF, "if", 2, 1), countRowsGte10000, countThen, List.of(elseIf), token(TokenType.OTHERWISE, "otherwise", 6, 1), otherwiseSummary, 2, 1);
         Program program = programWithLoad(TEST_DATA_PATH, ifStmt);
-        String expected = "library(tidyverse)\n" +
+        String expected = "library(tidyverse)\noutputs <- list()\n" +
             "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
-            "outputs <- list()\n" +
             "if (nrow(data) >= 10000) {\n" +
-            "  outputs[[length(outputs) + 1]] <- summary(data %>% select(Revenue))\n" +
+            "  outputs[[length(outputs) + 1]] <- summary(data %>% select(Revenue) %>% mutate(across(where(is.character), as.factor)))\n" +
             "} else if (nrow(data) >= 5000) {\n" +
-            "  outputs[[length(outputs) + 1]] <- summary(data %>% select(Revenue, Costs))\n" +
+            "  outputs[[length(outputs) + 1]] <- summary(data %>% select(Revenue, Costs) %>% mutate(across(where(is.character), as.factor)))\n" +
             "} else {\n" +
-            "  outputs[[length(outputs) + 1]] <- summary(data)\n" +
+            "  outputs[[length(outputs) + 1]] <- summary(data %>% mutate(across(where(is.character), as.factor)))\n" +
             "}\n";
         assertEquals(expected, generator.generate(program));
     }
@@ -842,11 +824,11 @@ public class CodeGeneratorTest {
         FunctionDefinition cleanColumnAndScale = new FunctionDefinition(token(TokenType.DEFINE, "define", 2, 1), token(TokenType.IDENTIFIER, "CleanColumnAndScale", 2, 8), token(TokenType.LPAREN, "(", 2, 28),
                 List.of(colParam, factorParam), token(TokenType.RPAREN, ")", 2, 40), token(TokenType.COLON, ":", 2, 41), cleanBody, 2, 1);
         Program program = programWithLoad(TEST_DATA_PATH, cleanColumnAndScale);
-        String expected = "library(tidyverse)\n" +
+        String expected = "library(tidyverse)\noutputs <- list()\n" +
             "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
             "CleanColumnAndScale <- function(col, factor) {\n" +
-            "  data <- data %>% filter(!is.na(col))\n" +
-            "  data <- data %>% mutate(col = col * factor)\n" +
+            "  data <- data %>% filter(!is.na(!!sym(col)))\n" +
+            "  data <- data %>% mutate(!!sym(col) := !!sym(col) * factor)\n" +
             "}\n";
         assertEquals(expected, generator.generate(program));
     }
@@ -862,10 +844,10 @@ public class CodeGeneratorTest {
         FunctionDefinition createSalesReport = new FunctionDefinition(token(TokenType.DEFINE, "define", 2, 1), token(TokenType.IDENTIFIER, "CreateSalesReport", 2, 8), token(TokenType.LPAREN, "(", 2, 26),
                 List.of(), token(TokenType.RPAREN, ")", 2, 27), token(TokenType.COLON, ":", 2, 28), createSalesBody, 2, 1);
         Program program = programWithLoad(TEST_DATA_PATH, createSalesReport);
-        String expected = "library(tidyverse)\n" +
+        String expected = "library(tidyverse)\noutputs <- list()\n" +
             "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
             "CreateSalesReport <- function() {\n" +
-            "  CleanColumnAndScale(Revenue, 10)\n" +
+            "  CleanColumnAndScale(\"Revenue\", 10)\n" +
             "  data <- data %>% filter(!is.na(Costs))\n" +
             "  data <- data %>% mutate(Profit = Revenue - Costs)\n" +
             "  data <- data %>% mutate(Margin = Profit / Revenue)\n" +
@@ -888,13 +870,13 @@ public class CodeGeneratorTest {
                 List.of(statusParam, includeNAParam), token(TokenType.RPAREN, ")", 2, 45), token(TokenType.COLON, ":", 2, 46),
                 new Block(List.of(new IfStatement(token(TokenType.IF, "if", 3, 1), paramRef("includeNA", 3, 4), filterThen, List.of(), token(TokenType.OTHERWISE, "otherwise", 4, 1), filterOtherwise, 3, 1)), 3, 1), 2, 1);
         Program program = programWithLoad(TEST_DATA_PATH, filterByStatus);
-        String expected = "library(tidyverse)\n" +
+        String expected = "library(tidyverse)\noutputs <- list()\n" +
             "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
             "FilterByStatus <- function(status, includeNA) {\n" +
             "  if (includeNA) {\n" +
-            "    data <- data %>% filter(Status == status | is.na(Status))\n" +
+            "    data <<- data %>% filter(Status == status | is.na(Status))\n" +
             "  } else {\n" +
-            "    data <- data %>% filter(Status == status)\n" +
+            "    data <<- data %>% filter(Status == status)\n" +
             "  }\n" +
             "}\n";
         assertEquals(expected, generator.generate(program));
@@ -911,10 +893,10 @@ public class CodeGeneratorTest {
         FunctionDefinition categorizeByThreshold = new FunctionDefinition(token(TokenType.DEFINE, "define", 2, 1), token(TokenType.IDENTIFIER, "CategorizeByThreshold", 2, 8), token(TokenType.LPAREN, "(", 2, 29),
                 List.of(categoryParam, thresholdParam), token(TokenType.RPAREN, ")", 2, 52), token(TokenType.COLON, ":", 2, 53), categorizeBody, 2, 1);
         Program program = programWithLoad(TEST_DATA_PATH, categorizeByThreshold);
-        String expected = "library(tidyverse)\n" +
+        String expected = "library(tidyverse)\noutputs <- list()\n" +
             "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
             "CategorizeByThreshold <- function(category, threshold) {\n" +
-            "  data <- data %>% filter(Category == category)\n" +
+            "  data <<- data %>% filter(Category == category)\n" +
             "  data <- data %>% mutate(AboveThreshold = Value > threshold)\n" +
             "}\n";
         assertEquals(expected, generator.generate(program));
@@ -938,10 +920,10 @@ public class CodeGeneratorTest {
         FunctionDefinition prepareRegionData = new FunctionDefinition(token(TokenType.DEFINE, "define", 2, 1), token(TokenType.IDENTIFIER, "PrepareRegionData", 2, 8), token(TokenType.LPAREN, "(", 2, 25),
                 List.of(regionParam, minSalesParam, removeOutliersParam), token(TokenType.RPAREN, ")", 2, 58), token(TokenType.COLON, ":", 2, 59), prepareBody, 2, 1);
         Program program = programWithLoad(TEST_DATA_PATH, prepareRegionData);
-        String expected = "library(tidyverse)\n" +
+        String expected = "library(tidyverse)\noutputs <- list()\n" +
             "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
             "PrepareRegionData <- function(region, minSales, removeOutliers) {\n" +
-            "  data <- data %>% filter(Region == region)\n" +
+            "  data <<- data %>% filter(Region == region)\n" +
             "  data <- data %>% filter(Sales >= minSales)\n" +
             "  if (removeOutliers == TRUE) {\n" +
             "    data <- data %>% filter(Sales <= 1000000)\n" +
@@ -955,7 +937,7 @@ public class CodeGeneratorTest {
     public void testUserFunctionCallExample() throws Exception {
                 FunctionCall call = new FunctionCall("CreateSalesReport", List.of(), null, 2, 1);
                 Program program = programWithLoad(TEST_DATA_PATH, call);
-            String expected = "library(tidyverse)\n" +
+            String expected = "library(tidyverse)\noutputs <- list()\n" +
                 "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
                 "CreateSalesReport()\n";
                 assertEquals(expected, generator.generate(program));
@@ -965,9 +947,8 @@ public class CodeGeneratorTest {
     public void testUserOutputTextExample() throws Exception {
                 OutputStatement outputText = new OutputStatement(stringLiteral("Mean Revenue", 2, 1), 2, 1);
                 Program program = programWithLoad(TEST_DATA_PATH, outputText);
-            String expected = "library(tidyverse)\n" +
+            String expected = "library(tidyverse)\noutputs <- list()\n" +
                 "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
-                "outputs <- list()\n" +
                 "outputs[[length(outputs) + 1]] <- \"Mean Revenue\"\n";
                 assertEquals(expected, generator.generate(program));
     }
@@ -976,10 +957,9 @@ public class CodeGeneratorTest {
     public void testUserOutputMeanExample() throws Exception {
                 OutputStatement outputMean = new OutputStatement(meanExpr(column("Revenue", 2, 1)), 2, 1);
                 Program program = programWithLoad(TEST_DATA_PATH, outputMean);
-            String expected = "library(tidyverse)\n" +
+            String expected = "library(tidyverse)\noutputs <- list()\n" +
                 "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
-                "outputs <- list()\n" +
-                "outputs[[length(outputs) + 1]] <- mean(Revenue)\n";
+                "outputs[[length(outputs) + 1]] <- mean(pull(data, Revenue))\n";
                 assertEquals(expected, generator.generate(program));
     }
 
@@ -987,9 +967,8 @@ public class CodeGeneratorTest {
     public void testUserOutputQuestionExample() throws Exception {
                 OutputStatement outputQuestion = new OutputStatement(stringLiteral("Average Net Profit?", 2, 1), 2, 1);
                 Program program = programWithLoad(TEST_DATA_PATH, outputQuestion);
-            String expected = "library(tidyverse)\n" +
+            String expected = "library(tidyverse)\noutputs <- list()\n" +
                 "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
-                "outputs <- list()\n" +
                 "outputs[[length(outputs) + 1]] <- \"Average Net Profit?\"\n";
                 assertEquals(expected, generator.generate(program));
     }
@@ -998,10 +977,9 @@ public class CodeGeneratorTest {
     public void testUserOutputComparisonExample() throws Exception {
                 OutputStatement outputComparison = new OutputStatement(comparison(meanExpr(column("Revenue", 2, 1)), TokenType.GREATER_THAN, meanExpr(column("Costs", 2, 20))), 2, 1);
                 Program program = programWithLoad(TEST_DATA_PATH, outputComparison);
-            String expected = "library(tidyverse)\n" +
+            String expected = "library(tidyverse)\noutputs <- list()\n" +
                 "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
-                "outputs <- list()\n" +
-                "outputs[[length(outputs) + 1]] <- mean(Revenue) > mean(Costs)\n";
+                "outputs[[length(outputs) + 1]] <- mean(pull(data, Revenue)) > mean(pull(data, Costs))\n";
                 assertEquals(expected, generator.generate(program));
     }
 
@@ -1018,15 +996,14 @@ public class CodeGeneratorTest {
         OutputStatement output = new OutputStatement(new SummaryExpr(List.of(column("NetProfit", 7, 1)), 7, 1), 7, 1);
 
         Program program = new Program(List.of(load, use, keep, newCol, rename, sort, output), 1, 1);
-        String expected = "library(tidyverse)\n" +
+        String expected = "library(tidyverse)\noutputs <- list()\n" +
             "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
             "data <- data %>% select(Region, Revenue, Costs)\n" +
             "data <- data %>% filter(Region == \"BC\")\n" +
             "data <- data %>% mutate(Profit = Revenue - Costs)\n" +
             "data <- data %>% rename(NetProfit = Profit)\n" +
             "data <- data %>% arrange(desc(NetProfit))\n" +
-            "outputs <- list()\n" +
-            "outputs[[length(outputs) + 1]] <- summary(data %>% select(NetProfit))\n";
+            "outputs[[length(outputs) + 1]] <- summary(data %>% select(NetProfit) %>% mutate(across(where(is.character), as.factor)))\n";
         assertEquals(expected, generator.generate(program));
     }
 
@@ -1041,15 +1018,90 @@ public class CodeGeneratorTest {
         OutputStatement last = new OutputStatement(stringLiteral("Done", 5, 1), 5, 1);
 
         Program program = new Program(List.of(load, first, ifStmt, last), 1, 1);
-        String expected = "library(tidyverse)\n" +
+        String expected = "library(tidyverse)\noutputs <- list()\n" +
             "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
-            "outputs <- list()\n" +
-            "outputs[[length(outputs) + 1]] <- mean(Revenue)\n" +
-            "if (mean(Revenue) > mean(Costs)) {\n" +
-            "  outputs[[length(outputs) + 1]] <- summary(data %>% select(Revenue))\n" +
+            "outputs[[length(outputs) + 1]] <- mean(pull(data, Revenue))\n" +
+            "if (mean(pull(data, Revenue)) > mean(pull(data, Costs))) {\n" +
+            "  outputs[[length(outputs) + 1]] <- summary(data %>% select(Revenue) %>% mutate(across(where(is.character), as.factor)))\n" +
             "}\n" +
             "outputs[[length(outputs) + 1]] <- \"Done\"\n";
         assertEquals(expected, generator.generate(program));
+    }
+
+    @Test
+    public void testFunctionFilterRegionWithOutput() throws Exception {
+        // Test case 16: function that filters and outputs summary
+        // load "data.csv"
+        // define FilterRegion(region:text):
+        //     keep rows where 'Region' = region
+        //     output summary of 'Revenue'
+        // FilterRegion("BC")
+        Parameter regionParam = parameter("region", TokenType.STRING_LITERAL, 2, 1);
+        Block funcBody = block(
+                new KeepRowsStatement(token(TokenType.KEEP, "keep", 3, 1), token(TokenType.ROWS, "rows", 3, 6), token(TokenType.WHERE, "where", 3, 11),
+                        comparison(column("Region", 3, 20), TokenType.EQUALS, paramRef("region", 3, 30)), 3, 1),
+                new OutputStatement(new SummaryExpr(List.of(column("Revenue", 4, 1)), 4, 1), 4, 1));
+        FunctionDefinition filterRegion = new FunctionDefinition(token(TokenType.DEFINE, "define", 2, 1), token(TokenType.IDENTIFIER, "FilterRegion", 2, 8), token(TokenType.LPAREN, "(", 2, 20),
+                List.of(regionParam), token(TokenType.RPAREN, ")", 2, 35), token(TokenType.COLON, ":", 2, 36), funcBody, 2, 1);
+        FunctionCall call = new FunctionCall("FilterRegion", List.of(argument(null, stringLiteral("BC", 5, 15), 5, 15)), null, 5, 1);
+        Program program = programWithLoad(TEST_DATA_PATH, filterRegion, call);
+
+        String expected = "library(tidyverse)\noutputs <- list()\n" +
+            "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
+            "FilterRegion <- function(region) {\n" +
+            "  data <<- data %>% filter(Region == region)\n" +
+            "  outputs[[length(outputs) + 1]] <<- summary(data %>% select(Revenue) %>% mutate(across(where(is.character), as.factor)))\n" +
+            "}\n" +
+            "FilterRegion(\"BC\")\n";
+        assertEquals(expected, generator.generate(program));
+    }
+
+    @Test
+    public void testIntegrationFilterRegionFromDsl() throws Exception {
+        // Integration test: full pipeline from DSL text to generated R code
+        String dsl = "load \"" + TEST_DATA_PATH + "\"\n" +
+                "define FilterRegion(region:text):\n" +
+                "    keep rows where 'Region' = region\n" +
+                "    output summary of 'Revenue'\n" +
+                "FilterRegion(\"BC\")\n";
+
+        // Step 1: Tokenize + Parse
+        SyntaxTree tree = DslParseService.parseToTree(dsl);
+        assertNotNull(tree, "Parser should return a SyntaxTree");
+        assertEquals(3, tree.getStatements().size(), "Should have 3 statements: load, function def, function call");
+
+        // Step 2: Validate
+        Validator v = new Validator(tree);
+        ValidatedAST validAST = v.validate();
+        assertNotNull(validAST, "Validation should succeed");
+        Program validatedProgram = validAST.getProgram();
+
+        // Step 3: Generate R code
+        String rCode = generator.generate(validatedProgram);
+
+        assertTrue(rCode.contains("FilterRegion <- function(region)"), "Should define the function");
+        assertTrue(rCode.contains("data <<- data %>% filter(Region == region)"), "Should filter with <<- inside function");
+        assertTrue(rCode.contains("outputs[[length(outputs) + 1]] <<- summary(data %>% select(Revenue) %>% mutate(across(where(is.character), as.factor)))"), "Should output with <<- inside function");
+        assertTrue(rCode.contains("FilterRegion(\"BC\")"), "Should call the function");
+    }
+
+    @Test
+    public void testIntegrationKeepRowsSimple() throws Exception {
+        // Integration test for simple keep rows (no function) - test case 3
+        String dsl = "load \"" + TEST_DATA_PATH + "\"\n" +
+                "keep rows where 'Region' = \"BC\"\n" +
+                "output summary of 'Revenue'\n";
+
+        SyntaxTree tree = DslParseService.parseToTree(dsl);
+        assertNotNull(tree, "Parser should return a SyntaxTree");
+
+        Validator v = new Validator(tree);
+        ValidatedAST validAST = v.validate();
+        assertNotNull(validAST, "Validation should succeed");
+
+        String rCode = generator.generate(validAST.getProgram());
+        assertTrue(rCode.contains("data <- data %>% filter(Region == \"BC\")"), "Should filter for BC");
+        assertTrue(rCode.contains("outputs[[length(outputs) + 1]] <- summary(data %>% select(Revenue) %>% mutate(across(where(is.character), as.factor)))"), "Should output summary");
     }
 
     private void invokeAppendStatement(Statement stmt) throws Exception {
