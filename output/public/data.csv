@@ -1,5 +1,5 @@
-"Sale_all"
-1200
-900
-1500
-1100
+"Region","Revenue","Costs","Category","Price","Forecast","Actual","Profit","Status","Sales","Value"
+"BC",1200,800,"Electronics",15,1000,950,400,"Open",1500,42
+"Alberta",900,700,"Furniture",25,850,900,200,"Closed",800,38
+"BC",1500,900,"Electronics",18,1400,1300,600,"Open",2000,55
+"Ontario",1100,600,"Clothing",12,1000,1000,500,"Pending",1200,30
