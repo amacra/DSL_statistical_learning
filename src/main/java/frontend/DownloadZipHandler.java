@@ -15,6 +15,7 @@ public class DownloadZipHandler implements HttpHandler {
     private static final Path PUBLIC_DIR = Path.of("output/public").toAbsolutePath().normalize();
     private static final Path REPORT = PUBLIC_DIR.resolve("report.md");
     private static final Path PLOTS_DIR = PUBLIC_DIR.resolve("plots");
+    private static final Path DATASET_DIR = PUBLIC_DIR.resolve("data.csv");
 
     @Override
     public void handle(HttpExchange exchange) throws IOException {
@@ -39,7 +40,10 @@ public class DownloadZipHandler implements HttpHandler {
             // 1) report.md at root of zip
             addFileToZip(zos, REPORT, "report.md");
 
-            // 2) plots/* under plots/ (if exists)
+            // 2) data.csv at root of zip
+            addFileToZip(zos, DATASET_DIR, "data.csv");
+
+            // 3) plots/* under plots/ (if exists)
             if (Files.exists(PLOTS_DIR) && Files.isDirectory(PLOTS_DIR)) {
                 Files.walk(PLOTS_DIR)
                         .filter(Files::isRegularFile)
