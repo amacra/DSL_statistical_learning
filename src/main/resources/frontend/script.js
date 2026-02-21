@@ -7,7 +7,8 @@ const uploadBtn = document.getElementById("uploadBtn");
 const runBtn = document.getElementById("runBtn");
 const clearBtn = document.getElementById("clearBtn");
 const resetBtn = document.getElementById("resetBtn");
-const downloadBtn = document.getElementById("downloadBtn");
+const downloadResultsBtn = document.getElementById("downloadResultsBtn");
+const downloadPDFBtn = document.getElementById("downloadPDFBtn");
 
 // User input
 const fileInput = document.getElementById("csvFileInput");
@@ -38,7 +39,11 @@ fileInput.addEventListener("change", uploadCSV);
 runBtn.addEventListener("click", generateAndRender);
 clearBtn.addEventListener("click", clearInput);
 resetBtn.addEventListener("click", clearPage);
-downloadBtn.addEventListener("click", downloadResults);
+downloadPDFBtn.addEventListener("click", downloadPDF);
+
+downloadResultsBtn.addEventListener("click", () => {
+    window.location.href = "/downloadResults";
+});
 
 uploadBtn.addEventListener("click", () => {
     // Only the button opens the file selection dialog
@@ -149,7 +154,7 @@ function clearPage() {
 
 
 // Saves the output Markdown file to the user's computer
-function downloadResults() {
+function downloadMarkdown() {
     if (!lastMarkdown) {
         showOutputError("No results to download yet. Click Run first.");
         setStatus("error");
@@ -168,6 +173,41 @@ function downloadResults() {
 
     URL.revokeObjectURL(url);
 }
+
+function downloadPDF() {
+    const reportHtml = document.getElementById("output-results").innerHTML;
+
+    const w = window.open("", "_blank");
+    w.document.open();
+    w.document.write(`
+    <!doctype html>
+    <html>
+      <head>
+        <meta charset="utf-8">
+        <title>DSL Report</title>
+        <style>
+          body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; padding: 24px; }
+          img { max-width: 100%; height: auto; }
+          pre, code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+          pre { white-space: pre-wrap; word-break: break-word; }
+          h1,h2,h3 { margin: 16px 0 8px; }
+        </style>
+      </head>
+      <body>
+        ${reportHtml}
+      </body>
+    </html>
+  `);
+    w.document.close();
+
+    // Give images a moment to load before printing
+    w.onload = () => {
+        w.focus();
+        w.print();
+    };
+}
+
+
 
 /**
  * --- Helper functions ---

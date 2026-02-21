@@ -918,7 +918,7 @@ public class CodeGenerator {
 
         // Write markdown that references the image via URL path (/output/...)
         sb.append("    cat('## Plot\\n', file = \"").append(resultsPath).append("\", append = TRUE)\n");
-        sb.append("    cat(paste0('![](/output/plots/rendered-output-', i, '.png)\\n\\n'), file = \"")
+        sb.append("    cat(paste0('![](plots/rendered-output-', i, '.png)\\n\\n'), file = \"")
                 .append(resultsPath).append("\", append = TRUE)\n");
 
         sb.append("  } else {\n");

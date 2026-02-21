@@ -8,8 +8,10 @@ import java.nio.file.*;
 
 public class DirectoryHandler implements HttpHandler {
     private final Path baseDir;
+    private final String urlPrefix; // e.g. "/output/" or "/plots/"
 
-    public DirectoryHandler(String baseDir) {
+    public DirectoryHandler(String urlPrefix, String baseDir) {
+        this.urlPrefix = urlPrefix.endsWith("/") ? urlPrefix : (urlPrefix + "/");
         this.baseDir = Paths.get(baseDir).toAbsolutePath().normalize();
     }
 
@@ -17,22 +19,25 @@ public class DirectoryHandler implements HttpHandler {
     public void handle(HttpExchange exchange) throws IOException {
         if (!exchange.getRequestMethod().equalsIgnoreCase("GET")) {
             exchange.sendResponseHeaders(405, -1);
+            exchange.close();
             return;
         }
 
         String urlPath = exchange.getRequestURI().getPath();   // e.g. /output/plots/a.png
-        String rel = urlPath.replaceFirst("^/output/?", "");   // plots/a.png
+        String rel = urlPath.replaceFirst("^" + java.util.regex.Pattern.quote(urlPrefix), ""); // a.png
 
         Path target = baseDir.resolve(rel).normalize();
 
         // Prevent path traversal: /output/../../secret
         if (!target.startsWith(baseDir)) {
             exchange.sendResponseHeaders(403, -1);
+            exchange.close();
             return;
         }
 
         if (!Files.exists(target) || Files.isDirectory(target)) {
             exchange.sendResponseHeaders(404, -1);
+            exchange.close();
             return;
         }
 
