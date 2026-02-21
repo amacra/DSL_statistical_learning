@@ -918,6 +918,13 @@ public class Parser {
             String colName = (String) colToken.getLiteral();
             ColumnName column = new ColumnName(colName, colToken, colToken.getLine(), colToken.getColumn());
             return new MeanExpr(meanToken, ofToken, column, meanToken.getLine(), meanToken.getColumn());
+        } else if (token.getType() == TokenType.MEDIAN) {
+            Token medianToken = advance();
+            expectAndConsume(TokenType.OF, "Expected 'of' after 'median'");
+            Token colToken = expectAndConsume(TokenType.COLUMN_NAME, "Expected column name after 'of'");
+            String colName = (String) colToken.getLiteral();
+            ColumnName column = new ColumnName(colName, colToken, colToken.getLine(), colToken.getColumn());
+            return new MedianExpr(column, medianToken.getLine(), medianToken.getColumn());
         } else if (token.getType() == TokenType.MODE) {
             // Parse "mode of 'ColumnName'"
             Token modeToken = advance();

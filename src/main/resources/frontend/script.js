@@ -129,6 +129,7 @@ async function generateAndRender() {
         lastMarkdown = md;
         setStatus("done");
         setLastRun();
+        showOutputHint("Done! Download the resulting CSV file using \"Download Results (.zip)\" above.");
 
     } catch (err) {
         setStatus("error");
@@ -273,10 +274,17 @@ function showOutputError(message) {
     outputStatus.classList.add("error");
 }
 
+// Displays a success/info hint in the output status area
+function showOutputHint(message) {
+    outputStatus.textContent = message;
+    outputStatus.classList.remove("muted", "error");
+    outputStatus.classList.add("success");
+}
+
 // Removes the output error
 function clearOutputError() {
     outputStatus.textContent = "";
-    outputStatus.classList.remove("error");
+    outputStatus.classList.remove("error", "success");
     outputStatus.classList.add("muted");
 }
 

@@ -559,13 +559,24 @@ public class CodeGenerator {
 
         String outputExpr = generateOutputExpression(stmt.getOut());
         String assignOp = isInsideFunction ? "<<-" : "<-";
-        String outputLine = "outputs[[length(outputs) + 1]] " + assignOp + " " + outputExpr;
+        boolean isSummary = stmt.getOut() instanceof SummaryExpr;
+
+        StringBuilder lines = new StringBuilder();
         if (!outputsInitialized) {
             outputsInitialized = true;
-            return "outputs <- list()\n" + outputLine;
+            lines.append("outputs <- list()\n");
         }
-
-        return outputLine;
+        // START: help render markdown summary properly - Composer 21 Feb 2026
+        if (isSummary) {
+            lines.append("{ .tmp_out ").append(assignOp).append(" ").append(outputExpr)
+                 .append("; attr(.tmp_out, \"output_type\") ").append(assignOp)
+                 .append(" \"summary\"; outputs[[length(outputs) + 1]] ").append(assignOp)
+                 .append(" .tmp_out }");
+        } else {
+            lines.append("outputs[[length(outputs) + 1]] ").append(assignOp).append(" ").append(outputExpr);
+        }
+        // END: help render markdown summary properly - Composer 21 Feb 2026
+        return lines.toString();
     }
 
     private String generateOutputExpression(Expression expr) {
@@ -959,12 +970,15 @@ public class CodeGenerator {
         sb.append("    ggsave(img_file, plot = item, width = 6, height = 4)\n");
 
         // Write markdown that references the image via URL path (/output/...)
-        sb.append("    cat('## Plot\\n', file = \"").append(resultsPath).append("\", append = TRUE)\n");
+        sb.append("    cat('#### Plot\\n', file = \"").append(resultsPath).append("\", append = TRUE)\n");
         sb.append("    cat(paste0('![](plots/rendered-output-', i, '.png)\\n\\n'), file = \"")
                 .append(resultsPath).append("\", append = TRUE)\n");
 
         sb.append("  } else {\n");
-        sb.append("    cat('## Summary\\n```\\n', file = \"").append(resultsPath).append("\", append = TRUE)\n");
+        sb.append("    if (!is.null(attr(item, \"output_type\")) && attr(item, \"output_type\") == \"summary\") {\n");
+        sb.append("      cat('#### Summary\\n', file = \"").append(resultsPath).append("\", append = TRUE)\n");
+        sb.append("    }\n");
+        sb.append("    cat('```\\n', file = \"").append(resultsPath).append("\", append = TRUE)\n");
         sb.append("    cat(paste0(capture.output(item), collapse = \"\\n\"), file = \"")
                 .append(resultsPath).append("\", append = TRUE)\n");
         sb.append("    cat('\\n```\\n\\n', file = \"").append(resultsPath).append("\", append = TRUE)\n");

@@ -241,6 +241,7 @@ h1, h2 { margin: 0; }
 .link:hover { text-decoration: underline; }
 .muted { color: #6b7280; }
 .error { color: #972a2a; }
+.success { color: #15803d; }
 
 
 /* footer */
