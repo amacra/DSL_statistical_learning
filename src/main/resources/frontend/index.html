@@ -1,36 +1,94 @@
 <!DOCTYPE html>
-
 <html lang="en">
     <head>
-        <title>DSL Frontend Testing!</title>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>DSL Workspace</title>
         <link rel="stylesheet" href="styles.css">
     </head>
     
     <body>
-        <header>
-            <h1>DSL Frontend Testing!</h1>
-        </header>
-        <main class="container">
-            <div id="input-container">
-                <h2>DSL Entry</h2>
-                <input type="file" id="csv-file" accept=".csv" />
-                <button onclick=uploadCSV()>Upload CSV</button>
-                <pre id="upload-status"></pre>
-                <br>
-                <textarea id="dsl-input" rows="20" cols="50" placeholder="Type your DSL here..."></textarea>
-                <br>
-                <button id="parse_button" onclick=generateAndRender()>Parse</button>
-                <pre id="result"></pre>
-            </div>
+        <div class="app">
+            <header class="topbar">
+                <h1>D.S.L. Workspace</h1>
 
-            <div id="output-container">
-                <h2>Output</h2>
-                <div id="output-results"> </div>
-            </div>
+                <div class="topbar__right">
+                    <div class="status status--idle" id="status">
+                        <span class="status__dot" id="status-dot"></span>
+                        <span class="status__text" id="status-text">Idle</span>
+                    </div>
 
-        </main>
+                    <div class="actions">
+                        <button id="runBtn" class="btn btn--start" type="button">Run ▶</button>
+                        <button id="resetBtn" class="btn btn--warning" type="button">Reset ↩︎</button>
+                    </div>
+
+                </div>
+            </header>
+
+            <main class="main">
+
+                <!-- Left side: INPUT -->
+                <section class="pane" id="input-container">
+
+                    <div class="pane__header">
+                        <h2 class="pane__title">Input</h2>
+                        <div class="pane__tools">
+                            <input type="file" id="csvFileInput" accept=".csv" hidden />
+                            <button class="btn" id="uploadBtn" type="button">Upload Dataset</button>
+                            <button class="btn" id="clearBtn" type="button">Clear</button>
+                        </div>
+                    </div>
+
+                    <div class="pane__body">
+                        <pre id="upload-status" class="muted"></pre>
+
+                        <label class="sr-only" for="dsl-input" hidden>DSL input</label>
+                        <textarea
+                                id="dsl-input"
+                                class="editor"
+                                placeholder="Type DSL here..."
+                                spellcheck="false"
+                        ></textarea>
+                    </div>
+
+                    <div class="pane__footer">
+                        <a class="link" href="https://docs.google.com/document/d/1Jnc_W7BEozWxwU3u9C4pINq88DjV4Kd0BjKg7GEAjHk/edit?usp=sharing" target="_blank" id="docsLink">View User Documentation</a>
+                    </div>
+
+                </section>
+
+
+                <!-- Right side: OUTPUT -->
+                <section class="pane" id="output-container">
+
+                    <div class="pane__header">
+                        <h2 class="pane__title">Output</h2>
+                        <div class="pane__tools">
+                            <button class="btn" id="downloadBtn" type="button">Download Results</button>
+                        </div>
+                    </div>
+
+                    <div class="pane__body">
+                        <pre id="output-status" class="muted"></pre>
+                        <div id="output-results" class="preview"></div>
+                    </div>
+
+                    <div class="pane__footer">
+                        <span class="muted">Last run: <span id="last-run">-</span></span>
+                    </div>
+
+                </section>
+            </main>
+
+            <footer class="footer">
+                Made by Andrea Fu, Grace Gale, Wasay Hayat, Anna MacRae, and Rahul Nijjar for CPSC 410 2025W2
+            </footer>
+
+        </div>
 
         <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
         <script src="script.js"></script>
+
     </body>
 </html>
