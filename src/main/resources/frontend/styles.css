@@ -257,3 +257,10 @@ h1, h2 { margin: 0; }
 @media (max-width: 900px) {
     .main { grid-template-columns: 1fr; }
 }
+
+/* for Markdown img previews */
+.preview img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+}
