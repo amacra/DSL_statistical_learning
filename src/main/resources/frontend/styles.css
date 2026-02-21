@@ -236,11 +236,11 @@ h1, h2 { margin: 0; }
 }
 
 
-
 /* links + misc */
 .link { color: #2563eb; text-decoration: none; }
 .link:hover { text-decoration: underline; }
 .muted { color: #6b7280; }
+.error { color: #972a2a; }
 
 
 /* footer */

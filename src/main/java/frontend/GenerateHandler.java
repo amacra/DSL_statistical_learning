@@ -29,7 +29,6 @@ public class GenerateHandler implements HttpHandler {
             exchange.getResponseHeaders().set("Content-Type", "text/markdown; charset=utf-8");
             exchange.sendResponseHeaders(200, bytes.length);
             exchange.getResponseBody().write(bytes);
-            exchange.getResponseBody().close();
         } catch (Exception e) {
             // Log it so you can see the real reason in terminal
             e.printStackTrace();

@@ -19,7 +19,7 @@ let lastRunTime = document.getElementById("last-run");
 
 // Errors
 const uploadStatus = document.getElementById("upload-status");
-const outputError = document.getElementById("output-status");
+const outputStatus = document.getElementById("output-status");
 
 // Status Indicator
 const statusEl = document.getElementById("status");
@@ -57,13 +57,13 @@ async function uploadCSV() {
 
     // Checks if user has uploaded a file
     if (!file) {
-        uploadStatus.textContent = "Please choose a CSV file first.";
+        setUploadMsg("Please choose a CSV file first.", true);
         return;
     }
 
     try {
         // Attempt to upload the file
-        uploadStatus.textContent = `Uploading ${file.name}...`;
+        setUploadMsg(`Uploading ${file.name}...`, false);
         uploadBtn.disabled = true;
 
         const content = await file.text();
@@ -74,11 +74,19 @@ async function uploadCSV() {
             headers: { "Content-Type": "application/json; charset=utf-8" },
             body: JSON.stringify({ filename: file.name, content })
         });
-        uploadStatus.textContent = await resp.text();
+
+        const msg = await resp.text(); // read once
+
+        if (!resp.ok) {
+            setUploadMsg(msg || `Upload failed (${resp.status})`, true);
+            return;
+        }
+        setUploadMsg(msg || `Uploaded ${file.name}.`, false);
 
     } catch (err) {
         console.error(err);
-        uploadStatus.textContent = "Upload failed. Please try again.";
+        setUploadMsg("Upload failed. Please try again.", true);
+        setStatus("error");
 
     } finally {
         uploadBtn.disabled = false;
@@ -90,25 +98,24 @@ async function uploadCSV() {
 // Calls the pipeline to generate and display results
 async function generateAndRender() {
 
-    // Checks if user has uploaded a file
+    // Checks if user has input any DSL
     if (!DSLInput.value) {
-        generatorOutput.innerHTML = "Please enter your DSL code first.";
+        showOutputError("Please enter your DSL code first.");
+        setStatus("error");
         return;
     }
 
     setStatus("running");
+    clearOutputError();
 
     try {
-        // TODO: add updates to 'last run'
-        // Calls the generator (handled by server)
-        const resp = await fetch('/generate', {
+        const md = await fetchOrThrow('/generate', {
             method: "POST",
             headers: { "Content-Type": "text/plain; charset=utf-8" },
             body: DSLInput.value
         });
 
         // Display the output
-        const md = await resp.text();
         generatorOutput.innerHTML  = await Promise.resolve(marked.parse(md)); // don't change or it breaks
         lastMarkdown = md;
         setStatus("done");
@@ -117,7 +124,8 @@ async function generateAndRender() {
     } catch (err) {
         setStatus("error");
         console.error(err);
-        generatorOutput.innerHTML = err;
+        showOutputError(err.message);
+        generatorOutput.innerHTML = "";
     }
 }
 
@@ -125,23 +133,26 @@ async function generateAndRender() {
 function clearInput() {
     DSLInput.value = "";
     uploadStatus.textContent = "";
+    setStatus("idle");
 }
 
 // Clears the input & output when Reset button is pressed
 function clearPage() {
     DSLInput.value = "";
     uploadStatus.textContent = "";
-    outputError.textContent = "";
     generatorOutput.innerHTML = "";
     lastRunTime.textContent = "-";
     lastMarkdown = "";
+    setStatus("idle");
+    clearOutputError();
 }
 
 
 // Saves the output Markdown file to the user's computer
 function downloadResults() {
     if (!lastMarkdown) {
-        outputError.textContent = "No results to download yet. Click Run first."
+        showOutputError("No results to download yet. Click Run first.");
+        setStatus("error");
         return;
     }
 
@@ -180,6 +191,7 @@ function setStatus(state) {
     if (state === "error") statusTextEl.textContent = "Error";
 }
 
+// Sets the 'Last Run' indicator to current time
 function setLastRun() {
     let now = new Date();
     const timeOptions = {
@@ -190,5 +202,42 @@ function setLastRun() {
     const formattedTime = now.toLocaleTimeString('en-US', timeOptions);
 
     lastRunTime.textContent = formattedTime;
+}
 
+// Fetches from backend (if success), or throws error
+async function fetchOrThrow(url, options) {
+    const resp = await fetch(url, options);
+
+    const contentType = resp.headers.get("content-type") || "";
+    const bodyText = await resp.text(); // read once
+
+    if (resp.ok) return bodyText;
+
+    // If the server ever returns HTML, don't show it raw
+    const looksLikeHtml = contentType.includes("text/html") || /<\/?[a-z][\s\S]*>/i.test(bodyText);
+    const msg = looksLikeHtml
+        ? `Request failed (${resp.status}). Server returned an HTML error page — check server logs.`
+        : (bodyText || `Request failed (${resp.status}).`);
+
+    throw new Error(msg);
+}
+
+// Displays the output error
+function showOutputError(message) {
+    outputStatus.textContent = message;   // safe
+    outputStatus.classList.remove("muted");
+    outputStatus.classList.add("error");
+}
+
+// Removes the output error
+function clearOutputError() {
+    outputStatus.textContent = "";
+    outputStatus.classList.remove("error");
+    outputStatus.classList.add("muted");
+}
+
+// Sets the file upload status message
+function setUploadMsg(message, isError) {
+    uploadStatus.textContent = message;
+    uploadStatus.className = isError ? "error" : "muted";
 }
