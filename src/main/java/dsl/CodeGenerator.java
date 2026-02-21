@@ -12,7 +12,6 @@ public class CodeGenerator {
     public String generate(Program program) {
         StringBuilder sb = new StringBuilder();
         // sb.append("library(tidyverse)\n");
-        // TODO fixing error with tidyverse
         sb.append("library(readr)\n");
         sb.append("library(dplyr)\n");
         sb.append("library(ggplot2)\n");

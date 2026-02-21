@@ -13,7 +13,7 @@ public class DslParseService {
         return tree;
     }
 
-    /** For testing: returns a human-readable string of the syntax tree. */
+    /** For production: returns a string of parsed input, or error */
     public static String parseToString(String input) {
         try {
             SyntaxTree tree = parseToTree(input);

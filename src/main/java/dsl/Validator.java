@@ -62,10 +62,11 @@ public class Validator {
         String path;
         if (program.getStatements().get(0) instanceof LoadStatement) {
             String p = ((LoadStatement) program.getStatements().get(0)).getPath().getString();
+            System.out.println(p);
             if (p == "src/test/testCSV/test.csv") {
                 path = p;
             } else {
-                path = "output/" + p;
+                path = "output/uploads/" + p;
             }
 
         } else {
