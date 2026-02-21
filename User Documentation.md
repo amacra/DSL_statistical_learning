@@ -24,7 +24,7 @@ All of the above can be done with conditional branching or wrapped into a named 
 
 ## **General rules:**
 
-* The first statement must load the CSV file.  
+* The CSV file may only be loaded in the first statement.
 * Each new statement must begin on a new line.  
 * Column names are case-sensitive and should be enclosed in single quotes, e.g. `‘column1’`  
 * Commas may only be used as a list separator for columns, e.g. `‘column1’, ‘column2’`  
