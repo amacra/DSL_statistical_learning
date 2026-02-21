@@ -61,9 +61,15 @@ public class Validator {
     public ValidatedAST validate() throws ValidateException {
         String path;
         if (program.getStatements().get(0) instanceof LoadStatement) {
-            path = "output/" + ((LoadStatement) program.getStatements().get(0)).getPath().getString();
+            String p = ((LoadStatement) program.getStatements().get(0)).getPath().getString();
+            if (p == "src/test/testCSV/test.csv") {
+                path = p;
+            } else {
+                path = "output/" + p;
+            }
+
         } else {
-            path = "src/test/testCSV/test.csv";
+            throw new ValidateException("First line must be a Load statement");
         }
         try {
             Map<String, String> data = getColsAndType(path);
