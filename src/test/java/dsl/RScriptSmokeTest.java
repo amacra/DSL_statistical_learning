@@ -14,7 +14,7 @@ public class RScriptSmokeTest {
         String rscript = resolveRscript();
         Assumptions.assumeTrue(rscript != null, "Rscript not available; skipping R execution");
 
-        int exitCode = runRscript(rscript, "src/test/testData/smoke-test.R");
+        int exitCode = runRscript(rscript, "output/uploads/testData/smoke-test.R");
         assertEquals(0, exitCode);
     }
 

@@ -27,14 +27,14 @@ public class CodeGeneratorOutputTest {
 
     @Test
     public void testGenerateAndPreviewOutput() throws IOException {
-        String dataPath = "src/test/testData/data.csv";
-        String outputDataPath = "src/test/testData/new_data.csv";
-        String resultsPath = "src/test/testData/results.md";
-        String plotOutputPath = "src/test/testData/rendered-output-01.png";
-        String scriptPath = "src/test/testData/generated-script.R";
+        String dataPath = "output/uploads/testData/data.csv";
+        String outputDataPath = "output/uploads/testData/new_data.csv";
+        String resultsPath = "output/uploads/testData/results.md";
+        String plotOutputPath = "output/uploads/testData/rendered-output-01.png";
+        String scriptPath = "output/uploads/testData/generated-script.R";
 
         // Ensure directory exists before running
-        Files.createDirectories(Paths.get("src/test/testData"));
+        Files.createDirectories(Paths.get("output/uploads/testData"));
 
         LoadStatement load = new LoadStatement(new StringLiteral(dataPath, 1, 1), 1, 1);
         ColumnName revenue = new ColumnName("Revenue", null, 2, 10);
@@ -49,7 +49,7 @@ public class CodeGeneratorOutputTest {
         statements.add(scatter);
         statements.add(summary);
 
-        String expected = "library(tidyverse)\n" +
+        String expected = "library(readr)\n" + "library(dplyr)\n" + "library(ggplot2)\n" +
                 "data <- read_csv(\"" + dataPath + "\")\n" +
             "data <- data %>% select(Revenue, Costs)\n" +
             "outputs <- list()\n" +
@@ -57,7 +57,7 @@ public class CodeGeneratorOutputTest {
             "outputs[[length(outputs) + 1]] <- summary(data %>% select(Revenue, Costs))\n";
 
         String rScript = expected +
-            "if (!dir.exists(\"src/test/testData\")) dir.create(\"src/test/testData\", recursive = TRUE)\n" + // Ensure path exists
+            "if (!dir.exists(\"output/uploads/testData\")) dir.create(\"output/uploads/testData\", recursive = TRUE)\n" + // Ensure path exists
             "write_csv(data, \"" + outputDataPath + "\")\n" +
             "if (file.exists(\"" + resultsPath + "\")) file.remove(\"" + resultsPath + "\")\n" +
             "file.create(\"" + resultsPath + "\")\n" + // Explicitly initialize the file

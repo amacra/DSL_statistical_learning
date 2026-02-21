@@ -1,0 +1,17 @@
+{
+  "name": "project",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.students.cs.ubc.ca/CPSC410-2025W-T2/Project1Group3.git"
+  },
+  "private": true,
+  "dependencies": {
+    "marked": "^17.0.1"
+  }
+}

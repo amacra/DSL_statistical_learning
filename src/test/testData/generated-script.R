@@ -1,4 +1,6 @@
-library(tidyverse)
+library(readr)
+library(dplyr)
+library(ggplot2)
 data <- read_csv("src/test/testData/data.csv")
 data <- data %>% select(Revenue, Costs)
 outputs <- list()
