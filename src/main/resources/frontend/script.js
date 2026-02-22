@@ -45,6 +45,8 @@ downloadResultsBtn.addEventListener("click", () => {
     window.location.href = "/downloadResults";
 });
 
+
+
 uploadBtn.addEventListener("click", () => {
     // Only the button opens the file selection dialog
     fileInput.click();
