@@ -3,16 +3,24 @@ package dsl;
 import dsl.parser.*;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class CodeGenerator {
 
     private boolean outputsInitialized = false;
+    /** When true, data-modifying statements use R's <<- to assign to global scope (for use inside functions). */
+    private boolean isInsideFunction = false;
+    /** Names of column-type parameters in the current function scope, used to emit !!sym() in R. */
+    private Set<String> columnParams = new HashSet<>();
 
+    // generated code used to assign <<- vs <- by Composer 1
     public String generate(Program program) {
         StringBuilder sb = new StringBuilder();
         sb.append("library(tidyverse)\n");
-        outputsInitialized = false;
+        sb.append("outputs <- list()\n");  // Ensure outputs exists before any code (including function bodies) runs
+        outputsInitialized = true;
 
         if (program == null || program.getStatements() == null || program.getStatements().isEmpty()) {
             throw new IllegalStateException("Program must contain at least one statement");
@@ -139,7 +147,7 @@ public class CodeGenerator {
 
         String condition = generateConditionExpression(stmt.getCondition());
         condition = stripOuterParentheses(condition);
-        return "data <- data %>% filter(" + condition + ")";
+        return "data " + dataAssignOp() + " data %>% filter(" + condition + ")";
     }
 
     private String stripOuterParentheses(String condition) {
@@ -152,6 +160,11 @@ public class CodeGenerator {
         }
 
         return condition;
+    }
+
+    /** Returns <- for normal scope, <<- when inside a function (to modify global data). */
+    private String dataAssignOp() {
+        return isInsideFunction ? "<<-" : "<-";
     }
 
     private String generateDropRows(DropRowsStatement stmt) {
@@ -309,6 +322,9 @@ public class CodeGenerator {
             if (ref.getName() == null || ref.getName().isBlank()) {
                 throw new UnsupportedOperationException("Parameter reference requires a name");
             }
+            if (columnParams.contains(ref.getName())) {
+                return "!!sym(" + ref.getName() + ")";
+            }
             return ref.getName();
         }
 
@@ -334,7 +350,7 @@ public class CodeGenerator {
             if (column == null || column.getName() == null || column.getName().isBlank()) {
                 throw new UnsupportedOperationException("Mean expression requires a column");
             }
-            return "mean(" + column.getName() + ")";
+            return "mean(pull(data, " + column.getName() + "))";
         }
 
         if (expr instanceof Statistics) {
@@ -360,8 +376,14 @@ public class CodeGenerator {
             throw new UnsupportedOperationException("New column statement requires a name and expression");
         }
 
-        String name = generateNewColumnName(stmt.getName());
         String expr = generateNewColumnExpression(stmt.getExpr());
+        boolean isDynamic = stmt.getName() instanceof ParameterReference
+                && columnParams.contains(((ParameterReference) stmt.getName()).getName());
+        if (isDynamic) {
+            String name = "!!sym(" + ((ParameterReference) stmt.getName()).getName() + ")";
+            return "data <- data %>% mutate(" + name + " := " + expr + ")";
+        }
+        String name = generateNewColumnName(stmt.getName());
         return "data <- data %>% mutate(" + name + " = " + expr + ")";
     }
 
@@ -536,13 +558,25 @@ public class CodeGenerator {
         }
 
         String outputExpr = generateOutputExpression(stmt.getOut());
-        String outputLine = "outputs[[length(outputs) + 1]] <- " + outputExpr;
+        String assignOp = isInsideFunction ? "<<-" : "<-";
+        boolean isSummary = stmt.getOut() instanceof SummaryExpr;
+
+        StringBuilder lines = new StringBuilder();
         if (!outputsInitialized) {
             outputsInitialized = true;
-            return "outputs <- list()\n" + outputLine;
+            lines.append("outputs <- list()\n");
         }
-
-        return outputLine;
+        // START: help render markdown summary properly - Composer 21 Feb 2026
+        if (isSummary) {
+            lines.append("{ .tmp_out ").append(assignOp).append(" ").append(outputExpr)
+                 .append("; attr(.tmp_out, \"output_type\") ").append(assignOp)
+                 .append(" \"summary\"; outputs[[length(outputs) + 1]] ").append(assignOp)
+                 .append(" .tmp_out }");
+        } else {
+            lines.append("outputs[[length(outputs) + 1]] ").append(assignOp).append(" ").append(outputExpr);
+        }
+        // END: help render markdown summary properly - Composer 21 Feb 2026
+        return lines.toString();
     }
 
     private String generateOutputExpression(Expression expr) {
@@ -565,22 +599,26 @@ public class CodeGenerator {
         if (expr instanceof MeanExpr) {
             MeanExpr mean = (MeanExpr) expr;
             ColumnName column = mean.getColumn();
-            return "mean(" + requireColumnName(column, "Mean expression requires a column") + ")";
+            String col = requireColumnName(column, "Mean expression requires a column");
+            return "mean(pull(data, " + col + "))";
         }
 
         if (expr instanceof MedianExpr) {
             ColumnName column = ((MedianExpr) expr).getColumn();
-            return "median(" + requireColumnName(column, "Median expression requires a column") + ")";
+            String col = requireColumnName(column, "Median expression requires a column");
+            return "median(pull(data, " + col + "))";
         }
 
         if (expr instanceof ModeExpr) {
             ColumnName column = ((ModeExpr) expr).getColumn();
-            return "mode(" + requireColumnName(column, "Mode expression requires a column") + ")";
+            String col = requireColumnName(column, "Mode expression requires a column");
+            return "mode(pull(data, " + col + "))";
         }
 
         if (expr instanceof SdExpr) {
             ColumnName column = ((SdExpr) expr).getColumn();
-            return "sd(" + requireColumnName(column, "Standard deviation expression requires a column") + ")";
+            String col = requireColumnName(column, "Standard deviation expression requires a column");
+            return "sd(pull(data, " + col + "))";
         }
 
         if (expr instanceof CountRowsExpr) {
@@ -600,10 +638,12 @@ public class CodeGenerator {
         if (expr instanceof SummaryExpr) {
             SummaryExpr summary = (SummaryExpr) expr;
             List<ColumnName> columns = summary.getColumns();
+            // fix "Region Mode: character" issue
+            String factorConvert = " %>% mutate(across(where(is.character), as.factor))";
             if (columns == null || columns.isEmpty()) {
-                return "summary(data)";
+                return "summary(data" + factorConvert + ")";
             }
-            return "summary(data %>% select(" + formatColumnNames(columns) + "))";
+            return "summary(data %>% select(" + formatColumnNames(columns) + ")" + factorConvert + ")";
         }
 
         throw new UnsupportedOperationException("Unsupported statistics expression: " + expr.getClass().getName());
@@ -707,16 +747,6 @@ public class CodeGenerator {
         return sb.toString();
     }
 
-    private void appendBlockStatements(StringBuilder sb, Block block, String indent) {
-        if (block == null || block.getStatements() == null) {
-            return;
-        }
-
-        for (Statement statement : block.getStatements()) {
-            appendStatement(sb, statement, indent);
-        }
-    }
-
     private boolean ifContainsOutput(IfStatement stmt) {
         if (stmt == null) {
             return false;
@@ -754,6 +784,15 @@ public class CodeGenerator {
         return false;
     }
 
+    private void appendBlockStatements(StringBuilder sb, Block block, String indent) {
+        if (block == null || block.getStatements() == null) {
+            return;
+        }
+        for (Statement statement : block.getStatements()) {
+            appendStatement(sb, statement, indent);
+        }
+    }
+
     private String generateFunctionDefinition(FunctionDefinition stmt, String indent) {
         if (stmt == null || stmt.getBody() == null || stmt.getBody().getStatements() == null) {
             throw new UnsupportedOperationException("Function definition requires a body");
@@ -769,7 +808,21 @@ public class CodeGenerator {
 
         StringBuilder sb = new StringBuilder();
         sb.append(name).append(" <- function(").append(params).append(") {\n");
-        appendBlockStatements(sb, stmt.getBody(), indent + "  ");
+        boolean prev = isInsideFunction;
+        Set<String> prevColumnParams = columnParams;
+        isInsideFunction = true;
+        columnParams = new HashSet<>();
+        for (Parameter p : parameters) {
+            if (p.getParamType() == ParamType.COLUMN) {
+                columnParams.add(p.getStringName());
+            }
+        }
+        try {
+            appendBlockStatements(sb, stmt.getBody(), indent + "  ");
+        } finally {
+            isInsideFunction = prev;
+            columnParams = prevColumnParams;
+        }
         sb.append(indent).append("}");
         return sb.toString();
     }
@@ -839,7 +892,7 @@ public class CodeGenerator {
             if (column.getName() == null || column.getName().isBlank()) {
                 throw new UnsupportedOperationException("Function call requires a valid column name");
             }
-            return column.getName();
+            return "\"" + column.getName() + "\"";
         }
 
         if (value instanceof StringLiteral) {
@@ -917,15 +970,18 @@ public class CodeGenerator {
         sb.append("    ggsave(img_file, plot = item, width = 6, height = 4)\n");
 
         // Write markdown that references the image via URL path (/output/...)
-        sb.append("    cat('## Plot\\n', file = \"").append(resultsPath).append("\", append = TRUE)\n");
+        sb.append("    cat('#### Plot\\n', file = \"").append(resultsPath).append("\", append = TRUE)\n");
         sb.append("    cat(paste0('![](plots/rendered-output-', i, '.png)\\n\\n'), file = \"")
                 .append(resultsPath).append("\", append = TRUE)\n");
 
         sb.append("  } else {\n");
-        sb.append("    cat('## Summary\\n', file = \"").append(resultsPath).append("\", append = TRUE)\n");
+        sb.append("    if (!is.null(attr(item, \"output_type\")) && attr(item, \"output_type\") == \"summary\") {\n");
+        sb.append("      cat('#### Summary\\n', file = \"").append(resultsPath).append("\", append = TRUE)\n");
+        sb.append("    }\n");
+        sb.append("    cat('```\\n', file = \"").append(resultsPath).append("\", append = TRUE)\n");
         sb.append("    cat(paste0(capture.output(item), collapse = \"\\n\"), file = \"")
                 .append(resultsPath).append("\", append = TRUE)\n");
-        sb.append("    cat('\\n\\n', file = \"").append(resultsPath).append("\", append = TRUE)\n");
+        sb.append("    cat('\\n```\\n\\n', file = \"").append(resultsPath).append("\", append = TRUE)\n");
         sb.append("  }\n");
         sb.append("}\n");
 

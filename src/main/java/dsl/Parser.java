@@ -549,10 +549,15 @@ public class Parser {
                 expectAndConsume(TokenType.COMMA, "Expected ',' between parameters");
             }
             
-            // Parse parameter: identifier:identifier
+            // Parse parameter: identifier:type
             Token nameToken = expectAndConsume(TokenType.IDENTIFIER, "Expected parameter name");
             Token colonToken = expectAndConsume(TokenType.COLON, "Expected ':' after parameter name");
-            Token typeToken = expectAndConsume(TokenType.IDENTIFIER, "Expected parameter type");
+            Token typeToken;
+            if (peek().getType() == TokenType.IDENTIFIER || peek().getType() == TokenType.COLUMN) {
+                typeToken = advance();
+            } else {
+                throw new ParseException("Expected parameter type");
+            }
             
             // Validate parameter type
             String typeString = typeToken.getOriginalString();
@@ -591,13 +596,7 @@ public class Parser {
                     }
                 }
                 advance(); // consume DEDENT
-                // Check if we're back at top level (multiple DEDENTs)
-                if (peek().getType() == TokenType.DEDENT || peek().getType() == TokenType.EOF) {
-                    if (peek().getType() == TokenType.DEDENT) {
-                        advance(); // consume second DEDENT
-                    }
-                    break;
-                }
+                break;
             } else if (peek().getType() == TokenType.IF) {
                 Statement stmt = parseIfStatement();
                 if (stmt != null) {
@@ -919,6 +918,13 @@ public class Parser {
             String colName = (String) colToken.getLiteral();
             ColumnName column = new ColumnName(colName, colToken, colToken.getLine(), colToken.getColumn());
             return new MeanExpr(meanToken, ofToken, column, meanToken.getLine(), meanToken.getColumn());
+        } else if (token.getType() == TokenType.MEDIAN) {
+            Token medianToken = advance();
+            expectAndConsume(TokenType.OF, "Expected 'of' after 'median'");
+            Token colToken = expectAndConsume(TokenType.COLUMN_NAME, "Expected column name after 'of'");
+            String colName = (String) colToken.getLiteral();
+            ColumnName column = new ColumnName(colName, colToken, colToken.getLine(), colToken.getColumn());
+            return new MedianExpr(column, medianToken.getLine(), medianToken.getColumn());
         } else if (token.getType() == TokenType.MODE) {
             // Parse "mode of 'ColumnName'"
             Token modeToken = advance();
