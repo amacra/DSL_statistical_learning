@@ -45,7 +45,7 @@ The only prerequisite is [Docker Desktop](https://www.docker.com/products/docker
    ```bash
    docker run --rm -p 8000:8000 dsl-project
    ```
-   Then open http://localhost:8000 in your browser. Open this on Chrome.
+   Then open http://localhost:8000 on Chrome.
 
    **Important:** If you see "tidyverse not found", make sure you're running the app via Docker (the command above), not `mvn exec:java`. Stop any local server first, then run the container.
 
