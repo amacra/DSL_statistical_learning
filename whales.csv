@@ -1,0 +1,9 @@
+Species,Location,Length_m,Weight_kg,Population,Status,Year_Observed,Diet,Migration
+Blue Whale,Pacific,29,150000,10000,Endangered,2023,Krill,Yes
+Humpback Whale,Atlantic,14,36000,80000,Least Concern,2024,Krill,Yes
+Orca,Pacific,9,5500,50000,Data Deficient,2023,Seals,No
+Gray Whale,Pacific,15,36000,26000,Least Concern,2024,Bottom crustaceans,Yes
+Beluga Whale,Arctic,4.5,1500,150000,Least Concern,2023,Fish,Yes
+Sperm Whale,Deep Ocean,18,41000,350000,Vulnerable,2024,Squid,Yes
+Fin Whale,Atlantic,24,70000,100000,Endangered,2023,Krill,Yes
+Narwhal,Arctic,5,1600,170000,Near Threatened,2024,Fish,Yes
