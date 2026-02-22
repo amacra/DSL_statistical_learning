@@ -676,7 +676,7 @@ public class CodeGeneratorTest {
                 Program program = programWithLoad(TEST_DATA_PATH, output);
             String expected = "library(tidyverse)\noutputs <- list()\n" +
                 "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
-                "outputs[[length(outputs) + 1]] <- summary(data %>% select(Revenue) %>% mutate(across(where(is.character), as.factor)))\n";
+                "{ .tmp_out <- summary(data %>% select(Revenue) %>% mutate(across(where(is.character), as.factor))); attr(.tmp_out, \"output_type\") <- \"summary\"; outputs[[length(outputs) + 1]] <- .tmp_out }\n";
                 assertEquals(expected, generator.generate(program));
     }
 
@@ -686,7 +686,7 @@ public class CodeGeneratorTest {
                 Program program = programWithLoad(TEST_DATA_PATH, output);
             String expected = "library(tidyverse)\noutputs <- list()\n" +
                 "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
-                "outputs[[length(outputs) + 1]] <- summary(data %>% select(Revenue, Costs) %>% mutate(across(where(is.character), as.factor)))\n";
+                "{ .tmp_out <- summary(data %>% select(Revenue, Costs) %>% mutate(across(where(is.character), as.factor))); attr(.tmp_out, \"output_type\") <- \"summary\"; outputs[[length(outputs) + 1]] <- .tmp_out }\n";
                 assertEquals(expected, generator.generate(program));
     }
 
@@ -696,7 +696,7 @@ public class CodeGeneratorTest {
                 Program program = programWithLoad(TEST_DATA_PATH, output);
             String expected = "library(tidyverse)\noutputs <- list()\n" +
                 "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
-                "outputs[[length(outputs) + 1]] <- summary(data %>% mutate(across(where(is.character), as.factor)))\n";
+                "{ .tmp_out <- summary(data %>% mutate(across(where(is.character), as.factor))); attr(.tmp_out, \"output_type\") <- \"summary\"; outputs[[length(outputs) + 1]] <- .tmp_out }\n";
                 assertEquals(expected, generator.generate(program));
     }
 
@@ -782,10 +782,10 @@ public class CodeGeneratorTest {
         String expected = "library(tidyverse)\noutputs <- list()\n" +
             "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
             "if (mode(pull(data, Region)) == \"BC\") {\n" +
-            "  outputs[[length(outputs) + 1]] <- summary(data %>% select(Revenue) %>% mutate(across(where(is.character), as.factor)))\n" +
+            "  { .tmp_out <- summary(data %>% select(Revenue) %>% mutate(across(where(is.character), as.factor))); attr(.tmp_out, \"output_type\") <- \"summary\"; outputs[[length(outputs) + 1]] <- .tmp_out }\n" +
             "  data <- data %>% filter(Region != \"BC\")\n" +
             "  if (mode(pull(data, Region)) == \"Alberta\") {\n" +
-            "    outputs[[length(outputs) + 1]] <- summary(data %>% select(Revenue) %>% mutate(across(where(is.character), as.factor)))\n" +
+            "    { .tmp_out <- summary(data %>% select(Revenue) %>% mutate(across(where(is.character), as.factor))); attr(.tmp_out, \"output_type\") <- \"summary\"; outputs[[length(outputs) + 1]] <- .tmp_out }\n" +
             "  }\n" +
             "}\n";
         assertEquals(expected, generator.generate(program));
@@ -804,11 +804,11 @@ public class CodeGeneratorTest {
         String expected = "library(tidyverse)\noutputs <- list()\n" +
             "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
             "if (nrow(data) >= 10000) {\n" +
-            "  outputs[[length(outputs) + 1]] <- summary(data %>% select(Revenue) %>% mutate(across(where(is.character), as.factor)))\n" +
+            "  { .tmp_out <- summary(data %>% select(Revenue) %>% mutate(across(where(is.character), as.factor))); attr(.tmp_out, \"output_type\") <- \"summary\"; outputs[[length(outputs) + 1]] <- .tmp_out }\n" +
             "} else if (nrow(data) >= 5000) {\n" +
-            "  outputs[[length(outputs) + 1]] <- summary(data %>% select(Revenue, Costs) %>% mutate(across(where(is.character), as.factor)))\n" +
+            "  { .tmp_out <- summary(data %>% select(Revenue, Costs) %>% mutate(across(where(is.character), as.factor))); attr(.tmp_out, \"output_type\") <- \"summary\"; outputs[[length(outputs) + 1]] <- .tmp_out }\n" +
             "} else {\n" +
-            "  outputs[[length(outputs) + 1]] <- summary(data %>% mutate(across(where(is.character), as.factor)))\n" +
+            "  { .tmp_out <- summary(data %>% mutate(across(where(is.character), as.factor))); attr(.tmp_out, \"output_type\") <- \"summary\"; outputs[[length(outputs) + 1]] <- .tmp_out }\n" +
             "}\n";
         assertEquals(expected, generator.generate(program));
     }
@@ -1003,7 +1003,7 @@ public class CodeGeneratorTest {
             "data <- data %>% mutate(Profit = Revenue - Costs)\n" +
             "data <- data %>% rename(NetProfit = Profit)\n" +
             "data <- data %>% arrange(desc(NetProfit))\n" +
-            "outputs[[length(outputs) + 1]] <- summary(data %>% select(NetProfit) %>% mutate(across(where(is.character), as.factor)))\n";
+            "{ .tmp_out <- summary(data %>% select(NetProfit) %>% mutate(across(where(is.character), as.factor))); attr(.tmp_out, \"output_type\") <- \"summary\"; outputs[[length(outputs) + 1]] <- .tmp_out }\n";
         assertEquals(expected, generator.generate(program));
     }
 
@@ -1022,7 +1022,7 @@ public class CodeGeneratorTest {
             "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
             "outputs[[length(outputs) + 1]] <- mean(pull(data, Revenue))\n" +
             "if (mean(pull(data, Revenue)) > mean(pull(data, Costs))) {\n" +
-            "  outputs[[length(outputs) + 1]] <- summary(data %>% select(Revenue) %>% mutate(across(where(is.character), as.factor)))\n" +
+            "  { .tmp_out <- summary(data %>% select(Revenue) %>% mutate(across(where(is.character), as.factor))); attr(.tmp_out, \"output_type\") <- \"summary\"; outputs[[length(outputs) + 1]] <- .tmp_out }\n" +
             "}\n" +
             "outputs[[length(outputs) + 1]] <- \"Done\"\n";
         assertEquals(expected, generator.generate(program));
@@ -1050,7 +1050,7 @@ public class CodeGeneratorTest {
             "data <- read.csv(\"" + TEST_DATA_PRODUCTION_PATH + "\", stringsAsFactors = FALSE)\n" +
             "FilterRegion <- function(region) {\n" +
             "  data <<- data %>% filter(Region == region)\n" +
-            "  outputs[[length(outputs) + 1]] <<- summary(data %>% select(Revenue) %>% mutate(across(where(is.character), as.factor)))\n" +
+            "  { .tmp_out <<- summary(data %>% select(Revenue) %>% mutate(across(where(is.character), as.factor))); attr(.tmp_out, \"output_type\") <<- \"summary\"; outputs[[length(outputs) + 1]] <<- .tmp_out }\n" +
             "}\n" +
             "FilterRegion(\"BC\")\n";
         assertEquals(expected, generator.generate(program));
@@ -1081,7 +1081,7 @@ public class CodeGeneratorTest {
 
         assertTrue(rCode.contains("FilterRegion <- function(region)"), "Should define the function");
         assertTrue(rCode.contains("data <<- data %>% filter(Region == region)"), "Should filter with <<- inside function");
-        assertTrue(rCode.contains("outputs[[length(outputs) + 1]] <<- summary(data %>% select(Revenue) %>% mutate(across(where(is.character), as.factor)))"), "Should output with <<- inside function");
+        assertTrue(rCode.contains("{ .tmp_out <<- summary(data %>% select(Revenue) %>% mutate(across(where(is.character), as.factor))); attr(.tmp_out, \"output_type\") <<- \"summary\"; outputs[[length(outputs) + 1]] <<- .tmp_out }"), "Should output with <<- inside function");
         assertTrue(rCode.contains("FilterRegion(\"BC\")"), "Should call the function");
     }
 
@@ -1101,7 +1101,7 @@ public class CodeGeneratorTest {
 
         String rCode = generator.generate(validAST.getProgram());
         assertTrue(rCode.contains("data <- data %>% filter(Region == \"BC\")"), "Should filter for BC");
-        assertTrue(rCode.contains("outputs[[length(outputs) + 1]] <- summary(data %>% select(Revenue) %>% mutate(across(where(is.character), as.factor)))"), "Should output summary");
+        assertTrue(rCode.contains("{ .tmp_out <- summary(data %>% select(Revenue) %>% mutate(across(where(is.character), as.factor))); attr(.tmp_out, \"output_type\") <- \"summary\"; outputs[[length(outputs) + 1]] <- .tmp_out }"), "Should output summary");
     }
 
     private void invokeAppendStatement(Statement stmt) throws Exception {
