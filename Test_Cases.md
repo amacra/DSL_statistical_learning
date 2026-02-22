@@ -393,3 +393,151 @@ output summary of 'CostRatio', 'ForecastError', 'PricePerUnit'
 ---
 
 These assume a CSV with columns `Region`, `Revenue`, `Costs`, `Category`, `Price`, `Forecast`, `Actual`, `Profit`, `Status`, `Sales`, `Value` (e.g. `data.csv`).
+
+---
+
+## whales.csv Test Cases
+
+These use `whales.csv` with columns `Species`, `Location`, `Length_m`, `Weight_kg`, `Population`, `Status`, `Year_Observed`, `Diet`, `Migration`.
+
+---
+
+**W1. Load + summary**
+```
+load "whales.csv"
+output summary
+```
+
+---
+
+**W2. Select columns**
+```
+load "whales.csv"
+use columns 'Species', 'Length_m', 'Weight_kg'
+output summary
+```
+
+---
+
+**W3. Filter by location**
+```
+load "whales.csv"
+keep rows where 'Location' = "Pacific"
+output summary of 'Species', 'Length_m'
+```
+
+---
+
+**W4. Sort by weight**
+```
+load "whales.csv"
+sort by 'Weight_kg':descending
+output summary of 'Species', 'Weight_kg'
+```
+
+---
+
+**W5. New column (ratio)**
+```
+load "whales.csv"
+new column 'WeightPerMeter' as 'Weight_kg' / 'Length_m'
+output summary of 'Species', 'WeightPerMeter'
+```
+
+---
+
+**W6. Filter with statistic**
+```
+load "whales.csv"
+keep rows where 'Weight_kg' > mean of 'Weight_kg'
+output "Heavy whales:"
+output count rows
+output summary of 'Species', 'Weight_kg'
+```
+
+---
+
+**W7. Bar chart of locations**
+```
+load "whales.csv"
+output bar chart of 'Location'
+```
+
+---
+
+**W8. Scatter plot**
+```
+load "whales.csv"
+output scatter plot of 'Length_m' vs 'Weight_kg'
+```
+
+---
+
+**W9. Coloured scatter plot**
+```
+load "whales.csv"
+output scatter plot of 'Length_m' vs 'Weight_kg' by 'Location'
+```
+
+---
+
+**W10. Histogram**
+```
+load "whales.csv"
+output histogram of 'Population'
+```
+
+---
+
+**W11. Rename + new column**
+```
+load "whales.csv"
+rename 'Length_m' to 'Length'
+new column 'LengthCm' as 'Length' * 100
+output summary of 'Species', 'Length', 'LengthCm'
+```
+
+---
+
+**W12. Drop column + filter**
+```
+load "whales.csv"
+drop columns 'Year_Observed', 'Diet'
+keep rows where 'Status' = "Endangered"
+output summary
+```
+
+---
+
+**W13. Conditional on count**
+```
+load "whales.csv"
+if count rows where 'Location' = "Arctic" >= 2:
+    output "Multiple Arctic species"
+    keep rows where 'Location' = "Arctic"
+    output summary of 'Species', 'Population'
+otherwise:
+    output "Few Arctic species"
+```
+
+---
+
+**W14. Count rows**
+```
+load "whales.csv"
+output "Total species:"
+output count rows
+output "Pacific species:"
+output count rows where 'Location' = "Pacific"
+```
+
+---
+
+**W15. Multi-step pipeline**
+```
+load "whales.csv"
+keep rows where 'Migration' = "Yes"
+new column 'WeightPerMeter' as 'Weight_kg' / 'Length_m'
+sort by 'WeightPerMeter':descending
+output summary of 'Species', 'Weight_kg', 'Length_m', 'WeightPerMeter'
+```
