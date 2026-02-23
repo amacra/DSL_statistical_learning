@@ -27,6 +27,6 @@ Users were able to quickly complete the easy task. The examples made things easi
 
 The second task was more difficult, there were some things that weren't completely intuitive, and so even with the examples it took some time to look at the documentation and check if an operation was possible.
 
-A little confused about the state of the dataset and how it changes with each command, how the outputs work with each command, when are they displayed.
+A little confused about the state of the dataset and how it changes with each command, how the outputs work with each command, when are they displayed. After they worked with the frontend a little bit that became clear to them.
 
 Overall, users were able to complete the tasks more quickly and easily compared to in user study 1.
