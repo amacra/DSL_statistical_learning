@@ -91,7 +91,7 @@ The only prerequisite is [Docker Desktop](https://www.docker.com/products/docker
 
 1. **Compile and run the project:**
    ```bash
-   mvn compile exec:java -Dexec.mainClass="frontend.ServerMain"
+   mvn compile exec:java "-Dexec.mainClass=frontend.ServerMain"
    ```
    This starts the frontend server.
 
