@@ -1,3 +1,4 @@
+The user study examples and tasks (with answers) are in [Userstudy_tasks.md](https://github.students.cs.ubc.ca/CPSC410-2025W-T2/Project1Group3/blob/0ffe4ddc5a2b89c3662f8d196b8cdaaee1198b6b/Userstudy_tasks.md) 
 # User Study 1
 
 ### What did they find easy/difficult?
