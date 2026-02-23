@@ -1,8 +1,7 @@
 # **DSL (DSL for Statistical Learning)**
-
 # **User Documentation**
 
-# **Features**
+## **Features**
 
 DSL supports basic to intermediate data wrangling and exploratory data analysis (EDA) with any validly formatted CSV file. The language allows you to describe what you want to do with your dataset, rather than how to do it in a general-purpose programming language. The results of your analysis are provided in a Markdown file, and your original CSV file remains unchanged (a new file is created for any modifications).
 
@@ -20,11 +19,11 @@ All of the above can be done with conditional branching or wrapped into a named 
 
 ---
 
-# **Syntax**
+## **Syntax**
 
 ## **General rules:**
 
-* The CSV file may only be loaded in the first statement.
+* The first statement must load the CSV file.  
 * Each new statement must begin on a new line.  
 * Column names are case-sensitive and should be enclosed in single quotes, e.g. `‘column1’`  
 * Commas may only be used as a list separator for columns, e.g. `‘column1’, ‘column2’`  
@@ -48,11 +47,11 @@ All of the above can be done with conditional branching or wrapped into a named 
 
 ## **Load dataset:**
 
-`load [absolute path to CSV file in quotes]`
+`load [CSV file name in quotes]`
 
 **Example:**
 
-* `load “C:\Users\Me\Documents\Business\sales.csv”`
+* `load “sales.csv”`
 
 ## 
 
@@ -63,9 +62,9 @@ All of the above can be done with conditional branching or wrapped into a named 
 
 **Examples:**
 
-* `use columns Region, Revenue`  
-* `use columns storeid, Revenue, Costs`  
-* `drop columns Costs`
+* `use columns ‘Region’, ‘Revenue’`  
+* `use columns ‘storeid’, ‘Revenue’, ‘Costs’`  
+* `drop columns ‘Costs’`
 
 ## 
 
