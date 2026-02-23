@@ -318,3 +318,4 @@ Any of the above can be added to the Markdown results file along with summaries 
 * `output mean of ‘Revenue’`  
 * `output “Average Net Profit?”`  
 * `output mean of ‘Revenue’ > mean of ‘Costs’`
+* `output count rows`
