@@ -208,7 +208,7 @@ output bar chart of 'Category' by 'Region'
 load "data.csv"
 if mean of 'Profit' > 0:
     output "Overall profitable"
-    if count rows where 'Profit' < 0:
+    if count rows where 'Profit' < 0 > 0:
         output "But some rows are unprofitable:"
         keep rows where 'Profit' < 0
         output summary of 'Profit'
