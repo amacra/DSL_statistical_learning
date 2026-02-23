@@ -150,4 +150,4 @@ mvn test -Doutput\.test\.results=true
 ```
 
 To start project manually and use front end: 
-mvn compile exec:java -Dexec.mainClass="frontend.ServerMain"
+mvn compile exec:java "-Dexec.mainClass=frontend.ServerMain"
